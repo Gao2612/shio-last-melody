@@ -71,7 +71,11 @@ class RhythmEngine{
     const bar=clamp(this.elapsed/this.endTime,0,1);ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(w*.1,14,w*.8,5);ctx.fillStyle='#faf0fb';ctx.fillRect(w*.1,14,w*.8*bar,5);
   }
   drawArc(n){const ctx=this.ctx,pts=[];for(let i=0;i<=24;i++){let beat=n.beat+(n.endBeat-n.beat)*i/24,dt=beat*this.beatSec-this.elapsed;if(dt<-.10||dt>this.approach)continue;const lateral=n.fromX+(n.toX-n.fromX)*i/24;const p=this.project(dt,1.5,true);pts.push({x:this.width/2+lateral*(p.w*.47),y:p.y-20});}if(pts.length<2)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='rgba(252,153,190,.47)';ctx.lineWidth=19;ctx.stroke();ctx.strokeStyle=n.started?'#fdedff':'#f8b0d0';ctx.lineWidth=6;ctx.shadowBlur=12;ctx.shadowColor='#ffa5d8';ctx.stroke();ctx.restore();}
-  finish(){if(!this.active)return;const good=this.score/Math.max(this.chart.length,1),clear=this.accelerated||good>=.50;const result={clear,accuracy:good,score:Math.round(1000000*good),maxCombo:this.maxCombo,hits:this.hitCount,total:this.chart.length,miss:this.miss,durationMs:Math.max(0,Math.round(this.elapsed*1000)),accelerated:this.accelerated};this.stop();this.onComplete?.(result);}
+  finish(){if(!this.active)return;const good=this.score/Math.max(this.chart.length,1),clear=this.accelerated||good>=.50;
+    // CORE-001：整首歌播放完毕时生成演奏凭证（终曲结算必需）
+    const performance={totalNotes:this.chart.length,judgedNotes:this.hitCount+this.miss,songMs:Math.round(this.endTime*1000),playedMs:Math.round(this.elapsed*1000)};
+    const finalePerformed=performance.totalNotes>0&&performance.judgedNotes===performance.totalNotes&&performance.playedMs>=performance.songMs;
+    const result={clear,accuracy:good,score:Math.round(1000000*good),maxCombo:this.maxCombo,hits:this.hitCount,total:this.chart.length,miss:this.miss,durationMs:Math.max(0,Math.round(this.elapsed*1000)),accelerated:this.accelerated,mode:this.accelerated?'ACCELERATED':'NORMAL',finalePerformed,performance};this.stop();this.onComplete?.(result);}
 }
 root.RhythmEngine=RhythmEngine;
 })(window);

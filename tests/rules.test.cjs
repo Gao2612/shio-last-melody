@@ -1,7 +1,9 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
 const R=require('../src/rules.js');
-const clear=(accelerated=false)=>({clear:true,durationMs:1000,score:700000,accelerated});
+// CORE-001：终曲需要演奏凭证（finalePerformed + performance），否则核心层拒绝结算。
+// 这里只更新测试夹具以提供合法凭证，原有 8 项断言保持不变。
+const clear=(accelerated=false)=>({clear:true,durationMs:1000,score:700000,accelerated,finalePerformed:true,performance:{totalNotes:10,judgedNotes:10,songMs:1000,playedMs:1000}});
 const completeAll=(run)=>{for(let i=0;i<R.REQUIRED_CHAPTERS;i++)R.completeStage(run,i,clear());return run;};
 test('完成全部五关且不加速，应当好结局',()=>{const r=completeAll(R.createRun());assert.equal(r.ending,'HAPPY');assert.equal(r.totalMs,5000);assert.equal(r.completed,true);});
 test('任何一关加速，最终都是坏结局',()=>{for(let x=0;x<5;x++){const r=R.createRun();for(let i=0;i<5;i++){if(i===x)R.useAcceleration(r,i);R.completeStage(r,i,clear(i===x));}assert.equal(r.ending,'BAD',`加速第${x+1}关`);assert.equal(r.fastStages.length,1);}});

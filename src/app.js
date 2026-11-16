@@ -3,11 +3,12 @@
 const R=window.ShioRules,D=window.ShioData,stages=D.stages;
 const byId=id=>document.getElementById(id);
 const store={get(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch{return fallback}},set(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch{}}};
-function validRun(run){return run&&run.version===1&&Number.isInteger(run.currentStage)&&run.currentStage>=0&&run.currentStage<=5&&Array.isArray(run.results)&&Array.isArray(run.fastStages)&&typeof run.fastUsed==='boolean'&&Number.isFinite(run.totalMs);}
-let run=store.get('shio.run.v1',null);if(!validRun(run))run=R.createRun();
+// CORE-001：严格校验 + v1→v2 迁移；独立加速日志防止主存档损坏/改写后丢失加速标记
+let fastLog=store.get('shio.fastlog.v1',{});if(!fastLog||typeof fastLog!=='object'||Array.isArray(fastLog))fastLog={};
+let run=R.loadRun(store.get('shio.run.v2',null),fastLog)||R.loadRun(store.get('shio.run.v1',null),fastLog)||R.createRun();
 let rank=store.get('shio.rank.v1',{total:[],single:[]});if(!rank||!Array.isArray(rank.total)||!Array.isArray(rank.single))rank={total:[],single:[]};
-let storyStep=0,playing=false,attemptMs=0,customCharts={};const engine=new window.RhythmEngine(byId('rhythmCanvas'));
-function save(){store.set('shio.run.v1',run);store.set('shio.rank.v1',rank);}
+let storyStep=0,playing=false,customCharts={};const engine=new window.RhythmEngine(byId('rhythmCanvas'));
+function save(){run.lastSavedAt=new Date().toISOString();store.set('shio.run.v2',run);store.set('shio.fastlog.v1',fastLog);store.set('shio.rank.v1',rank);}
 function fmt(ms){const t=Math.floor(Math.max(0,ms)/1000),s=t%60,m=Math.floor(t/60)%60,h=Math.floor(t/3600);return(h?`${String(h).padStart(2,'0')}:`:'')+`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
 const activeStage=()=>Math.min(run.currentStage,stages.length-1);
 function paint(){
@@ -15,7 +16,7 @@ function paint(){
   byId('remainingDays').textContent=run.completed?0:Math.max(0,121-s.day);
   byId('progressText').textContent=`${progress}%`;byId('progressBar').style.width=`${progress}%`;
   byId('stageProgress').textContent=`${run.currentStage} / ${stages.length}`;
-  byId('runTime').textContent=fmt(run.totalMs);
+  byId('runTime').textContent=fmt(run.totalEffectiveMs);
   byId('fastStatus').textContent=run.fastUsed?`已使用 ${run.fastStages.length} 次`:'未使用';
   byId('fastStatus').className=run.fastUsed?'bad':'good';
   byId('endStatus').textContent=run.completed?(run.ending==='HAPPY'?'Happy End':'Bad End'):'尚未揭晓';
@@ -46,17 +47,17 @@ function startPlay(accel=false){if(playing||run.completed)return;close();playing
   const i=activeStage(),chart=customCharts[i]||D.chartFor(i);
   engine.start(stages[i],chart,accel,u=>{
     byId('combo').textContent=`COMBO ${u.combo}`;byId('judge').textContent=u.judge||'♪';byId('score').textContent=String(u.score).padStart(7,'0');
-    byId('runTime').textContent=fmt(run.totalMs+u.progress*(stages[i].beats*60/stages[i].bpm+1)*1000);
+    byId('runTime').textContent=fmt(run.totalEffectiveMs+u.progress*(stages[i].beats*60/stages[i].bpm+1)*1000);
   },result=>{
     playing=false;byId('gameScene').classList.remove('playing');byId('musicHud').classList.add('hidden');byId('sceneCaption').textContent='海滨车站 · 傍晚 17:42';
-    if(!result.clear){attemptMs+=result.durationMs;save();paint();modal('演奏未达到通关要求',`<p>命中率 ${(result.accuracy*100).toFixed(1)}%，本关基础要求为 50%。失败耗时会计入本关累计通关时间，你可以重试，也可以选择加速。</p>`,[{text:'重新演奏',className:'primary',action:()=>startPlay(false)},{text:'返回剧情',action:close}], 'STAGE FAILED');return;}
-    result.durationMs+=attemptMs;attemptMs=0;finishStage(result);
+    if(!result.clear){R.addAttemptTime(run,result.durationMs);save();paint();modal('演奏未达到通关要求',`<p>命中率 ${(result.accuracy*100).toFixed(1)}%，本关基础要求为 50%。失败耗时会计入本关累计通关时间，你可以重试，也可以选择加速。</p>`,[{text:'重新演奏',className:'primary',action:()=>startPlay(false)},{text:'返回剧情',action:close}], 'STAGE FAILED');return;}
+    result.durationMs+=run.pendingAttemptMs||0;finishStage(result);
   }).catch(err=>{playing=false;engine.stop();byId('gameScene').classList.remove('playing');paint();modal('音频或游戏启动失败',`<p>${String(err.message||err).replace(/[<>]/g,'')}</p>`,[{text:'知道了',action:close}]);});
 }
 function finishStage(result){const index=run.currentStage;const wasAccelerated=run.fastUsed;
-  R.completeStage(run,index,result);
-  if(!run.modifiedChart){rank.single.push({runId:run.runId,stageIndex:index,time:result.durationMs,score:result.score||0,accelerated:!!result.accelerated,fastUsed:wasAccelerated,at:Date.now()});rank.single=rank.single.slice(-400);}
-  if(run.completed&&!run.modifiedChart){rank.total.push({runId:run.runId,time:run.totalMs,ending:run.ending,fastUsed:run.fastUsed,at:Date.now()});rank.total=rank.total.slice(-200);}
+  try{R.completeStage(run,index,{...result,stageId:stages[index].id});}catch(err){save();paint();modal('结算被拒绝',`<p>${String(err.message||err).replace(/[<>]/g,'')}</p>`,[{text:'知道了',action:close}],'RULE CHECK');return;}
+  if(R.canSubmitLeaderboard(run)){R.addRankEntry(rank.single,{key:`${run.runId}:${index}`,runId:run.runId,stageIndex:index,time:result.durationMs,score:result.score||0,accelerated:result.mode==='ACCELERATED',fastUsed:wasAccelerated,at:Date.now()},400);}
+  if(run.completed&&R.canSubmitLeaderboard(run)){R.addRankEntry(rank.total,{key:run.runId,runId:run.runId,time:run.totalEffectiveMs,ending:run.ending,fastUsed:run.fastUsed,at:Date.now()},200);}
   save();storyStep=0;paint();
   if(run.completed){showEnding();return;}
   const extra=result.accelerated?'<p class="endpoint">你跳过了一段本应亲自演奏的时光。</p>':'<p class="happy">这一段旋律，被完整地保留下来了。</p>';
@@ -64,19 +65,20 @@ function finishStage(result){const index=run.currentStage;const wasAccelerated=r
 }
 function showEnding(){const happy=run.ending==='HAPPY';
   const text=happy?`<p>最后一首歌结束后，汐被送往医院。此前的完整音乐干预与持续医疗终于让她的病情迎来转机。数月后，她重新走到海边。</p><p>“这次不用数还剩多少天了。我们还有很多很多首歌，可以一起听。”</p><p class="endpoint happy">距离下一次相遇：明天。</p>`:`<p>最后的灯光渐渐熄灭。汐的病情没有得到逆转，她在医院走完了生命最后的旅程。</p><p>你收到一段她留下的录音：“谢谢你陪我走到最后。只是……真希望我们能再多听几首歌。”</p><p class="endpoint">她的耳机还在，歌声却已经停了。</p>`;
-  modal(happy?'Happy End · 春天仍会到来':'Bad End · 无声的汐',`${text}<div class="score-summary"><div><small>总通关时长</small><b>${fmt(run.totalMs)}</b></div><div><small>加速关卡</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div></div><p class="notice">${run.modifiedChart?'本周目应用过自定义谱面，因此不会进入正式排行榜。':'本次记录已保存至浏览器本地排行榜。'} 重新开始会清除本周目的加速记录，不会删除历史记录。</p>`,[{text:'查看排行榜',action:showRank},{text:'开始新周目',className:'primary',action:()=>doNewRun()}],happy?'THE LAST MELODY':'THE FINAL SILENCE');
+  modal(happy?'Happy End · 春天仍会到来':'Bad End · 无声的汐',`${text}<div class="score-summary"><div><small>总通关时长</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速关卡</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div></div><p class="notice">${run.modifiedChart?'本周目应用过自定义谱面，因此不会进入正式排行榜。':'本次记录已保存至浏览器本地排行榜。'} 重新开始会清除本周目的加速记录，不会删除历史记录。</p>`,[{text:'查看排行榜',action:showRank},{text:'开始新周目',className:'primary',action:()=>doNewRun()}],happy?'THE LAST MELODY':'THE FINAL SILENCE');
 }
 function accelerate(){if(playing||run.completed)return;const index=run.currentStage,final=index===stages.length-1;
   modal('确认使用加速？',`<p>使用加速后，<strong>本周目的加速标记不可撤销</strong>。它将影响最终结局。</p><p>${final?'最终关仍需亲自演奏，但通关不再有分数门槛。':'当前关卡可以不演奏，直接进入下一章。'}</p><p class="notice">这是有意设计的不可逆选择。重新开始新的周目才会清除标记。正常模式可以选择低难度和辅助判定，不算加速。</p>`,[
     {text:'取消',action:close},
     {text:final?'确认加速并演奏':'确认加速并跳过',className:'danger-button',action:()=>{
-      close();R.useAcceleration(run,index);save();paint();
+      close();R.confirmAcceleration(run,index);fastLog[run.runId]=[...run.fastStages];save();paint();
       if(final){startPlay(true);return;}
-      const started=performance.now(),capturedRunId=run.runId;setTimeout(()=>{if(run.runId!==capturedRunId||run.completed||run.currentStage!==index)return;finishStage({clear:true,accelerated:true,durationMs:Math.max(1,Math.round(performance.now()-started))+attemptMs,score:0,maxCombo:0});attemptMs=0;},650);
+      skipAccelerated(index);
     }}
   ],'SPEED UP');
 }
-function doNewRun(){engine.stop();playing=false;run=R.createRun();customCharts={};attemptMs=0;storyStep=0;close();byId('gameScene').classList.remove('playing');byId('musicHud').classList.add('hidden');save();paint();}
+function skipAccelerated(index){const started=performance.now(),capturedRunId=run.runId;setTimeout(()=>{if(run.runId!==capturedRunId||run.completed||run.currentStage!==index)return;finishStage({clear:true,mode:'ACCELERATED',accelerated:true,durationMs:Math.max(1,Math.round(performance.now()-started))+(run.pendingAttemptMs||0),score:0,maxCombo:0});},650);}
+function doNewRun(){engine.stop();playing=false;run=R.resetForNewRun();customCharts={};storyStep=0;close();byId('gameScene').classList.remove('playing');byId('musicHud').classList.add('hidden');save();paint();}
 function newRun(){if(playing){modal('演奏进行中','<p>请先完成当前演奏，再开始新的周目。</p>',[{text:'知道了',action:close}]);return;}
   modal('开始新周目？','<p>当前周目的未完成进度将被覆盖。已完成的排行榜记录不会删除。新周目的加速记录会清零。</p>',[{text:'取消',action:close},{text:'确认重新开始',className:'danger-button',action:doNewRun}],'NEW GAME');}
 function makeRankTable(rows,kind){const table=document.createElement('table');const head=document.createElement('thead');head.innerHTML='<tr><th>排名</th><th>记录</th><th>耗时</th><th>模式/结局</th></tr>';table.append(head);const body=document.createElement('tbody');
@@ -99,6 +101,8 @@ function showEditor(){if(playing){modal('无法编辑','<p>请完成当前演奏
   ],'CHART EDITOR / DEVELOPER PREVIEW');}
 byId('nextLine').addEventListener('click',()=>{storyStep++;showLine();});byId('startPlay').addEventListener('click',()=>startPlay(false));byId('fastPlay').addEventListener('click',accelerate);byId('newRun').addEventListener('click',newRun);byId('openRank').addEventListener('click',()=>showRank());byId('openEditor').addEventListener('click',showEditor);byId('closeOverlay').addEventListener('click',close);
 byId('overlay').addEventListener('pointerdown',e=>{if(e.target===byId('overlay'))close();});
-paint();
+save();paint();
 if(run.completed){setTimeout(showEnding,250);}
+// 崩溃恢复：本关已确认加速但尚未结算 → 继续加速流程（终章仍需演奏）
+else if(R.isStageAccelerated(run,run.currentStage)){const i=run.currentStage;if(i===stages.length-1)modal('继续终章',`<p>本周目已在终章确认加速。最后一首歌仍需完整演奏，但不再设置成绩门槛。</p>`,[{text:'开始演奏',className:'primary',action:()=>startPlay(true)}],'RESUME');else skipAccelerated(i);}
 })();
