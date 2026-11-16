@@ -196,7 +196,7 @@ class RhythmEngine{
     const keys = ['D','F','J','K'];
     for (let i = 0; i < 4; i++){ const p = this.project(0, i); ctx.fillText(keys[i], p.x, h * .92); }
     ctx.font = '500 11px system-ui'; ctx.fillStyle = 'rgba(255,230,240,.7)';
-    ctx.fillText('SPACE · SKY', w * .5, h * .545); ctx.fillText('HOLD A · ARC', w * .5, h * .47);
+    ctx.fillText('空格', w * .5, h * .545); ctx.fillText('按住 A', w * .5, h * .47);
   }
   drawArc(n, glow){
     const ctx = this.ctx, pts = [];

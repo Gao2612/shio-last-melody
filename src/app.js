@@ -47,6 +47,7 @@ function fmt(ms){ const t = Math.floor(Math.max(0, ms) / 1000), s = t % 60, m = 
 const pct = () => Math.floor(run.currentStage / stages.length * 100);
 const daysLeft = (s) => Math.max(0, 121 - s.day);
 const pad3 = n => String(n).padStart(3, '0');
+function hanNum(n){ const d = '零一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); if (n < 100) return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); const r = n % 100; return d[Math.floor(n / 100)] + '百' + (r === 0 ? '' : r < 10 ? '零' + d[r] : (r < 20 ? '一' : '') + hanNum(r)); }   // 竖排用汉字数字（1–999）
 const playerName = () => (settings.playerName || '').trim() || '我';
 let toastTimer = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -57,7 +58,12 @@ function show(name){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
   if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');
 }
-function setScene(id){ if (id === currentSceneId) return; currentSceneId = id; A.buildSceneLayers($('bg'), id); }
+const DARK_SCENES = new Set(['summer-night', 'stage-finale', 'empty-room']);
+function tide(el, day, label){
+  const x = Math.max(0, Math.min(1, (day - 1) / 119)) * 100;
+  el.innerHTML = `<div class="tide-ticks"></div><i class="tide-fill" style="width:${x}%"></i><b class="tide-now ${x < 8 ? 'l' : x > 92 ? 'r' : ''}" style="left:${x}%">${label ? `<span>${esc(label)}</span>` : ''}</b>`;
+}
+function setScene(id){ stageEl.dataset.tone = DARK_SCENES.has(id) ? 'dark' : 'light'; if (id === currentSceneId) return; currentSceneId = id; A.buildSceneLayers($('bg'), id); }
 function setSprite(spec){
   const el = $('sprite');
   if (!spec){ el.classList.remove('on'); return; }
@@ -85,7 +91,6 @@ const modalOpen = () => !$('modalLayer').hidden;
 function renderTitle(){
   stopStoryTimers();
   const after = seen.last;
-  stageEl.classList.toggle('after-bad', after === 'BAD');
   if (after === 'BAD'){ setScene('empty-room'); setSprite(null); }
   else if (after === 'HAPPY'){ setScene('seaside-spring'); setSprite({ outfit:'spring', pose:'stand', expr:'smile' }); }
   else { setScene('title'); setSprite({ outfit:'casual', pose:'headphones', expr:'listening' }); }
@@ -99,14 +104,14 @@ function renderTitle(){
   items.push(['排行榜', 'RECORDS', () => openPanel('rank')]);
   items.push(['设置', 'SETTINGS', () => openPanel('settings')]);
   const menu = $('titleMenu'); menu.replaceChildren();
-  items.forEach(([zh, en, fn]) => { const b = document.createElement('button'); b.innerHTML = `${esc(zh)}<small>${en}</small>`; b.onclick = fn; menu.append(b); });
-  const dev = document.createElement('button'); dev.className = 'dev'; dev.innerHTML = '谱面编辑<small>DEV</small>'; dev.onclick = showEditor; menu.append(dev);
+  items.forEach(([zh, en, fn]) => { const b = document.createElement('button'); b.textContent = zh; b.onclick = fn; menu.append(b); });
+  const dev = document.createElement('button'); dev.className = 'dev'; dev.textContent = '谱面编辑（开发用）'; dev.onclick = showEditor; menu.append(dev);
 
   const st = $('titleStatus');
-  if (after === 'HAPPY' && (run.completed || fresh)) st.innerHTML = `<small>EPILOGUE</small><b>距离下一次相遇：明天</b><span>这一次，不用再数日子了。</span>`;
-  else if (after === 'BAD' && (run.completed || fresh)) st.innerHTML = `<small>SILENCE</small><b>她的耳机还在。</b><span>新的周目里，故事可以重新开始。</span>`;
-  else { const s = stages[Math.min(run.currentStage, stages.length - 1)]; st.innerHTML = `<small>THE FOUR MONTHS</small><b>留给汐的时间 <em>${daysLeft(s)}</em>天</b><span>${esc(s.chapter)} · 主线进度 ${pct()}%</span>`; }
-  $('buildTag').textContent = DEV_AUTOPLAY ? 'DEV BUILD 0.2.0 · AUTOPLAY' : 'DEV BUILD 0.2.0';
+  if (after === 'HAPPY' && (run.completed || fresh)){ st.textContent = '距离下一次相遇：明天。'; tide($('titleTide'), 120); }
+  else if (after === 'BAD' && (run.completed || fresh)){ st.textContent = '她的耳机还在。新的周目里，故事可以重新开始。'; tide($('titleTide'), 120); }
+  else { const s = stages[Math.min(run.currentStage, stages.length - 1)]; st.innerHTML = `留给汐的时间，还有<b>${daysLeft(s)}</b>天`; tide($('titleTide'), s.day, `第 ${s.day} 天`); }
+  $('buildTag').textContent = DEV_AUTOPLAY ? '开发版 0.3（自动演奏）' : '开发版 0.3';
   show('title');
   setTimeout(() => menu.querySelector('button')?.focus(), 60);
 }
@@ -144,9 +149,9 @@ function startStory(i){
   const s = stages[i];
   Object.assign(story, { stage:i, i:0, line:null });
   if (story.auto) setAuto(false); if (story.skip) setSkip(false);
-  $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `DAY ${pad3(s.day)}`;
-  $('storyDaysLeft').textContent = daysLeft(s); $('storyPlace').textContent = s.place;
-  $('ccDay').textContent = `DAY ${pad3(s.day)}`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
+  tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
+  $('ccDay').textContent = `第${hanNum(s.day)}天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
   setScene(s.scene); setSprite(null);
   $('dlgText').textContent = ''; $('dlgName').textContent = '';
   show('story');
@@ -219,7 +224,7 @@ function openPrep(i){
   const s = stages[i], chart = customCharts[i] || D.chartFor(i), final = i === R.FINALE_INDEX;
   const confirmed = R.isStageAccelerated(run, i);
   setScene(s.scene);
-  $('prepEyebrow').textContent = `${s.chapterEn} · DAY ${pad3(s.day)}`;
+  $('prepEyebrow').textContent = `${s.chapter}　第 ${s.day} 天`;
   $('prepTitle').textContent = s.title; $('prepBlurb').textContent = s.blurb;
   $('prepBpm').textContent = s.bpm;
   $('prepDiff').innerHTML = `<span class="pips">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= s.difficulty ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -232,8 +237,8 @@ function openPrep(i){
   $('prepNotice').innerHTML = notice;
   const normal = $('btnPlayNormal'), acc = $('btnAccelerate');
   normal.hidden = confirmed; acc.hidden = false;
-  acc.innerHTML = confirmed ? '♫ 继续终章演奏<small>免成绩要求</small>' : (final ? '⏩ 加速演奏<small>可能影响结局</small>' : '⏩ 加速<small>可能影响结局</small>');
-  acc.className = confirmed ? 'btn primary big' : 'btn quiet';
+  acc.innerHTML = confirmed ? '继续终章演奏' : (final ? '加速演奏<small>不设成绩要求，可能改变结局</small>' : '加速<small>跳过这一首，可能改变结局</small>');
+  acc.className = confirmed ? 'btn primary big' : 'link accel';
   acc.onclick = confirmed ? () => startPlay(true) : () => askAccelerate(i);
   normal.onclick = () => startPlay(false);
   $('btnPrepBack').onclick = () => startStory(i);
@@ -255,7 +260,7 @@ function askAccelerate(i){
 
 function skipAccelerated(i){
   const started = performance.now(), runId = run.runId;
-  openPrep(i); $('prepNotice').innerHTML = '⏩ 加速中……';
+  openPrep(i); $('prepNotice').innerHTML = '加速中……';
   $('btnPlayNormal').hidden = true; $('btnAccelerate').hidden = true; $('btnPrepBack').hidden = true;
   setTimeout(() => {
     if (run.runId !== runId || run.completed || run.currentStage !== i) return;
@@ -272,7 +277,7 @@ function startPlay(accel){
   const i = run.currentStage, s = stages[i], chart = customCharts[i] || D.chartFor(i);
   if (DEV_AUTOPLAY && !run.modifiedChart){ run.modifiedChart = true; save(); }
   playAccelerated = accel;
-  $('phChapter').textContent = `${s.chapter} · DAY ${pad3(s.day)}`; $('phTitle').textContent = s.title;
+  $('phChapter').textContent = `${s.chapter}　第 ${s.day} 天`; $('phTitle').textContent = s.title;
   $('phMode').hidden = !accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0';
   setScene(s.scene); show('play');
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, autoplay:DEV_AUTOPLAY });
@@ -306,7 +311,7 @@ function pauseMenu(){
   const i = run.currentStage;
   const abortTo = (fn) => { closeModal(); R.addAttemptTime(run, engine.abort()); retryCount++; save(); fn(); };
   modal({ eyebrow:'PAUSE', title:'暂停', closeable:false,
-    body:`<p>${esc(stages[i].title)} · 暂停期间不计时。</p><p class="fineprint">重新开始或返回会把已演奏的时间计入本关有效用时。</p>`,
+    body:`<p>《${esc(stages[i].title)}》暂停期间不计时。</p><p class="fineprint">重新开始或返回会把已演奏的时间计入本关有效用时。</p>`,
     actions:[
       { text:'返回准备', action:() => abortTo(() => openPrep(i)) },
       { text:'重新开始', action:() => abortTo(() => startPlay(playAccelerated)) },
@@ -338,15 +343,15 @@ function finishStage(result){
 function showResult({ fail = false, stageIndex, entry, result }){
   const s = stages[stageIndex], accel = !fail && entry.mode === 'ACCELERATED', skipped = accel && stageIndex !== R.FINALE_INDEX;
   setScene(s.scene);
-  $('resEyebrow').textContent = fail ? 'NOT YET' : skipped ? 'STAGE SKIPPED' : 'STAGE CLEAR';
+  $('resEyebrow').textContent = `${s.chapter}　${fail ? '还差一点' : skipped ? '已跳过' : '演奏完成'}`;
   $('resTitle').textContent = s.title;
   const mode = $('resMode');
   mode.className = `res-mode ${fail ? 'fail' : accel ? 'accel' : ''}`;
-  mode.textContent = fail ? `命中 ${(result.accuracy * 100).toFixed(1)}% · 通关需要 50%` : accel ? (skipped ? '加速 · 跳过演奏' : '加速 · 免成绩要求') : '完整演奏';
+  mode.textContent = fail ? `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%` : accel ? (skipped ? '加速，跳过了演奏' : '加速，不设成绩要求') : '完整演奏';
   $('resScore').textContent = skipped ? '—' : String(result.score || 0).padStart(7, '0');
   $('resAcc').textContent = skipped ? '本关未演奏' : `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%`;
   const c = result.counts || { pure:0, far:0, good:0, lost:0 };
-  $('resJudges').innerHTML = skipped ? '' : `<li class="pure"><span>PURE</span><b>${c.pure}</b></li><li><span>FAR</span><b>${c.far}</b></li><li><span>GOOD</span><b>${c.good}</b></li><li class="lost"><span>LOST</span><b>${c.lost}</b></li>`;
+  $('resJudges').innerHTML = skipped ? '' : `<li><span>Pure</span><b>${c.pure}</b></li><li><span>Far</span><b>${c.far}</b></li><li><span>Good</span><b>${c.good}</b></li><li><span>Lost</span><b>${c.lost}</b></li>`;
   $('resCombo').textContent = skipped ? '—' : (result.maxCombo || 0);
   $('resTime').textContent = fmt(fail ? run.pendingAttemptMs : entry.durationMs);
   $('resRetry').textContent = fail ? retryCount : entry.retryCount;
@@ -363,8 +368,8 @@ function showResult({ fail = false, stageIndex, entry, result }){
   const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
   let primary;
   if (fail){ mk('返回准备', 'text', () => openPrep(stageIndex)); primary = mk('再试一次', 'primary', () => startPlay(playAccelerated)); }
-  else if (run.completed){ primary = mk('继续 →', 'primary', showEnding); }
-  else { mk('回到标题', 'text', renderTitle); primary = mk('继续故事 →', 'primary', () => startStory(run.currentStage)); }
+  else if (run.completed){ primary = mk('继续', 'primary', showEnding); }
+  else { mk('回到标题', 'text', renderTitle); primary = mk('继续故事', 'primary', () => startStory(run.currentStage)); }
   show('result');
   setTimeout(() => primary.focus(), 80);
 }
@@ -380,7 +385,7 @@ function showEnding(){
     const img = document.createElement('div'); img.className = 'L L-image'; img.style.backgroundImage = `url("${src}")`; $('bg').append(img);
   });
   stageEl.classList.remove('ending-happy', 'ending-bad'); stageEl.classList.add(happy ? 'ending-happy' : 'ending-bad');
-  $('endEyebrow').textContent = e.en; $('endTitle').textContent = e.title;
+  $('endEyebrow').textContent = happy ? 'The Last Melody' : 'The Final Silence'; $('endTitle').textContent = e.title;
   const box = $('endLines'); box.replaceChildren();
   const step = settings.reduceEffects ? .3 : 1.6;
   e.lines.forEach((l, k) => { const p = document.createElement('p'); if (typeof l === 'string') p.textContent = l; else { p.className = 'voice'; p.textContent = l.text; } p.style.animationDelay = `${.6 + k * step}s`; box.append(p); });
@@ -418,21 +423,22 @@ function renderJourney(){
     const li = document.createElement('li'); li.style.setProperty('--c', s.color);
     const done = i < run.currentStage, current = i === run.currentStage && !run.completed, accel = run.fastStages.includes(i);
     li.className = done ? (accel ? 'done accel' : 'done') : current ? 'current' : 'locked';
-    const state = done ? (run.results[i]?.mode === 'ACCELERATED' ? '⏩ 加速通过' : '✓ 完整演奏') : current ? (accel ? '▶ 已确认加速' : '▶ 当前章节') : '未解锁';
-    li.innerHTML = `<div class="j-day">DAY ${pad3(s.day)}</div><div class="j-ch">${esc(s.chapter)}</div><div class="j-title">${esc(s.title)}</div><div class="j-blurb">${esc(s.blurb)}</div><div class="j-state">${state}</div>`;
+    const locked = !done && !current;
+    const state = done ? (run.results[i]?.mode === 'ACCELERATED' ? '加速通过' : '完整演奏') : current ? (accel ? '已确认加速' : '现在') : '';
+    li.innerHTML = `<div class="j-day">第 ${s.day} 天</div><div class="j-ch">${esc(s.chapter)}</div><div class="j-title">${locked ? '还没到的日子' : esc(s.title)}</div><div class="j-blurb">${locked ? '' : esc(s.blurb)}</div><div class="j-state">${state}</div>`;
     list.append(li);
   });
   const cur = stages[Math.min(run.currentStage, stages.length - 1)];
-  $('journeyBar').style.width = `${run.completed ? 100 : Math.round((cur.day - 1) / 119 * 100)}%`;
+  tide($('journeyTide'), run.completed ? 120 : cur.day, run.completed ? '' : `第 ${cur.day} 天`);
   $('journeyFoot').textContent = run.completed
-    ? `本周目已结束 · ${run.ending === 'HAPPY' ? 'Happy End' : 'Bad End'} · 总有效用时 ${fmt(run.totalEffectiveMs)}`
-    : `主线进度 ${pct()}% · 有效用时 ${fmt(run.totalEffectiveMs)} · ${run.fastUsed ? `本周目已使用加速 ${run.fastStages.length} 次（可能影响结局）` : '本周目尚未使用加速'}`;
+    ? `本周目已结束，${run.ending === 'HAPPY' ? 'Happy End' : 'Bad End'}。总有效用时 ${fmt(run.totalEffectiveMs)}。`
+    : `主线进度 ${pct()}%，有效用时 ${fmt(run.totalEffectiveMs)}。${run.fastUsed ? `本周目已使用加速 ${run.fastStages.length} 次，可能影响结局。` : '本周目还没有使用加速。'}`;
 }
 
 const rankState = { kind:'total', stage:0, mode:'all' };
 function renderRank(){
   const sel = $('rankStage');
-  if (!sel.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${s.chapter} · ${s.title}`; sel.append(o); });
+  if (!sel.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${s.chapter}　${s.title}`; sel.append(o); });
   sel.hidden = rankState.kind !== 'stage'; sel.value = rankState.stage;
   document.querySelectorAll('#rankKind button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.kind));
   document.querySelectorAll('#rankMode button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.mode));

@@ -25,67 +25,70 @@
 
   <!-- 标题 -->
   <section class="screen" data-screen="title" aria-label="标题">
-    <div class="title-wrap">
-      <div class="logo">
-        <div class="logo-mark">汐声</div>
-        <div class="logo-sub">SHIO <span>/</span> LAST MELODY</div>
-      </div>
-      <nav class="menu" id="titleMenu"></nav>
-      <div class="title-status" id="titleStatus"></div>
+    <div class="title-head">
+      <h1 class="logo">汐声</h1>
+      <div class="logo-latin latin">Shio, the last melody</div>
     </div>
-    <div class="title-foot">本作所有人物、城市与疾病均为虚构 · <span id="buildTag">DEV BUILD 0.2.0</span></div>
+    <nav class="menu" id="titleMenu"></nav>
+    <div class="title-days">
+      <div class="title-status" id="titleStatus"></div>
+      <div class="tide" id="titleTide"></div>
+    </div>
+    <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。</span><span id="buildTag"></span></div>
   </section>
 
   <!-- 剧情 -->
   <section class="screen" data-screen="story" aria-label="剧情">
     <header class="hud-top">
-      <div class="chip"><b id="storyChapter">序章</b><span id="storyDay">DAY 001</span></div>
-      <div class="days-left"><span>留给汐的时间</span><b id="storyDaysLeft">120</b><small>天</small></div>
+      <div class="hud-where"><b id="storyChapter"></b><span id="storyDay"></span></div>
       <div class="hud-actions">
-        <button class="ghost" id="btnLog" title="文本记录（L）">记录</button>
-        <button class="ghost" id="btnAuto" title="自动播放（A）">自动</button>
-        <button class="ghost" id="btnSkipRead" title="只跳过已读文本；不会跳过任何演奏（Ctrl）">已读快进</button>
-        <button class="ghost" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
+        <button class="tool" id="btnLog" title="文本记录（L）">记录</button>
+        <button class="tool" id="btnAuto" title="自动播放（A）">自动</button>
+        <button class="tool" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（Ctrl）">已读快进</button>
+        <button class="tool" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
       </div>
     </header>
+    <div class="tide story-tide" id="storyTide"></div>
     <div class="place" id="storyPlace"></div>
     <div class="dialog" id="dialog" role="button" tabindex="0" aria-label="点击继续">
-      <div class="nameplate" id="dlgName">汐</div>
+      <div class="dlg-name" id="dlgName"></div>
       <p class="dlg-text" id="dlgText"></p>
-      <span class="dlg-next" aria-hidden="true">▾</span>
+      <span class="dlg-next" aria-hidden="true"></span>
     </div>
     <div class="chapter-card" id="chapterCard" aria-hidden="true">
-      <div class="cc-day" id="ccDay">DAY 001</div>
-      <div class="cc-chapter" id="ccChapter">序章</div>
-      <div class="cc-title" id="ccTitle">你听见了我的歌</div>
+      <div class="cc-inner">
+        <div class="cc-chapter" id="ccChapter"></div>
+        <div class="cc-title" id="ccTitle"></div>
+        <div class="cc-day" id="ccDay"></div>
+      </div>
     </div>
   </section>
 
   <!-- 关卡准备 -->
   <section class="screen" data-screen="prep" aria-label="关卡准备">
-    <div class="prep-card">
-      <div class="prep-left">
-        <div class="eyebrow" id="prepEyebrow">PROLOGUE · DAY 001</div>
-        <h1 id="prepTitle">你听见了我的歌</h1>
-        <p class="prep-blurb" id="prepBlurb"></p>
-        <dl class="prep-meta">
-          <div><dt>BPM</dt><dd id="prepBpm">112</dd></div>
-          <div><dt>难度</dt><dd id="prepDiff"></dd></div>
-          <div><dt>音符</dt><dd id="prepNotes"></dd></div>
-          <div><dt>长度</dt><dd id="prepLen"></dd></div>
-        </dl>
-        <div class="keys-guide">
-          <div><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><span>地面音符</span></div>
-          <div><kbd class="wide">Space</kbd><span>天空音符</span></div>
-          <div><kbd>A</kbd><span>按住 · 音弧</span></div>
-          <div><kbd>Esc</kbd><span>暂停</span></div>
-        </div>
+    <div class="sheet">
+      <div class="eyebrow" id="prepEyebrow"></div>
+      <h1 id="prepTitle"></h1>
+      <p class="prep-blurb" id="prepBlurb"></p>
+      <dl class="meta">
+        <div><dt>速度</dt><dd><span id="prepBpm"></span> <small class="latin">bpm</small></dd></div>
+        <div><dt>难度</dt><dd id="prepDiff"></dd></div>
+        <div><dt>音符</dt><dd id="prepNotes"></dd></div>
+        <div><dt>长度</dt><dd id="prepLen"></dd></div>
+      </dl>
+      <div class="keys-guide">
+        <div><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><span>地面音符</span></div>
+        <div><kbd class="wide">空格</kbd><span>天空音符</span></div>
+        <div><kbd>A</kbd><span>按住，音弧</span></div>
+        <div><kbd>Esc</kbd><span>暂停</span></div>
       </div>
-      <div class="prep-right">
+      <div class="sheet-foot">
         <div class="prep-notice" id="prepNotice"></div>
-        <button class="btn primary big" id="btnPlayNormal">♫ 演奏</button>
-        <button class="btn quiet" id="btnAccelerate">⏩ 加速<small>可能影响结局</small></button>
-        <button class="btn text" id="btnPrepBack">← 回到剧情</button>
+        <div class="prep-actions">
+          <button class="btn primary big" id="btnPlayNormal">演奏</button>
+          <button class="link accel" id="btnAccelerate"></button>
+        </div>
+        <button class="link prep-back" id="btnPrepBack">回到剧情</button>
       </div>
     </div>
   </section>
@@ -93,36 +96,34 @@
   <!-- 演奏 -->
   <section class="screen" data-screen="play" aria-label="演奏">
     <canvas id="rhythmCanvas" aria-label="立体轨道音游：D F J K 地面音符，空格天空音符，按住 A 音弧" tabindex="0"></canvas>
-    <header class="play-hud">
-      <div class="ph-song"><small id="phChapter">序章</small><b id="phTitle">你听见了我的歌</b><span class="tag" id="phMode" hidden>加速 · 免成绩要求</span></div>
-      <div class="ph-score" id="phScore">0000000</div>
-      <button class="ghost round" id="btnPause" aria-label="暂停">❚❚</button>
-    </header>
     <div class="ph-progress"><i id="phProgress"></i></div>
+    <header class="play-hud">
+      <div class="ph-song"><small id="phChapter"></small><b id="phTitle"></b><span class="tag" id="phMode" hidden>加速，不设成绩要求</span></div>
+      <div class="ph-score" id="phScore">0000000</div>
+      <button class="tool" id="btnPause">暂停</button>
+    </header>
     <div class="ph-combo"><b id="phCombo"></b><span id="phJudge"></span></div>
   </section>
 
   <!-- 结算 -->
   <section class="screen" data-screen="result" aria-label="结算">
-    <div class="result-card">
-      <div class="eyebrow" id="resEyebrow">STAGE CLEAR</div>
-      <h1 id="resTitle">你听见了我的歌</h1>
+    <div class="sheet">
+      <div class="eyebrow" id="resEyebrow"></div>
+      <h1 id="resTitle"></h1>
       <div class="res-mode" id="resMode"></div>
-      <div class="res-grid">
-        <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span></div>
-        <ul class="res-judges" id="resJudges"></ul>
-        <div class="res-stats">
-          <div><small>最大连击</small><b id="resCombo">0</b></div>
-          <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
-          <div><small>重试次数</small><b id="resRetry">0</b></div>
-        </div>
+      <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span></div>
+      <ul class="res-judges" id="resJudges"></ul>
+      <div class="res-stats">
+        <div><small>最大连击</small><b id="resCombo">0</b></div>
+        <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
+        <div><small>重试</small><b id="resRetry">0</b></div>
       </div>
-      <div class="res-progress">
-        <div class="rp-label"><span>主线进度</span><b id="resProgressText">20%</b></div>
+      <div class="sheet-foot">
+        <div class="rp-label"><span>主线进度</span><b id="resProgressText"></b></div>
         <div class="bar"><i id="resProgress"></i></div>
         <p class="res-line" id="resLine"></p>
+        <div class="res-actions" id="resActions"></div>
       </div>
-      <div class="res-actions" id="resActions"></div>
     </div>
   </section>
 
@@ -138,38 +139,38 @@
     </div>
   </section>
 
-  <!-- 旅程（章节） -->
+  <!-- 旅程 -->
   <section class="screen panel-screen" data-screen="journey" aria-label="旅程">
-    <header class="ps-head"><div><div class="eyebrow">THE FOUR MONTHS</div><h2>四个月的旅程</h2></div><button class="btn text" data-back>← 返回</button></header>
-    <div class="journey-days"><div class="jd-bar"><i id="journeyBar"></i></div><div class="jd-labels"><span>DAY 1</span><span>DAY 120</span></div></div>
+    <header class="ps-head"><h2>四个月的旅程</h2><button class="link" data-back>返回</button></header>
     <ol class="journey" id="journeyList"></ol>
+    <div class="tide journey-tide" id="journeyTide"></div>
     <div class="journey-foot" id="journeyFoot"></div>
   </section>
 
   <!-- 排行榜 -->
   <section class="screen panel-screen" data-screen="rank" aria-label="排行榜">
-    <header class="ps-head"><div><div class="eyebrow">LOCAL RECORDS</div><h2>排行榜</h2></div><button class="btn text" data-back>← 返回</button></header>
+    <header class="ps-head"><h2>排行榜</h2><button class="link" data-back>返回</button></header>
     <div class="rank-tools">
       <div class="seg" id="rankKind" role="tablist"><button data-v="total" class="on">总通关时长</button><button data-v="stage">单关时长</button></div>
       <select id="rankStage" aria-label="选择关卡"></select>
       <div class="seg" id="rankMode"><button data-v="all" class="on">全部</button><button data-v="full">完整演奏</button><button data-v="accel">加速</button></div>
     </div>
     <div class="rank-table-wrap" id="rankTable"></div>
-    <p class="fineprint">本地演示榜：数据只保存在当前浏览器，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进入此榜。</p>
+    <p class="fineprint">这是本地演示榜：记录只保存在这个浏览器里，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜。</p>
   </section>
 
   <!-- 设置 -->
   <section class="screen panel-screen" data-screen="settings" aria-label="设置">
-    <header class="ps-head"><div><div class="eyebrow">SETTINGS</div><h2>设置</h2></div><button class="btn text" data-back>← 返回</button></header>
+    <header class="ps-head"><h2>设置</h2><button class="link" data-back>返回</button></header>
     <form class="settings" id="settingsForm" onsubmit="return false">
       <label><span>你的名字<small>剧情中主人公的名字</small></span><input type="text" name="playerName" maxlength="12" /></label>
       <label><span>音符速度<small>音符从远处到判定线的时间，越短越快</small></span><input type="range" name="approach" min="1.2" max="3.2" step="0.1" /><output data-for="approach"></output></label>
-      <label><span>判定偏移<small>音画/输入延迟校准（毫秒）。正值＝判定更晚</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
+      <label><span>判定偏移<small>校准声音和输入的延迟（毫秒），正值让判定更晚</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
       <label><span>音量</span><input type="range" name="volume" min="0" max="1" step="0.05" /><output data-for="volume"></output></label>
-      <label><span>文字速度<small>每秒显示字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
+      <label><span>文字速度<small>每秒显示的字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
       <label><span>自动播放间隔<small>秒</small></span><input type="range" name="autoDelay" min="0.6" max="4" step="0.2" /><output data-for="autoDelay"></output></label>
       <label class="check"><input type="checkbox" name="reduceEffects" /><span>减少动态与闪烁效果<small>关闭发光、雨、烟花等动画</small></span></label>
-      <p class="fineprint">以上设置（包括延迟校准与降低特效）都不算「加速」，不会影响结局。</p>
+      <p class="fineprint">这些设置都不算「加速」，不会影响结局。</p>
     </form>
   </section>
 
