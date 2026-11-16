@@ -1,108 +1,536 @@
+/*
+ * 《汐声》客户端控制器 · UI 0.2
+ * 画面：标题 → 剧情 → 关卡准备 → 演奏 → 结算 → …… → 终曲 → 结局；旁支：旅程 / 排行榜 / 设置 / 谱面编辑（开发）。
+ * 所有周目与结局逻辑只经由 ShioRules（rules.js）。本文件不自行判定结局。
+ */
 (function(){
 'use strict';
-const R=window.ShioRules,D=window.ShioData,stages=D.stages;
-const byId=id=>document.getElementById(id);
-const store={get(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch{return fallback}},set(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch{}}};
-// CORE-001：严格校验 + v1→v2 迁移；独立加速日志防止主存档损坏/改写后丢失加速标记
-let fastLog=store.get('shio.fastlog.v1',{});if(!fastLog||typeof fastLog!=='object'||Array.isArray(fastLog))fastLog={};
-let run=R.loadRun(store.get('shio.run.v2',null),fastLog)||R.loadRun(store.get('shio.run.v1',null),fastLog)||R.createRun();
-let rank=store.get('shio.rank.v1',{total:[],single:[]});if(!rank||!Array.isArray(rank.total)||!Array.isArray(rank.single))rank={total:[],single:[]};
-let storyStep=0,playing=false,customCharts={};const engine=new window.RhythmEngine(byId('rhythmCanvas'));
-function save(){run.lastSavedAt=new Date().toISOString();store.set('shio.run.v2',run);store.set('shio.fastlog.v1',fastLog);store.set('shio.rank.v1',rank);}
-function fmt(ms){const t=Math.floor(Math.max(0,ms)/1000),s=t%60,m=Math.floor(t/60)%60,h=Math.floor(t/3600);return(h?`${String(h).padStart(2,'0')}:`:'')+`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
-const activeStage=()=>Math.min(run.currentStage,stages.length-1);
-function paint(){
-  const i=activeStage(),s=stages[i],progress=Math.floor(run.currentStage/stages.length*100);
-  byId('remainingDays').textContent=run.completed?0:Math.max(0,121-s.day);
-  byId('progressText').textContent=`${progress}%`;byId('progressBar').style.width=`${progress}%`;
-  byId('stageProgress').textContent=`${run.currentStage} / ${stages.length}`;
-  byId('runTime').textContent=fmt(run.totalEffectiveMs);
-  byId('fastStatus').textContent=run.fastUsed?`已使用 ${run.fastStages.length} 次`:'未使用';
-  byId('fastStatus').className=run.fastUsed?'bad':'good';
-  byId('endStatus').textContent=run.completed?(run.ending==='HAPPY'?'Happy End':'Bad End'):'尚未揭晓';
-  byId('chapterLabel').textContent=`${s.chapter} · DAY ${String(s.day).padStart(3,'0')}`;
-  byId('sceneTitle').textContent=s.title;byId('sceneBlurb').textContent=s.blurb;
-  byId('difficultyText').textContent='♪ '.repeat(s.difficulty).trim();byId('chapterSong').textContent=s.title;
-  const chapterList=byId('stageList');chapterList.replaceChildren();
-  stages.forEach((chapter,index)=>{
-    const row=document.createElement('div');row.className=`stage-item ${index===run.currentStage?'current':index<run.currentStage?'done':''}`;
-    const ix=document.createElement('div');ix.className='idx';ix.textContent=index<run.currentStage?'✓':String(index+1).padStart(2,'0');
-    const txt=document.createElement('div');txt.className='txt';const label=document.createElement('span');label.textContent=chapter.chapter;const title=document.createElement('strong');title.textContent=chapter.title;txt.append(label,title);row.append(ix,txt);chapterList.append(row);
+const R = window.ShioRules, D = window.ShioData, A = window.ShioAssets, stages = D.stages;
+const $ = id => document.getElementById(id);
+const stageEl = $('stage');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const store = {
+  get(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const params = new URLSearchParams(location.search);
+const DEV_AUTOPLAY = params.get('autoplay') === '1';
+
+// ---------- 持久化状态 ----------
+let fastLog = store.get('shio.fastlog.v1', {}); if (!fastLog || typeof fastLog !== 'object' || Array.isArray(fastLog)) fastLog = {};
+let run = R.loadRun(store.get('shio.run.v2', null), fastLog) || R.loadRun(store.get('shio.run.v1', null), fastLog) || R.createRun();
+let rank = store.get('shio.rank.v1', { total:[], single:[] });
+if (!rank || !Array.isArray(rank.total) || !Array.isArray(rank.single)) rank = { total:[], single:[] };
+const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false };
+let settings = { ...SETTINGS_DEFAULT, ...store.get('shio.settings.v1', {}) };
+let seen = store.get('shio.endings.v1', { happy:0, bad:0, last:null }); if (!seen || typeof seen !== 'object') seen = { happy:0, bad:0, last:null };
+let readSet = new Set(store.get('shio.read.v1', []));
+
+function save(){
+  run.lastSavedAt = new Date().toISOString();
+  store.set('shio.run.v2', run); store.set('shio.fastlog.v1', fastLog); store.set('shio.rank.v1', rank);
+}
+const saveSettings = () => store.set('shio.settings.v1', settings);
+const saveRead = () => store.set('shio.read.v1', [...readSet].slice(-2000));
+
+// ---------- 会话状态 ----------
+let screen = 'title', returnTo = 'title';
+let customCharts = {};
+let retryCount = 0;
+let playAccelerated = false;
+let currentSceneId = null;
+const story = { stage:0, i:0, line:null, typing:false, typeTimer:0, autoTimer:0, auto:false, skip:false, log:[] };
+const engine = new window.RhythmEngine($('rhythmCanvas'));
+
+// ---------- 工具 ----------
+function fmt(ms){ const t = Math.floor(Math.max(0, ms) / 1000), s = t % 60, m = Math.floor(t / 60) % 60, h = Math.floor(t / 3600); return (h ? `${String(h).padStart(2, '0')}:` : '') + `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
+const pct = () => Math.floor(run.currentStage / stages.length * 100);
+const daysLeft = (s) => Math.max(0, 121 - s.day);
+const pad3 = n => String(n).padStart(3, '0');
+const playerName = () => (settings.playerName || '').trim() || '我';
+let toastTimer = 0;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
+function applySettingsClasses(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); }
+
+function show(name){
+  screen = name; stageEl.dataset.screen = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+  if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');
+}
+function setScene(id){ if (id === currentSceneId) return; currentSceneId = id; A.buildSceneLayers($('bg'), id); }
+function setSprite(spec){
+  const el = $('sprite');
+  if (!spec){ el.classList.remove('on'); return; }
+  el.classList.add('swap'); A.renderSprite(el, spec); el.classList.add('on');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('swap')));
+}
+
+// ---------- 弹层 ----------
+let modalCloseable = true;
+function modal({ eyebrow = '', title = '', body = '', actions = [], wide = false, closeable = true }){
+  $('modalEyebrow').textContent = eyebrow; $('modalTitle').textContent = title;
+  const b = $('modalBody'); b.replaceChildren(); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body);
+  const zone = $('modalActions'); zone.replaceChildren();
+  actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn); });
+  document.querySelector('.modal').classList.toggle('wide', wide);
+  modalCloseable = closeable; $('modalLayer').hidden = false;
+  setTimeout(() => zone.querySelector('.primary, .danger')?.focus(), 30);
+}
+const closeModal = () => { $('modalLayer').hidden = true; };
+const modalOpen = () => !$('modalLayer').hidden;
+
+// =====================================================================
+// 标题
+// =====================================================================
+function renderTitle(){
+  stopStoryTimers();
+  const after = seen.last;
+  stageEl.classList.toggle('after-bad', after === 'BAD');
+  if (after === 'BAD'){ setScene('empty-room'); setSprite(null); }
+  else if (after === 'HAPPY'){ setScene('seaside-spring'); setSprite({ outfit:'spring', pose:'stand', expr:'smile' }); }
+  else { setScene('title'); setSprite({ outfit:'casual', pose:'headphones', expr:'listening' }); }
+
+  const fresh = run.currentStage === 0 && !run.fastUsed && !story.log.length && !run.pendingAttemptMs;
+  const items = [];
+  if (run.completed){ items.push(['回顾结局', 'ENDING', showEnding]); items.push(['开始新周目', 'NEW GAME', confirmNewRun]); }
+  else if (fresh){ items.push(['开始', 'START', () => startStory(0)]); }
+  else { items.push(['继续', 'CONTINUE', continueRun]); items.push(['开始新周目', 'NEW GAME', confirmNewRun]); }
+  items.push(['旅程', 'JOURNEY', () => openPanel('journey')]);
+  items.push(['排行榜', 'RECORDS', () => openPanel('rank')]);
+  items.push(['设置', 'SETTINGS', () => openPanel('settings')]);
+  const menu = $('titleMenu'); menu.replaceChildren();
+  items.forEach(([zh, en, fn]) => { const b = document.createElement('button'); b.innerHTML = `${esc(zh)}<small>${en}</small>`; b.onclick = fn; menu.append(b); });
+  const dev = document.createElement('button'); dev.className = 'dev'; dev.innerHTML = '谱面编辑<small>DEV</small>'; dev.onclick = showEditor; menu.append(dev);
+
+  const st = $('titleStatus');
+  if (after === 'HAPPY' && (run.completed || fresh)) st.innerHTML = `<small>EPILOGUE</small><b>距离下一次相遇：明天</b><span>这一次，不用再数日子了。</span>`;
+  else if (after === 'BAD' && (run.completed || fresh)) st.innerHTML = `<small>SILENCE</small><b>她的耳机还在。</b><span>新的周目里，故事可以重新开始。</span>`;
+  else { const s = stages[Math.min(run.currentStage, stages.length - 1)]; st.innerHTML = `<small>THE FOUR MONTHS</small><b>留给汐的时间 <em>${daysLeft(s)}</em>天</b><span>${esc(s.chapter)} · 主线进度 ${pct()}%</span>`; }
+  $('buildTag').textContent = DEV_AUTOPLAY ? 'DEV BUILD 0.2.0 · AUTOPLAY' : 'DEV BUILD 0.2.0';
+  show('title');
+  setTimeout(() => menu.querySelector('button')?.focus(), 60);
+}
+
+function continueRun(){
+  if (run.completed){ showEnding(); return; }
+  const i = run.currentStage;
+  // 崩溃恢复：本关已确认加速但尚未结算
+  if (R.isStageAccelerated(run, i)){
+    if (i === R.FINALE_INDEX){ openPrep(i); return; }
+    skipAccelerated(i); return;
+  }
+  startStory(i);
+}
+
+function confirmNewRun(){
+  modal({ eyebrow:'NEW GAME', title:'开始新周目？',
+    body:'<p>当前周目的进度会被覆盖，本周目的加速记录会清零。</p><p>已经见过的结局和排行榜记录不会删除。</p>',
+    actions:[{ text:'取消', action:closeModal }, { text:'开始新周目', kind:'primary', action:() => { closeModal(); doNewRun(); } }] });
+}
+function doNewRun(){
+  engine.stop(); run = R.resetForNewRun(); customCharts = {}; retryCount = 0; story.log = []; save();
+  startStory(0);
+}
+
+// =====================================================================
+// 剧情
+// =====================================================================
+function stopStoryTimers(){ clearInterval(story.typeTimer); clearTimeout(story.autoTimer); story.typing = false; }
+function setAuto(on){ story.auto = on; $('btnAuto').classList.toggle('on', on); if (on && !story.typing && story.line) scheduleAuto(); if (!on) clearTimeout(story.autoTimer); }
+function setSkip(on){ story.skip = on; $('btnSkipRead').classList.toggle('on', on); if (on && !story.typing && story.line) scheduleAuto(); }
+
+function startStory(i){
+  stopStoryTimers(); closeModal();
+  const s = stages[i];
+  Object.assign(story, { stage:i, i:0, line:null });
+  if (story.auto) setAuto(false); if (story.skip) setSkip(false);
+  $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `DAY ${pad3(s.day)}`;
+  $('storyDaysLeft').textContent = daysLeft(s); $('storyPlace').textContent = s.place;
+  $('ccDay').textContent = `DAY ${pad3(s.day)}`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  setScene(s.scene); setSprite(null);
+  $('dlgText').textContent = ''; $('dlgName').textContent = '';
+  show('story');
+  const card = $('chapterCard'); card.classList.add('show');
+  setTimeout(() => { card.classList.remove('show'); setTimeout(step, 350); }, settings.reduceEffects ? 900 : 1900);
+}
+
+function step(){
+  if (screen !== 'story') return;
+  const s = stages[story.stage];
+  while (story.i < s.story.length){
+    const idx = story.i++, ev = s.story[idx];
+    if (ev.t === 'bg') setScene(ev.id);
+    else if (ev.t === 'char'){ const cur = $('sprite').dataset.key?.split('/') || []; setSprite({ outfit:ev.outfit || cur[0] || 'casual', pose:ev.pose || cur[1] || 'stand', expr:ev.expr || 'neutral' }); }
+    else if (ev.t === 'hide') setSprite(null);
+    else if (ev.t === 'say' || ev.t === 'narr'){ showLine(ev, `${s.id}:${idx}`); return; }
+    else if (ev.t === 'play'){ story.line = null; openPrep(story.stage); return; }
+  }
+}
+
+function showLine(ev, key){
+  const narr = ev.t === 'narr', who = ev.who === '@player' ? playerName() : ev.who;
+  const wasRead = readSet.has(key);
+  story.line = { key, wasRead };
+  readSet.add(key); saveRead();
+  story.log.push({ who:narr ? null : who, text:ev.text }); if (story.log.length > 200) story.log.shift();
+  const dlg = $('dialog');
+  dlg.classList.toggle('narr', narr); dlg.classList.remove('done');
+  const np = $('dlgName'); np.textContent = who || ''; np.classList.toggle('player', ev.who === '@player');
+  const el = $('dlgText'), text = narr ? ev.text : `「${ev.text}」`;
+  clearInterval(story.typeTimer); clearTimeout(story.autoTimer);
+  if (story.skip && !wasRead){ setSkip(false); toast('遇到未读文本，已停止快进'); }
+  const cps = story.skip ? 0 : Number(settings.textSpeed);
+  if (!cps){ el.textContent = text; lineDone(); return; }
+  let n = 0; story.typing = true; el.textContent = '';
+  story.typeTimer = setInterval(() => { n++; el.textContent = text.slice(0, n); if (n >= text.length) lineDone(); }, 1000 / cps);
+}
+function lineDone(){ clearInterval(story.typeTimer); story.typing = false; $('dialog').classList.add('done'); scheduleAuto(); }
+function scheduleAuto(){
+  clearTimeout(story.autoTimer);
+  if (story.skip && story.line?.wasRead) story.autoTimer = setTimeout(advance, 90);
+  else if (story.auto) story.autoTimer = setTimeout(advance, settings.autoDelay * 1000 + ($('dlgText').textContent.length * 35));
+}
+function advance(){
+  if (screen !== 'story' || modalOpen() || $('chapterCard').classList.contains('show')) return;
+  if (story.typing){ const s = stages[story.stage], ev = s.story[story.i - 1]; $('dlgText').textContent = ev.t === 'narr' ? ev.text : `「${ev.text}」`; lineDone(); return; }
+  step();
+}
+function showLog(){
+  const box = document.createElement('div'); box.className = 'log';
+  if (!story.log.length) box.innerHTML = '<p>还没有文本记录。</p>';
+  story.log.forEach(l => { const d = document.createElement('div'); if (l.who){ const b = document.createElement('b'); b.textContent = l.who; const t = document.createElement('span'); t.textContent = l.text; d.append(b, t); } else { const n = document.createElement('span'); n.className = 'n'; n.textContent = l.text; d.append(n); } box.append(d); });
+  modal({ eyebrow:'BACKLOG', title:'文本记录', body:box, actions:[{ text:'关闭', kind:'primary', action:closeModal }] });
+  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+}
+function storyMenu(){
+  setAuto(false); setSkip(false);
+  modal({ eyebrow:'MENU', title:'菜单', body:'<p>进度会自动保存。回到标题后可以从这一章的开头继续。</p>', actions:[
+    { text:'回到标题', action:() => { closeModal(); renderTitle(); } },
+    { text:'设置', action:() => { closeModal(); openPanel('settings', 'story'); } },
+    { text:'继续', kind:'primary', action:closeModal }
+  ] });
+}
+
+// =====================================================================
+// 关卡准备 / 加速
+// =====================================================================
+function openPrep(i){
+  closeModal(); stopStoryTimers();
+  const s = stages[i], chart = customCharts[i] || D.chartFor(i), final = i === R.FINALE_INDEX;
+  const confirmed = R.isStageAccelerated(run, i);
+  setScene(s.scene);
+  $('prepEyebrow').textContent = `${s.chapterEn} · DAY ${pad3(s.day)}`;
+  $('prepTitle').textContent = s.title; $('prepBlurb').textContent = s.blurb;
+  $('prepBpm').textContent = s.bpm;
+  $('prepDiff').innerHTML = `<span class="pips">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= s.difficulty ? 'on' : ''}"></i>`).join('')}</span>`;
+  $('prepNotes').textContent = chart.length; $('prepLen').textContent = fmt((s.beats * 60 / s.bpm + 1) * 1000);
+  let notice = '';
+  if (confirmed) notice = '本周目已在这一关确认加速。<b>最后一首歌仍需完整演奏</b>，但不再设置成绩门槛。';
+  else if (final) notice = '终章：无论选择哪种方式，<b>最后一首歌都必须完整演奏到结束</b>。';
+  if (run.modifiedChart) notice += `${notice ? '<br>' : ''}本周目为开发测试（自定义谱面或自动演奏），成绩不进入排行榜。`;
+  if (run.pendingAttemptMs) notice += `${notice ? '<br>' : ''}本关已累计失败用时 ${fmt(run.pendingAttemptMs)}，会计入本关有效用时。`;
+  $('prepNotice').innerHTML = notice;
+  const normal = $('btnPlayNormal'), acc = $('btnAccelerate');
+  normal.hidden = confirmed; acc.hidden = false;
+  acc.innerHTML = confirmed ? '♫ 继续终章演奏<small>免成绩要求</small>' : (final ? '⏩ 加速演奏<small>可能影响结局</small>' : '⏩ 加速<small>可能影响结局</small>');
+  acc.className = confirmed ? 'btn primary big' : 'btn quiet';
+  acc.onclick = confirmed ? () => startPlay(true) : () => askAccelerate(i);
+  normal.onclick = () => startPlay(false);
+  $('btnPrepBack').onclick = () => startStory(i);
+  $('btnPrepBack').hidden = confirmed;
+  show('prep');
+  setTimeout(() => (confirmed ? acc : normal).focus(), 60);
+}
+
+function askAccelerate(i){
+  const final = i === R.FINALE_INDEX;
+  modal({ eyebrow:'SPEED UP', title:'确认使用加速？',
+    body:`<p>本次选择将被<strong>永久记录在当前周目中</strong>，并可能改变故事的最终结局。确认后不可在本周目撤销。</p>${final ? '<p class="warn">最终歌曲仍需完整演奏，但本次不再设置成绩门槛。</p>' : '<p>本关的演奏将被跳过。</p>'}<p class="fineprint">降低音符速度、延迟校准、已读快进都不算加速。</p>`,
+    actions:[{ text:'取消', kind:'text', action:closeModal }, { text:'确认加速', kind:'danger', action:() => {
+      closeModal();
+      R.confirmAcceleration(run, i); fastLog[run.runId] = [...run.fastStages]; save();   // 先落盘，再执行
+      if (final) startPlay(true); else skipAccelerated(i);
+    } }] });
+}
+
+function skipAccelerated(i){
+  const started = performance.now(), runId = run.runId;
+  openPrep(i); $('prepNotice').innerHTML = '⏩ 加速中……';
+  $('btnPlayNormal').hidden = true; $('btnAccelerate').hidden = true; $('btnPrepBack').hidden = true;
+  setTimeout(() => {
+    if (run.runId !== runId || run.completed || run.currentStage !== i) return;
+    finishStage({ clear:true, mode:'ACCELERATED', accelerated:true, durationMs:Math.max(1, Math.round(performance.now() - started)) + (run.pendingAttemptMs || 0), score:0, maxCombo:0, retryCount });
+  }, 650);
+}
+
+// =====================================================================
+// 演奏
+// =====================================================================
+function startPlay(accel){
+  closeModal();
+  if (run.completed) return;
+  const i = run.currentStage, s = stages[i], chart = customCharts[i] || D.chartFor(i);
+  if (DEV_AUTOPLAY && !run.modifiedChart){ run.modifiedChart = true; save(); }
+  playAccelerated = accel;
+  $('phChapter').textContent = `${s.chapter} · DAY ${pad3(s.day)}`; $('phTitle').textContent = s.title;
+  $('phMode').hidden = !accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0';
+  setScene(s.scene); show('play');
+  engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, autoplay:DEV_AUTOPLAY });
+  engine.onAutoPause = () => pauseMenu();
+  requestAnimationFrame(() => {
+    $('rhythmCanvas').focus();
+    engine.start(s, chart, accel, u => {
+      $('phScore').textContent = String(u.score).padStart(7, '0');
+      $('phCombo').textContent = u.combo >= 2 ? u.combo : '';
+      $('phJudge').textContent = u.judge || '';
+      $('phProgress').style.width = `${u.progress * 100}%`;
+    }, result => onPlayComplete(i, chart, result)).catch(err => {
+      engine.stop(); openPrep(i);
+      modal({ eyebrow:'ERROR', title:'音频或游戏启动失败', body:`<p>${esc(err.message || err)}</p>`, actions:[{ text:'知道了', kind:'primary', action:closeModal }] });
+    });
   });
-  byId('playControls').classList.toggle('hidden',playing||run.completed);
-  byId('fastPlay').textContent=i===stages.length-1?'⏩ 加速演奏（免成绩要求）':'⏩ 加速跳过本关';
-  byId('startPlay').textContent='♫ 正常演奏本关';
-  byId('storyHint').textContent=run.completed?'这一段故事已经结束。':'这是一次关于“不跳过”的故事。';
-  byId('storyCard').classList.toggle('hidden',playing);
-  showLine();
 }
-function showLine(){const s=stages[activeStage()],line=s.dialogue[storyStep%s.dialogue.length];byId('speaker').textContent=line[0];byId('storyLine').textContent=`“${line[1]}”`;}
-function modal(title,body,actions=[],eyebrow='SYSTEM'){
-  byId('overlayTitle').textContent=title;byId('overlayEyebrow').textContent=eyebrow;
-  const target=byId('overlayBody');target.innerHTML='';if(typeof body==='string')target.innerHTML=body;else if(body)target.append(body);
-  const zone=byId('overlayActions');zone.replaceChildren();actions.forEach(a=>{const b=document.createElement('button');b.className=a.className||'soft-button';b.textContent=a.text;b.onclick=()=>a.action?.();zone.append(b);});byId('overlay').classList.remove('hidden');
+
+function onPlayComplete(i, chart, result){
+  if (!result.clear){
+    R.addAttemptTime(run, result.durationMs); retryCount++; save();
+    showResult({ fail:true, stageIndex:i, result });
+    return;
+  }
+  finishStage({ ...result, durationMs:result.durationMs + (run.pendingAttemptMs || 0), retryCount, chartHash:R.chartHash(chart) });
 }
-function close(){byId('overlay').classList.add('hidden');}
-function startPlay(accel=false){if(playing||run.completed)return;close();playing=true;byId('gameScene').classList.add('playing');byId('musicHud').classList.remove('hidden');byId('sceneCaption').textContent='演奏进行中 · 谱面为原创开发示例';paint();
-  const i=activeStage(),chart=customCharts[i]||D.chartFor(i);
-  engine.start(stages[i],chart,accel,u=>{
-    byId('combo').textContent=`COMBO ${u.combo}`;byId('judge').textContent=u.judge||'♪';byId('score').textContent=String(u.score).padStart(7,'0');
-    byId('runTime').textContent=fmt(run.totalEffectiveMs+u.progress*(stages[i].beats*60/stages[i].bpm+1)*1000);
-  },result=>{
-    playing=false;byId('gameScene').classList.remove('playing');byId('musicHud').classList.add('hidden');byId('sceneCaption').textContent='海滨车站 · 傍晚 17:42';
-    if(!result.clear){R.addAttemptTime(run,result.durationMs);save();paint();modal('演奏未达到通关要求',`<p>命中率 ${(result.accuracy*100).toFixed(1)}%，本关基础要求为 50%。失败耗时会计入本关累计通关时间，你可以重试，也可以选择加速。</p>`,[{text:'重新演奏',className:'primary',action:()=>startPlay(false)},{text:'返回剧情',action:close}], 'STAGE FAILED');return;}
-    result.durationMs+=run.pendingAttemptMs||0;finishStage(result);
-  }).catch(err=>{playing=false;engine.stop();byId('gameScene').classList.remove('playing');paint();modal('音频或游戏启动失败',`<p>${String(err.message||err).replace(/[<>]/g,'')}</p>`,[{text:'知道了',action:close}]);});
+
+function pauseMenu(){
+  if (screen !== 'play' || !engine.active) return;
+  engine.pause();
+  const i = run.currentStage;
+  const abortTo = (fn) => { closeModal(); R.addAttemptTime(run, engine.abort()); retryCount++; save(); fn(); };
+  modal({ eyebrow:'PAUSE', title:'暂停', closeable:false,
+    body:`<p>${esc(stages[i].title)} · 暂停期间不计时。</p><p class="fineprint">重新开始或返回会把已演奏的时间计入本关有效用时。</p>`,
+    actions:[
+      { text:'返回准备', action:() => abortTo(() => openPrep(i)) },
+      { text:'重新开始', action:() => abortTo(() => startPlay(playAccelerated)) },
+      { text:'继续演奏', kind:'primary', action:() => { closeModal(); engine.resume(); $('rhythmCanvas').focus(); } }
+    ] });
 }
-function finishStage(result){const index=run.currentStage;const wasAccelerated=run.fastUsed;
-  try{R.completeStage(run,index,{...result,stageId:stages[index].id});}catch(err){save();paint();modal('结算被拒绝',`<p>${String(err.message||err).replace(/[<>]/g,'')}</p>`,[{text:'知道了',action:close}],'RULE CHECK');return;}
-  if(R.canSubmitLeaderboard(run)){R.addRankEntry(rank.single,{key:`${run.runId}:${index}`,runId:run.runId,stageIndex:index,time:result.durationMs,score:result.score||0,accelerated:result.mode==='ACCELERATED',fastUsed:wasAccelerated,at:Date.now()},400);}
-  if(run.completed&&R.canSubmitLeaderboard(run)){R.addRankEntry(rank.total,{key:run.runId,runId:run.runId,time:run.totalEffectiveMs,ending:run.ending,fastUsed:run.fastUsed,at:Date.now()},200);}
-  save();storyStep=0;paint();
-  if(run.completed){showEnding();return;}
-  const extra=result.accelerated?'<p class="endpoint">你跳过了一段本应亲自演奏的时光。</p>':'<p class="happy">这一段旋律，被完整地保留下来了。</p>';
-  modal('本关完成',`<div class="score-summary"><div><small>关卡用时</small><b>${fmt(result.durationMs)}</b></div><div><small>演奏得分</small><b>${result.score||0}</b></div><div><small>最大连击</small><b>${result.maxCombo||0}</b></div></div>${extra}<p>主线进度 ${Math.floor(run.currentStage/stages.length*100)}%，下一段故事已解锁。</p>`,[{text:'进入下一章 →',className:'primary',action:close}],'STAGE CLEAR');
+
+// =====================================================================
+// 结算
+// =====================================================================
+function finishStage(result){
+  const index = run.currentStage, fastBefore = run.fastUsed;
+  let entry;
+  try { entry = R.completeStage(run, index, { ...result, stageId:stages[index].id }); }
+  catch (err){
+    save(); openPrep(index);
+    modal({ eyebrow:'RULE CHECK', title:'结算被拒绝', body:`<p>${esc(err.message || err)}</p>`, actions:[{ text:'知道了', kind:'primary', action:closeModal }] });
+    return;
+  }
+  if (R.canSubmitLeaderboard(run)){
+    R.addRankEntry(rank.single, { key:`${run.runId}:${index}`, runId:run.runId, stageIndex:index, time:entry.durationMs, score:entry.score, accelerated:entry.mode === 'ACCELERATED', fastUsed:fastBefore, at:Date.now() }, 400);
+    if (run.completed) R.addRankEntry(rank.total, { key:run.runId, runId:run.runId, time:run.totalEffectiveMs, ending:run.ending, fastUsed:run.fastUsed, at:Date.now() }, 200);
+  }
+  if (run.completed){ seen[run.ending === 'HAPPY' ? 'happy' : 'bad']++; seen.last = run.ending; store.set('shio.endings.v1', seen); }
+  retryCount = 0; save();
+  showResult({ stageIndex:index, entry, result });
 }
-function showEnding(){const happy=run.ending==='HAPPY';
-  const text=happy?`<p>最后一首歌结束后，汐被送往医院。此前的完整音乐干预与持续医疗终于让她的病情迎来转机。数月后，她重新走到海边。</p><p>“这次不用数还剩多少天了。我们还有很多很多首歌，可以一起听。”</p><p class="endpoint happy">距离下一次相遇：明天。</p>`:`<p>最后的灯光渐渐熄灭。汐的病情没有得到逆转，她在医院走完了生命最后的旅程。</p><p>你收到一段她留下的录音：“谢谢你陪我走到最后。只是……真希望我们能再多听几首歌。”</p><p class="endpoint">她的耳机还在，歌声却已经停了。</p>`;
-  modal(happy?'Happy End · 春天仍会到来':'Bad End · 无声的汐',`${text}<div class="score-summary"><div><small>总通关时长</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速关卡</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div></div><p class="notice">${run.modifiedChart?'本周目应用过自定义谱面，因此不会进入正式排行榜。':'本次记录已保存至浏览器本地排行榜。'} 重新开始会清除本周目的加速记录，不会删除历史记录。</p>`,[{text:'查看排行榜',action:showRank},{text:'开始新周目',className:'primary',action:()=>doNewRun()}],happy?'THE LAST MELODY':'THE FINAL SILENCE');
+
+function showResult({ fail = false, stageIndex, entry, result }){
+  const s = stages[stageIndex], accel = !fail && entry.mode === 'ACCELERATED', skipped = accel && stageIndex !== R.FINALE_INDEX;
+  setScene(s.scene);
+  $('resEyebrow').textContent = fail ? 'NOT YET' : skipped ? 'STAGE SKIPPED' : 'STAGE CLEAR';
+  $('resTitle').textContent = s.title;
+  const mode = $('resMode');
+  mode.className = `res-mode ${fail ? 'fail' : accel ? 'accel' : ''}`;
+  mode.textContent = fail ? `命中 ${(result.accuracy * 100).toFixed(1)}% · 通关需要 50%` : accel ? (skipped ? '加速 · 跳过演奏' : '加速 · 免成绩要求') : '完整演奏';
+  $('resScore').textContent = skipped ? '—' : String(result.score || 0).padStart(7, '0');
+  $('resAcc').textContent = skipped ? '本关未演奏' : `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%`;
+  const c = result.counts || { pure:0, far:0, good:0, lost:0 };
+  $('resJudges').innerHTML = skipped ? '' : `<li class="pure"><span>PURE</span><b>${c.pure}</b></li><li><span>FAR</span><b>${c.far}</b></li><li><span>GOOD</span><b>${c.good}</b></li><li class="lost"><span>LOST</span><b>${c.lost}</b></li>`;
+  $('resCombo').textContent = skipped ? '—' : (result.maxCombo || 0);
+  $('resTime').textContent = fmt(fail ? run.pendingAttemptMs : entry.durationMs);
+  $('resRetry').textContent = fail ? retryCount : entry.retryCount;
+  const bar = $('resProgress'); bar.style.width = `${fail ? pct() : Math.floor(stageIndex / stages.length * 100)}%`;
+  $('resProgressText').textContent = `${pct()}%`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct()}%`; }));
+  const line = $('resLine');
+  line.className = `res-line ${accel ? 'accel' : ''}`;
+  line.textContent = fail ? '没关系，再来一次。失败的时间也会算进这一关。'
+    : skipped ? '你跳过了一段本应亲自演奏的时光。'
+    : accel ? '最后一首歌，你还是把它听完了。'
+    : run.completed ? '最后一首歌，被完整地演奏完了。' : '这一段旋律，被完整地保留下来了。';
+  const actions = $('resActions'); actions.replaceChildren();
+  const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
+  let primary;
+  if (fail){ mk('返回准备', 'text', () => openPrep(stageIndex)); primary = mk('再试一次', 'primary', () => startPlay(playAccelerated)); }
+  else if (run.completed){ primary = mk('继续 →', 'primary', showEnding); }
+  else { mk('回到标题', 'text', renderTitle); primary = mk('继续故事 →', 'primary', () => startStory(run.currentStage)); }
+  show('result');
+  setTimeout(() => primary.focus(), 80);
 }
-function accelerate(){if(playing||run.completed)return;const index=run.currentStage,final=index===stages.length-1;
-  modal('确认使用加速？',`<p>使用加速后，<strong>本周目的加速标记不可撤销</strong>。它将影响最终结局。</p><p>${final?'最终关仍需亲自演奏，但通关不再有分数门槛。':'当前关卡可以不演奏，直接进入下一章。'}</p><p class="notice">这是有意设计的不可逆选择。重新开始新的周目才会清除标记。正常模式可以选择低难度和辅助判定，不算加速。</p>`,[
-    {text:'取消',action:close},
-    {text:final?'确认加速并演奏':'确认加速并跳过',className:'danger-button',action:()=>{
-      close();R.confirmAcceleration(run,index);fastLog[run.runId]=[...run.fastStages];save();paint();
-      if(final){startPlay(true);return;}
-      skipAccelerated(index);
-    }}
-  ],'SPEED UP');
+
+// =====================================================================
+// 结局
+// =====================================================================
+function showEnding(){
+  if (!run.completed || !run.ending) { renderTitle(); return; }
+  const e = D.endings[run.ending], happy = run.ending === 'HAPPY';
+  currentSceneId = null; setScene(e.scene); setSprite(null);
+  A.tryImage([`assets/cg/cg_ending_${happy ? 'happy' : 'bad'}.webp`, `assets/cg/cg_ending_${happy ? 'happy' : 'bad'}.jpg`], (src) => {
+    const img = document.createElement('div'); img.className = 'L L-image'; img.style.backgroundImage = `url("${src}")`; $('bg').append(img);
+  });
+  stageEl.classList.remove('ending-happy', 'ending-bad'); stageEl.classList.add(happy ? 'ending-happy' : 'ending-bad');
+  $('endEyebrow').textContent = e.en; $('endTitle').textContent = e.title;
+  const box = $('endLines'); box.replaceChildren();
+  const step = settings.reduceEffects ? .3 : 1.6;
+  e.lines.forEach((l, k) => { const p = document.createElement('p'); if (typeof l === 'string') p.textContent = l; else { p.className = 'voice'; p.textContent = l.text; } p.style.animationDelay = `${.6 + k * step}s`; box.append(p); });
+  const t = .6 + e.lines.length * step;
+  const tag = $('endTagline'); tag.textContent = e.tagline; tag.style.animationDelay = `${t}s`;
+  const stats = $('endStats');
+  stats.innerHTML = `<div><small>总有效用时</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速关卡</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div>`;
+  stats.style.animationDelay = `${t + .8}s`;
+  const actions = $('endActions'); actions.replaceChildren(); actions.style.animationDelay = `${t + 1.2}s`;
+  [['回到标题', 'text', renderTitle], ['排行榜', 'text', () => openPanel('rank', 'ending')], ['开始新周目', 'primary', confirmNewRun]].forEach(([txt, kind, fn]) => {
+    const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = txt; b.onclick = fn; actions.append(b);
+  });
+  show('ending');
 }
-function skipAccelerated(index){const started=performance.now(),capturedRunId=run.runId;setTimeout(()=>{if(run.runId!==capturedRunId||run.completed||run.currentStage!==index)return;finishStage({clear:true,mode:'ACCELERATED',accelerated:true,durationMs:Math.max(1,Math.round(performance.now()-started))+(run.pendingAttemptMs||0),score:0,maxCombo:0});},650);}
-function doNewRun(){engine.stop();playing=false;run=R.resetForNewRun();customCharts={};storyStep=0;close();byId('gameScene').classList.remove('playing');byId('musicHud').classList.add('hidden');save();paint();}
-function newRun(){if(playing){modal('演奏进行中','<p>请先完成当前演奏，再开始新的周目。</p>',[{text:'知道了',action:close}]);return;}
-  modal('开始新周目？','<p>当前周目的未完成进度将被覆盖。已完成的排行榜记录不会删除。新周目的加速记录会清零。</p>',[{text:'取消',action:close},{text:'确认重新开始',className:'danger-button',action:doNewRun}],'NEW GAME');}
-function makeRankTable(rows,kind){const table=document.createElement('table');const head=document.createElement('thead');head.innerHTML='<tr><th>排名</th><th>记录</th><th>耗时</th><th>模式/结局</th></tr>';table.append(head);const body=document.createElement('tbody');
-  rows.slice(0,20).forEach((r,i)=>{const tr=document.createElement('tr');const values=[String(i+1),`周目 ${String(r.runId).slice(-5)}`,fmt(r.time),kind==='total'?(r.ending==='HAPPY'?'Happy End':'Bad End'):(r.accelerated?'加速':'完整演奏')];values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr);});table.append(body);return table;}
-function showRank(kind='total',stageIndex=0){const wrapper=document.createElement('div');const p=document.createElement('p');p.className='notice';p.textContent='本地演示排行榜：数据仅保存在当前浏览器。没有服务器、跨设备同步或防作弊验证。';wrapper.append(p);const choose=document.createElement('select');choose.setAttribute('aria-label','排行榜分类');
-  [['total','总通关时长'],...stages.map((s,i)=>[`stage-${i}`,`单关 · ${s.title}`])].forEach(([v,t])=>{const op=document.createElement('option');op.value=v;op.textContent=t;choose.append(op);});choose.value=kind==='total'?'total':`stage-${stageIndex}`;choose.onchange=()=>{const sel=choose.value;showRank(sel==='total'?'total':'stage',sel==='total'?0:Number(sel.split('-')[1]));};wrapper.append(choose);
-  const records=kind==='total'?rank.total.filter(x=>x&&Number.isFinite(x.time)):rank.single.filter(x=>x&&x.stageIndex===stageIndex&&Number.isFinite(x.time));records.sort((a,b)=>a.time-b.time);if(records.length)wrapper.append(makeRankTable(records,kind));else{const empty=document.createElement('p');empty.textContent='目前还没有本地记录，完成一次演奏或周目后即可查看。';wrapper.append(empty);}
-  modal('排行榜',wrapper,[{text:'关闭',action:close}],'LOCAL RECORDS');}
-function showEditor(){if(playing){modal('无法编辑','<p>请完成当前演奏后再修改谱面。</p>',[{text:'确定',action:close}]);return;}
-  if(run.completed){modal('本周目已完成','<p>开始新周目后，可以继续编辑和试听关卡。</p>',[{text:'好的',action:close}]);return;}
-  const index=activeStage(),s=stages[index],chart=customCharts[index]||D.chartFor(index),wrap=document.createElement('div');
-  const info=document.createElement('p');info.className='notice';info.textContent=`${s.title} · ${s.bpm} BPM · ${s.beats} 拍。支持 tap（lane:0-3）、sky、arc（endBeat、fromX、toX）。应用自定义谱面后，本周目成绩不进入排行榜。`;wrap.append(info);
-  const editor=document.createElement('textarea');editor.spellcheck=false;editor.value=JSON.stringify(chart,null,2);wrap.append(editor);
-  const error=document.createElement('p');error.className='endpoint';error.textContent='';wrap.append(error);
-  function parse(){try{const parsed=R.validateChart(JSON.parse(editor.value),s.beats);error.textContent='';return parsed;}catch(e){error.textContent=e.message;return null;}}
-  modal('谱面编辑器 · JSON 预览',wrap,[
-    {text:'导出 JSON',action:()=>{const c=parse();if(!c)return;const payload={stageId:s.id,bpm:s.bpm,beats:s.beats,notes:c};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`shio-${s.id}.chart.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}},
-    {text:'应用到本关',className:'primary',action:()=>{const c=parse();if(!c)return;customCharts[index]=c;run.modifiedChart=true;save();close();modal('自定义谱面已应用','<p>现在可以演奏修改后的谱面。本周目自动标记为“开发测试”，不会进入本地正式排行榜。</p>',[{text:'开始演奏',className:'primary',action:()=>startPlay(false)},{text:'返回',action:close}]);}},
-    {text:'关闭',action:close}
-  ],'CHART EDITOR / DEVELOPER PREVIEW');}
-byId('nextLine').addEventListener('click',()=>{storyStep++;showLine();});byId('startPlay').addEventListener('click',()=>startPlay(false));byId('fastPlay').addEventListener('click',accelerate);byId('newRun').addEventListener('click',newRun);byId('openRank').addEventListener('click',()=>showRank());byId('openEditor').addEventListener('click',showEditor);byId('closeOverlay').addEventListener('click',close);
-byId('overlay').addEventListener('pointerdown',e=>{if(e.target===byId('overlay'))close();});
-save();paint();
-if(run.completed){setTimeout(showEnding,250);}
-// 崩溃恢复：本关已确认加速但尚未结算 → 继续加速流程（终章仍需演奏）
-else if(R.isStageAccelerated(run,run.currentStage)){const i=run.currentStage;if(i===stages.length-1)modal('继续终章',`<p>本周目已在终章确认加速。最后一首歌仍需完整演奏，但不再设置成绩门槛。</p>`,[{text:'开始演奏',className:'primary',action:()=>startPlay(true)}],'RESUME');else skipAccelerated(i);}
+
+// =====================================================================
+// 面板：旅程 / 排行榜 / 设置
+// =====================================================================
+function openPanel(name, from = 'title'){
+  returnTo = from;
+  if (name === 'journey') renderJourney();
+  if (name === 'rank') renderRank();
+  if (name === 'settings') renderSettings();
+  show(name);
+}
+function goBack(){
+  if (returnTo === 'story'){ show('story'); return; }
+  if (returnTo === 'ending'){ show('ending'); return; }
+  renderTitle();
+}
+
+function renderJourney(){
+  const list = $('journeyList'); list.replaceChildren();
+  stages.forEach((s, i) => {
+    const li = document.createElement('li'); li.style.setProperty('--c', s.color);
+    const done = i < run.currentStage, current = i === run.currentStage && !run.completed, accel = run.fastStages.includes(i);
+    li.className = done ? (accel ? 'done accel' : 'done') : current ? 'current' : 'locked';
+    const state = done ? (run.results[i]?.mode === 'ACCELERATED' ? '⏩ 加速通过' : '✓ 完整演奏') : current ? (accel ? '▶ 已确认加速' : '▶ 当前章节') : '未解锁';
+    li.innerHTML = `<div class="j-day">DAY ${pad3(s.day)}</div><div class="j-ch">${esc(s.chapter)}</div><div class="j-title">${esc(s.title)}</div><div class="j-blurb">${esc(s.blurb)}</div><div class="j-state">${state}</div>`;
+    list.append(li);
+  });
+  const cur = stages[Math.min(run.currentStage, stages.length - 1)];
+  $('journeyBar').style.width = `${run.completed ? 100 : Math.round((cur.day - 1) / 119 * 100)}%`;
+  $('journeyFoot').textContent = run.completed
+    ? `本周目已结束 · ${run.ending === 'HAPPY' ? 'Happy End' : 'Bad End'} · 总有效用时 ${fmt(run.totalEffectiveMs)}`
+    : `主线进度 ${pct()}% · 有效用时 ${fmt(run.totalEffectiveMs)} · ${run.fastUsed ? `本周目已使用加速 ${run.fastStages.length} 次（可能影响结局）` : '本周目尚未使用加速'}`;
+}
+
+const rankState = { kind:'total', stage:0, mode:'all' };
+function renderRank(){
+  const sel = $('rankStage');
+  if (!sel.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${s.chapter} · ${s.title}`; sel.append(o); });
+  sel.hidden = rankState.kind !== 'stage'; sel.value = rankState.stage;
+  document.querySelectorAll('#rankKind button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.kind));
+  document.querySelectorAll('#rankMode button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.mode));
+  const isAccel = r => rankState.kind === 'total' ? r.fastUsed : r.accelerated;
+  let rows = (rankState.kind === 'total' ? rank.total : rank.single.filter(r => r && r.stageIndex === rankState.stage)).filter(r => r && Number.isFinite(r.time));
+  if (rankState.mode === 'full') rows = rows.filter(r => !isAccel(r));
+  if (rankState.mode === 'accel') rows = rows.filter(r => isAccel(r));
+  rows.sort((a, b) => a.time - b.time);
+  const wrap = $('rankTable');
+  if (!rows.length){ wrap.innerHTML = '<div class="empty">还没有记录。完成一关或一个周目后，这里会出现你的成绩。</div>'; return; }
+  const head = rankState.kind === 'total' ? '<tr><th>#</th><th>周目</th><th>有效用时</th><th>模式</th><th>结局</th><th>日期</th></tr>' : '<tr><th>#</th><th>周目</th><th>有效用时</th><th>模式</th><th>得分</th><th>日期</th></tr>';
+  wrap.innerHTML = `<table><thead>${head}</thead><tbody>${rows.slice(0, 50).map((r, k) => {
+    const modeBadge = isAccel(r) ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>';
+    const last = rankState.kind === 'total' ? `<td>${r.ending === 'HAPPY' ? 'Happy End' : 'Bad End'}</td>` : `<td class="num">${r.accelerated && r.stageIndex !== R.FINALE_INDEX ? '—' : esc(r.score)}</td>`;
+    return `<tr><td class="num">${k + 1}</td><td>${esc(String(r.runId).slice(-6))}</td><td class="num">${fmt(r.time)}</td><td>${modeBadge}</td>${last}<td>${new Date(r.at).toLocaleDateString()}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function renderSettings(){
+  const f = $('settingsForm');
+  for (const el of f.elements){
+    if (!el.name) continue;
+    if (el.type === 'checkbox') el.checked = !!settings[el.name]; else el.value = settings[el.name];
+  }
+  updateOutputs();
+}
+function updateOutputs(){
+  const f = $('settingsForm');
+  f.querySelectorAll('output').forEach(o => {
+    const v = settings[o.dataset.for];
+    o.textContent = o.dataset.for === 'approach' ? `${Number(v).toFixed(1)}s` : o.dataset.for === 'offsetMs' ? `${v > 0 ? '+' : ''}${v}` : o.dataset.for === 'volume' ? `${Math.round(v * 100)}%` : o.dataset.for === 'autoDelay' ? `${Number(v).toFixed(1)}s` : (Number(v) === 0 ? '立即' : v);
+  });
+}
+$('settingsForm').addEventListener('input', e => {
+  const el = e.target; if (!el.name) return;
+  settings[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value.slice(0, 12);
+  saveSettings(); applySettingsClasses(); updateOutputs();
+});
+
+// =====================================================================
+// 谱面编辑（开发预览，V0.1 JSON 编辑器）
+// =====================================================================
+function showEditor(){
+  if (run.completed){ modal({ eyebrow:'CHART EDITOR', title:'本周目已完成', body:'<p>开始新周目后，可以编辑并试玩关卡谱面。</p>', actions:[{ text:'好的', kind:'primary', action:closeModal }] }); return; }
+  const index = run.currentStage, s = stages[index], chart = customCharts[index] || D.chartFor(index);
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<p>${esc(s.title)} · ${s.bpm} BPM · ${s.beats} 拍。支持 tap（lane 0–3）、sky、arc（endBeat、fromX、toX）。<br>应用后本周目标记为开发测试，成绩不进入排行榜。图形化编辑器将在 EDITOR-001 实现。</p>`;
+  const ta = document.createElement('textarea'); ta.spellcheck = false; ta.value = JSON.stringify(chart, null, 2);
+  const err = document.createElement('p'); err.className = 'err';
+  wrap.append(ta, err);
+  const parse = () => { try { const c = R.validateChart(JSON.parse(ta.value), s.beats); err.textContent = ''; return c; } catch (e){ err.textContent = e.message; return null; } };
+  modal({ eyebrow:'CHART EDITOR · DEV', title:'谱面编辑器（JSON）', body:wrap, wide:true, actions:[
+    { text:'关闭', action:closeModal },
+    { text:'导出 JSON', action:() => { const c = parse(); if (!c) return; const payload = { schemaVersion:1, stageId:s.id, bpm:s.bpm, beats:s.beats, chartHash:R.chartHash(c), notes:c }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' })); a.download = `shio-${s.id}.chart.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } },
+    { text:'应用到本关', kind:'primary', action:() => { const c = parse(); if (!c) return; customCharts[index] = c; run.modifiedChart = true; save(); closeModal(); toast('自定义谱面已应用，本周目不进入排行榜'); } }
+  ] });
+}
+
+// =====================================================================
+// 输入
+// =====================================================================
+$('dialog').addEventListener('click', advance);
+$('btnLog').onclick = showLog;
+$('btnAuto').onclick = () => setAuto(!story.auto);
+$('btnSkipRead').onclick = () => setSkip(!story.skip);
+$('btnStoryMenu').onclick = storyMenu;
+$('btnPause').onclick = pauseMenu;
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
+$('rankKind').onclick = e => { const v = e.target.dataset?.v; if (v){ rankState.kind = v; renderRank(); } };
+$('rankMode').onclick = e => { const v = e.target.dataset?.v; if (v){ rankState.mode = v; renderRank(); } };
+$('rankStage').onchange = e => { rankState.stage = Number(e.target.value); renderRank(); };
+$('modalLayer').addEventListener('pointerdown', e => { if (e.target === $('modalLayer') && modalCloseable) closeModal(); });
+
+window.addEventListener('keydown', e => {
+  const k = e.key;
+  if (modalOpen()){
+    if (k === 'Escape'){
+      if (screen === 'play' && engine.paused){ closeModal(); engine.resume(); }
+      else if (modalCloseable) closeModal();
+    }
+    return;
+  }
+  if (screen === 'play'){ if (k === 'Escape' || k === 'p'){ e.preventDefault(); pauseMenu(); } return; }
+  if (screen === 'story'){
+    if (k === 'Enter' || k === ' '){ e.preventDefault(); advance(); }
+    else if (k === 'Control' && !e.repeat) setSkip(true);
+    else if (k.toLowerCase() === 'a') setAuto(!story.auto);
+    else if (k.toLowerCase() === 'l') showLog();
+    else if (k === 'Escape') storyMenu();
+    return;
+  }
+  if (k === 'Escape' && ['journey', 'rank', 'settings'].includes(screen)) goBack();
+});
+window.addEventListener('keyup', e => { if (e.key === 'Control' && screen === 'story') setSkip(false); });
+
+// ---------- 启动 ----------
+applySettingsClasses();
+save();
+renderTitle();
+window.__shio = { get run(){ return run; }, get screen(){ return screen; } };   // 只读调试句柄（E2E 测试用）
 })();
