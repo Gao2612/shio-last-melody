@@ -34,7 +34,7 @@
       <div class="title-status" id="titleStatus"></div>
       <div class="tide" id="titleTide"></div>
     </div>
-    <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。</span><span id="buildTag"></span></div>
+    <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。　<span id="buildTag"></span></span><span class="hints"><kbd>↑</kbd><kbd>↓</kbd><span>选择</span><kbd>Enter</kbd><span>确认</span></span></div>
   </section>
 
   <!-- 剧情 -->
@@ -66,29 +66,32 @@
 
   <!-- 关卡准备 -->
   <section class="screen" data-screen="prep" aria-label="关卡准备">
-    <div class="sheet">
-      <div class="eyebrow" id="prepEyebrow"></div>
-      <h1 id="prepTitle"></h1>
-      <p class="prep-blurb" id="prepBlurb"></p>
-      <dl class="meta">
-        <div><dt>速度</dt><dd><span id="prepBpm"></span> <small class="latin">bpm</small></dd></div>
-        <div><dt>难度</dt><dd id="prepDiff"></dd></div>
-        <div><dt>音符</dt><dd id="prepNotes"></dd></div>
-        <div><dt>长度</dt><dd id="prepLen"></dd></div>
-      </dl>
+    <div class="panel prep">
+      <div class="jacket" id="prepJacket" aria-hidden="true"><span id="prepNo"></span><b id="prepJacketTitle"></b></div>
+      <div class="prep-info">
+        <div class="eyebrow" id="prepEyebrow"></div>
+        <h1 id="prepTitle"></h1>
+        <p class="prep-blurb" id="prepBlurb"></p>
+        <dl class="meta">
+          <div><dt>速度</dt><dd><span id="prepBpm"></span> <small>bpm</small></dd></div>
+          <div><dt>难度</dt><dd id="prepDiff"></dd></div>
+          <div><dt>音符</dt><dd id="prepNotes"></dd></div>
+          <div><dt>长度</dt><dd id="prepLen"></dd></div>
+        </dl>
+      </div>
       <div class="keys-guide">
         <div><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><span>地面音符</span></div>
         <div><kbd class="wide">空格</kbd><span>天空音符</span></div>
         <div><kbd>A</kbd><span>按住，音弧</span></div>
         <div><kbd>Esc</kbd><span>暂停</span></div>
       </div>
-      <div class="sheet-foot">
+      <div class="prep-foot">
         <div class="prep-notice" id="prepNotice"></div>
         <div class="prep-actions">
           <button class="btn primary big" id="btnPlayNormal">演奏</button>
           <button class="link accel" id="btnAccelerate"></button>
+          <button class="link prep-back" id="btnPrepBack">回到剧情</button>
         </div>
-        <button class="link prep-back" id="btnPrepBack">回到剧情</button>
       </div>
     </div>
   </section>
@@ -107,10 +110,13 @@
 
   <!-- 结算 -->
   <section class="screen" data-screen="result" aria-label="结算">
-    <div class="sheet">
-      <div class="eyebrow" id="resEyebrow"></div>
-      <h1 id="resTitle"></h1>
-      <div class="res-mode" id="resMode"></div>
+    <div class="panel result">
+      <div class="grade" id="resGrade" aria-label="评级"></div>
+      <div class="res-head">
+        <div class="eyebrow" id="resEyebrow"></div>
+        <h1 id="resTitle"></h1>
+        <div class="res-mode" id="resMode"></div>
+      </div>
       <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span></div>
       <ul class="res-judges" id="resJudges"></ul>
       <div class="res-stats">
@@ -118,7 +124,7 @@
         <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
         <div><small>重试</small><b id="resRetry">0</b></div>
       </div>
-      <div class="sheet-foot">
+      <div class="res-foot">
         <div class="rp-label"><span>主线进度</span><b id="resProgressText"></b></div>
         <div class="bar"><i id="resProgress"></i></div>
         <p class="res-line" id="resLine"></p>

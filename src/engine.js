@@ -12,7 +12,7 @@ class RhythmEngine{
   constructor(canvas){
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.active = false; this.keyHeld = new Set(); this.pointerHeld = false;
-    this.pauseSince = 0; this.pauseDuration = 0; this.raf = 0;
+    this.pauseSince = 0; this.pauseDuration = 0; this.raf = 0; this.fx = [];
     this.settings = { ...DEFAULTS };
     this.onKeyDown = e => {
       if (!this.active || this.pauseSince) return;
@@ -63,7 +63,7 @@ class RhythmEngine{
     this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', arcAccum:0, started:false }));
     this.active = true; this.elapsed = 0; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hitCount = 0; this.miss = 0;
     this.counts = { pure:0, far:0, good:0, lost:0 };
-    this.judgeLabel = 'READY'; this.lastJudgeAt = 0; this.lastTime = 0; this.pauseDuration = 0; this.pauseSince = 0; this.playedBeat = -1;
+    this.fx = []; this.judgeLabel = 'READY'; this.lastJudgeAt = 0; this.lastTime = 0; this.pauseDuration = 0; this.pauseSince = 0; this.playedBeat = -1;
     this.keyHeld.clear(); this.pointerHeld = false;
     this.beatSec = 60 / stage.bpm; this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = stage.beats * this.beatSec + 1;
     this.audioSupported = !!(window.AudioContext || window.webkitAudioContext);
@@ -104,6 +104,7 @@ class RhythmEngine{
     n.status = 'hit'; this.score += val; this.hitCount++; this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo);
     this.counts[val === 1 ? 'pure' : val > .7 ? 'far' : 'good']++;
     this.judgeLabel = word; this.lastJudgeAt = this.elapsed;
+    this.fx.push({ type:n.type, lane:n.lane, t:this.elapsed, pure:val === 1 }); if (this.fx.length > 24) this.fx.shift();
   }
   missed(n){ if (n.status !== 'pending') return; n.status = 'miss'; this.miss++; this.counts.lost++; this.combo = 0; this.judgeLabel = 'LOST'; this.lastJudgeAt = this.elapsed; }
   sound(beat){
@@ -176,6 +177,14 @@ class RhythmEngine{
       ctx.beginPath(); ctx.moveTo(w / 2 - p.w * .52, p.y); ctx.lineTo(w / 2 + p.w * .52, p.y);
       ctx.strokeStyle = b % 4 === 0 ? 'rgba(241,244,255,.32)' : 'rgba(245,247,255,.09)'; ctx.lineWidth = b % 4 === 0 ? 2 : 1; ctx.stroke();
     }
+    // 按住的轨道高亮
+    const laneKeys = ['d', 'f', 'j', 'k'];
+    for (let i = 0; i < 4; i++){
+      if (!this.keyHeld.has(laneKeys[i])) continue;
+      const fx0 = w / 2 - far.w * .5 + far.w * i / 4, fx1 = fx0 + far.w / 4, nx0 = w / 2 - near.w * .5 + near.w * i / 4, nx1 = nx0 + near.w / 4;
+      const lg = ctx.createLinearGradient(0, yFar, 0, yNear); lg.addColorStop(0, 'rgba(169,214,238,0)'); lg.addColorStop(1, 'rgba(169,214,238,.32)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(fx0, yFar); ctx.lineTo(fx1, yFar); ctx.lineTo(nx1, yNear); ctx.lineTo(nx0, yNear); ctx.closePath(); ctx.fill();
+    }
     // 判定线（地面 / 天空）
     ctx.save(); if (glow){ ctx.shadowColor = '#bfe6ff'; ctx.shadowBlur = 14; }
     ctx.strokeStyle = 'rgba(247,251,255,.95)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(w / 2 - near.w * .55, yNear); ctx.lineTo(w / 2 + near.w * .55, yNear); ctx.stroke();
@@ -192,6 +201,16 @@ class RhythmEngine{
       else { ctx.fillStyle = '#fbdbea'; ctx.strokeStyle = '#e793b8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(p.x - 26 * scale, p.y - 10 * scale, 52 * scale, 17 * scale, 8); ctx.fill(); ctx.stroke(); }
     }
     ctx.restore();
+    // 命中特效：扩散的环 + 光柱
+    for (const f of this.fx){
+      const a = (this.elapsed - f.t) / .32; if (a < 0 || a > 1) continue;
+      const sky = f.type !== 'tap', p = this.project(0, sky ? 1.5 : f.lane, sky), cy = sky ? h * .5 : yNear, col = sky ? '255,190,215' : '190,230,255';
+      ctx.save(); ctx.globalAlpha = (1 - a) * (f.pure ? 1 : .6);
+      ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 3 * (1 - a) + 1;
+      ctx.beginPath(); ctx.ellipse(p.x, cy, (sky ? 46 : near.w / 9) * (.5 + a * 1.3), 14 * (.5 + a * 1.3), 0, 0, Math.PI * 2); ctx.stroke();
+      if (glow){ const bg = ctx.createLinearGradient(0, cy - h * .22, 0, cy); bg.addColorStop(0, `rgba(${col},0)`); bg.addColorStop(1, `rgba(${col},.5)`); ctx.fillStyle = bg; const bw = sky ? 40 : near.w / 9; ctx.fillRect(p.x - bw / 2, cy - h * .22, bw, h * .22); }
+      ctx.restore();
+    }
     ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.textAlign = 'center'; ctx.font = '600 13px system-ui';
     const keys = ['D','F','J','K'];
     for (let i = 0; i < 4; i++){ const p = this.project(0, i); ctx.fillText(keys[i], p.x, h * .92); }

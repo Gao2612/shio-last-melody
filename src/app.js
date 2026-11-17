@@ -71,6 +71,23 @@ function setSprite(spec){
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('swap')));
 }
 
+// ---------- 界面音效（WebAudio 合成，无素材） ----------
+let uiAudio = null, lastHover = null;
+function sfx(kind){
+  const vol = Number(settings.volume); if (!(vol > 0)) return;
+  try {
+    uiAudio = uiAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (uiAudio.state !== 'running'){ uiAudio.resume().catch(() => {}); return; }
+    const t = uiAudio.currentTime, o = uiAudio.createOscillator(), g = uiAudio.createGain();
+    const [f0, f1, dur, amp] = kind === 'ok' ? [660, 990, .12, .05] : kind === 'back' ? [520, 390, .1, .04] : [1320, 1320, .035, .02];
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(amp * vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(uiAudio.destination); o.start(t); o.stop(t + dur + .02);
+  } catch {}
+}
+stageEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && screen !== 'play') sfx(b.matches('[data-back], .prep-back') ? 'back' : 'ok'); });
+stageEl.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b && b !== lastHover && screen !== 'play') sfx('move'); lastHover = b; });
+
 // ---------- 弹层 ----------
 let modalCloseable = true;
 function modal({ eyebrow = '', title = '', body = '', actions = [], wide = false, closeable = true }){
@@ -111,7 +128,7 @@ function renderTitle(){
   if (after === 'HAPPY' && (run.completed || fresh)){ st.textContent = '距离下一次相遇：明天。'; tide($('titleTide'), 120); }
   else if (after === 'BAD' && (run.completed || fresh)){ st.textContent = '她的耳机还在。新的周目里，故事可以重新开始。'; tide($('titleTide'), 120); }
   else { const s = stages[Math.min(run.currentStage, stages.length - 1)]; st.innerHTML = `留给汐的时间，还有<b>${daysLeft(s)}</b>天`; tide($('titleTide'), s.day, `第 ${s.day} 天`); }
-  $('buildTag').textContent = DEV_AUTOPLAY ? '开发版 0.3（自动演奏）' : '开发版 0.3';
+  $('buildTag').textContent = DEV_AUTOPLAY ? '开发版 0.4（自动演奏）' : '开发版 0.4';
   show('title');
   setTimeout(() => menu.querySelector('button')?.focus(), 60);
 }
@@ -226,6 +243,7 @@ function openPrep(i){
   setScene(s.scene);
   $('prepEyebrow').textContent = `${s.chapter}　第 ${s.day} 天`;
   $('prepTitle').textContent = s.title; $('prepBlurb').textContent = s.blurb;
+  $('prepJacket').style.setProperty('--c', s.color); $('prepNo').textContent = String(i + 1).padStart(2, '0'); $('prepJacketTitle').textContent = s.title;
   $('prepBpm').textContent = s.bpm;
   $('prepDiff').innerHTML = `<span class="pips">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= s.difficulty ? 'on' : ''}"></i>`).join('')}</span>`;
   $('prepNotes').textContent = chart.length; $('prepLen').textContent = fmt((s.beats * 60 / s.bpm + 1) * 1000);
@@ -287,7 +305,7 @@ function startPlay(accel){
     engine.start(s, chart, accel, u => {
       $('phScore').textContent = String(u.score).padStart(7, '0');
       $('phCombo').textContent = u.combo >= 2 ? u.combo : '';
-      $('phJudge').textContent = u.judge || '';
+      const j = $('phJudge'); if (j.textContent !== (u.judge || '')){ j.textContent = u.judge || ''; j.dataset.j = u.judge || ''; j.classList.remove('pop'); void j.offsetWidth; if (u.judge) j.classList.add('pop'); }
       $('phProgress').style.width = `${u.progress * 100}%`;
     }, result => onPlayComplete(i, chart, result)).catch(err => {
       engine.stop(); openPrep(i);
@@ -348,10 +366,16 @@ function showResult({ fail = false, stageIndex, entry, result }){
   const mode = $('resMode');
   mode.className = `res-mode ${fail ? 'fail' : accel ? 'accel' : ''}`;
   mode.textContent = fail ? `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%` : accel ? (skipped ? '加速，跳过了演奏' : '加速，不设成绩要求') : '完整演奏';
-  $('resScore').textContent = skipped ? '—' : String(result.score || 0).padStart(7, '0');
+  const sc = result.score || 0, grade = $('resGrade');
+  grade.textContent = fail || skipped ? '' : sc >= 950000 ? 'S' : sc >= 850000 ? 'A' : sc >= 700000 ? 'B' : 'C';   // 仅展示用，不参与任何规则
+  grade.classList.remove('in'); void grade.offsetWidth; grade.classList.add('in');
+  const scoreEl = $('resScore'), t0 = performance.now();
+  if (skipped) scoreEl.textContent = '—';
+  else if (settings.reduceEffects) scoreEl.textContent = String(sc).padStart(7, '0');
+  else (function roll(){ const k = Math.min(1, (performance.now() - t0) / 800); scoreEl.textContent = String(Math.round(sc * (1 - Math.pow(1 - k, 3)))).padStart(7, '0'); if (k < 1 && screen === 'result') requestAnimationFrame(roll); else scoreEl.textContent = String(sc).padStart(7, '0'); })();
   $('resAcc').textContent = skipped ? '本关未演奏' : `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%`;
   const c = result.counts || { pure:0, far:0, good:0, lost:0 };
-  $('resJudges').innerHTML = skipped ? '' : `<li><span>Pure</span><b>${c.pure}</b></li><li><span>Far</span><b>${c.far}</b></li><li><span>Good</span><b>${c.good}</b></li><li><span>Lost</span><b>${c.lost}</b></li>`;
+  $('resJudges').innerHTML = skipped ? '' : [['Pure', c.pure], ['Far', c.far], ['Good', c.good], ['Lost', c.lost]].map(([n, v]) => `<li style="--w:${Math.round(v / Math.max(1, result.total || 1) * 100)}%"><span>${n}</span><i></i><b>${v}</b></li>`).join('');
   $('resCombo').textContent = skipped ? '—' : (result.maxCombo || 0);
   $('resTime').textContent = fmt(fail ? run.pendingAttemptMs : entry.durationMs);
   $('resRetry').textContent = fail ? retryCount : entry.retryCount;
@@ -530,7 +554,12 @@ window.addEventListener('keydown', e => {
     else if (k === 'Escape') storyMenu();
     return;
   }
-  if (k === 'Escape' && ['journey', 'rank', 'settings'].includes(screen)) goBack();
+  if (k === 'Escape' && ['journey', 'rank', 'settings'].includes(screen)){ sfx('back'); goBack(); }
+  if (screen === 'title' && (k === 'ArrowDown' || k === 'ArrowUp')){
+    e.preventDefault();
+    const items = [...$('titleMenu').querySelectorAll('button')], at = items.indexOf(document.activeElement);
+    items[(at + (k === 'ArrowDown' ? 1 : items.length - 1) + (at < 0 && k === 'ArrowUp' ? 1 : 0)) % items.length].focus(); sfx('move');
+  }
 });
 window.addEventListener('keyup', e => { if (e.key === 'Control' && screen === 'story') setSkip(false); });
 
