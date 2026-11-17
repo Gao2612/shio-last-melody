@@ -3,134 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1726" />
+  <meta name="theme-color" content="#0b0f1a" />
   <title>汐声 · SHIO / LAST MELODY</title>
+  <link rel="stylesheet" href="src/tokens.css" />
   <link rel="stylesheet" href="src/styles.css" />
+  <script src="assets/manifest.js" defer></script>
   <script src="src/rules.js" defer></script>
+  <script src="src/save.js" defer></script>
   <script src="src/data.js" defer></script>
+  <script src="src/character.js" defer></script>
   <script src="src/assets.js" defer></script>
+  <script src="src/audio.js" defer></script>
   <script src="src/engine.js" defer></script>
+  <script src="src/story.js" defer></script>
   <script src="src/app.js" defer></script>
 </head>
 <body>
-<div class="letterbox" aria-hidden="true"></div>
-<div id="stage" class="stage">
+<div id="stage" class="stage" data-screen="boot">
 
-  <!-- 共享场景层：背景 + 汐 -->
-  <div class="scene" id="scene">
-    <div class="bg" id="bg"></div>
-    <div class="sprite" id="sprite" aria-hidden="true"></div>
-    <div class="scene-shade" id="sceneShade"></div>
+  <!-- 场景层：背景(镜头) → CG → 立绘 → 遮罩 → 暗转 -->
+  <div class="scene" aria-hidden="true">
+    <div class="cam" id="cam"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
+    <div class="cg" id="cg"></div>
+    <div class="sprite" id="sprite"></div>
+    <div class="scene-shade"></div>
+    <div class="blackout" id="blackout"></div>
   </div>
 
   <!-- 标题 -->
   <section class="screen" data-screen="title" aria-label="标题">
-    <div class="title-head">
-      <h1 class="logo">汐声</h1>
-      <div class="logo-latin latin">Shio, the last melody</div>
-    </div>
-    <nav class="menu" id="titleMenu"></nav>
-    <div class="title-days">
-      <div class="title-status" id="titleStatus"></div>
-      <div class="tide" id="titleTide"></div>
-    </div>
-    <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。　<span id="buildTag"></span></span><span class="hints"><kbd>↑</kbd><kbd>↓</kbd><span>选择</span><kbd>Enter</kbd><span>确认</span></span></div>
+    <div class="title-head"><h1 class="logo">汐声</h1><div class="logo-latin">Shio, the last melody</div></div>
+    <nav class="menu" id="titleMenu" aria-label="主菜单"></nav>
+    <div class="title-days"><div class="title-status" id="titleStatus"></div><div class="tide" id="titleTide"></div></div>
+    <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。　<span id="buildTag"></span></span>
+      <span class="hints"><kbd>↑</kbd><kbd>↓</kbd><span>选择</span><kbd>Enter</kbd><span>确认</span></span></div>
   </section>
 
   <!-- 剧情 -->
   <section class="screen" data-screen="story" aria-label="剧情">
-    <header class="hud-top">
+    <header class="hud-top ui">
       <div class="hud-where"><b id="storyChapter"></b><span id="storyDay"></span></div>
       <div class="hud-actions">
         <button class="tool" id="btnLog" title="文本记录（L）">记录</button>
         <button class="tool" id="btnAuto" title="自动播放（A）">自动</button>
-        <button class="tool" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（Ctrl）">已读快进</button>
+        <button class="tool" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（按住 Ctrl）">已读快进</button>
+        <button class="tool" id="btnHide" title="隐藏界面（H / 右键）">隐藏</button>
         <button class="tool" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
       </div>
     </header>
-    <div class="tide story-tide" id="storyTide"></div>
-    <div class="place" id="storyPlace"></div>
-    <div class="dialog" id="dialog" role="button" tabindex="0" aria-label="点击继续">
+    <div class="tide story-tide ui" id="storyTide"></div>
+    <div class="place ui" id="storyPlace"></div>
+    <div class="dialog ui" id="dialog" role="button" tabindex="0" aria-label="继续">
       <div class="dlg-name" id="dlgName"></div>
-      <p class="dlg-text" id="dlgText"></p>
+      <p class="dlg-text" id="dlgText" aria-live="polite"></p>
       <span class="dlg-next" aria-hidden="true"></span>
     </div>
     <div class="chapter-card" id="chapterCard" aria-hidden="true">
-      <div class="cc-inner">
-        <div class="cc-chapter" id="ccChapter"></div>
-        <div class="cc-title" id="ccTitle"></div>
-        <div class="cc-day" id="ccDay"></div>
-      </div>
+      <div class="cc-inner"><div class="cc-chapter" id="ccChapter"></div><div class="cc-title" id="ccTitle"></div><div class="cc-day" id="ccDay"></div></div>
     </div>
   </section>
 
-  <!-- 关卡准备 -->
-  <section class="screen" data-screen="prep" aria-label="关卡准备">
-    <div class="panel prep">
-      <div class="jacket" id="prepJacket" aria-hidden="true"><span id="prepNo"></span><b id="prepJacketTitle"></b></div>
-      <div class="prep-info">
-        <div class="eyebrow" id="prepEyebrow"></div>
-        <h1 id="prepTitle"></h1>
-        <p class="prep-blurb" id="prepBlurb"></p>
-        <dl class="meta">
-          <div><dt>速度</dt><dd><span id="prepBpm"></span> <small>bpm</small></dd></div>
-          <div><dt>难度</dt><dd id="prepDiff"></dd></div>
-          <div><dt>音符</dt><dd id="prepNotes"></dd></div>
-          <div><dt>长度</dt><dd id="prepLen"></dd></div>
-        </dl>
-      </div>
-      <div class="keys-guide">
-        <div><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><span>地面音符</span></div>
-        <div><kbd class="wide">空格</kbd><span>天空音符</span></div>
-        <div><kbd>A</kbd><span>按住，音弧</span></div>
-        <div><kbd>Esc</kbd><span>暂停</span></div>
-      </div>
-      <div class="prep-foot">
-        <div class="prep-notice" id="prepNotice"></div>
-        <div class="prep-actions">
-          <button class="btn primary big" id="btnPlayNormal">演奏</button>
-          <button class="link accel" id="btnAccelerate"></button>
-          <button class="link prep-back" id="btnPrepBack">回到剧情</button>
-        </div>
-      </div>
+  <!-- 选曲 -->
+  <section class="screen" data-screen="select" aria-label="选曲">
+    <header class="sel-top"><div class="sel-mode" id="selMode"></div><button class="tool" id="selBack">返回</button></header>
+    <div class="deck" id="deck" role="listbox" aria-label="曲目"></div>
+    <button class="deck-nav prev" id="deckPrev" aria-label="上一首">‹</button>
+    <button class="deck-nav next" id="deckNext" aria-label="下一首">›</button>
+    <div class="sel-info">
+      <div class="sel-no" id="selNo"></div>
+      <h1 id="selTitle"></h1>
+      <div class="sel-artist" id="selArtist"></div>
+      <dl class="meta" id="selMeta"></dl>
+      <div class="diffs" id="selDiffs" role="radiogroup" aria-label="难度"></div>
+      <div class="sel-best" id="selBest"></div>
+      <div class="sel-notice" id="selNotice"></div>
+      <div class="sel-actions"><button class="btn primary big" id="selPlay">演奏</button><button class="link accel" id="selAccel"></button></div>
     </div>
+    <div class="hints sel-hints"><kbd>←</kbd><kbd>→</kbd><span>选曲</span><kbd>↑</kbd><kbd>↓</kbd><span>难度</span><kbd>Enter</kbd><span>演奏</span><kbd>Esc</kbd><span>返回</span></div>
   </section>
 
   <!-- 演奏 -->
   <section class="screen" data-screen="play" aria-label="演奏">
-    <canvas id="rhythmCanvas" aria-label="立体轨道音游：D F J K 地面音符，空格天空音符，按住 A 音弧" tabindex="0"></canvas>
+    <canvas id="rhythmCanvas" aria-label="立体轨道：D F J K 地面音符与长按，空格天空音符，按住 A 音弧" tabindex="0"></canvas>
     <div class="ph-progress"><i id="phProgress"></i></div>
     <header class="play-hud">
-      <div class="ph-song"><small id="phChapter"></small><b id="phTitle"></b><span class="tag" id="phMode" hidden>加速，不设成绩要求</span></div>
-      <div class="ph-score" id="phScore">0000000</div>
-      <button class="tool" id="btnPause">暂停</button>
+      <div class="ph-song"><b id="phTitle"></b><small id="phChapter"></small><span class="tag" id="phMode" hidden>加速，不设成绩要求</span></div>
+      <div class="ph-right"><div class="ph-score" id="phScore">0000000</div><small id="phRemain"></small></div>
+      <button class="tool" id="btnPause" aria-label="暂停">暂停</button>
     </header>
     <div class="ph-combo"><b id="phCombo"></b><span id="phJudge"></span></div>
+    <div class="ph-count" id="phCount" aria-hidden="true"></div>
   </section>
 
   <!-- 结算 -->
   <section class="screen" data-screen="result" aria-label="结算">
-    <div class="panel result">
-      <div class="grade" id="resGrade" aria-label="评级"></div>
-      <div class="res-head">
-        <div class="eyebrow" id="resEyebrow"></div>
-        <h1 id="resTitle"></h1>
-        <div class="res-mode" id="resMode"></div>
+    <div class="res">
+      <div class="eyebrow" id="resEyebrow"></div>
+      <h1 id="resTitle"></h1>
+      <div class="res-mode" id="resMode"></div>
+      <div class="res-main">
+        <div class="grade" id="resGrade" aria-label="评级"></div>
+        <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span><em id="resNew" hidden>新纪录</em></div>
       </div>
-      <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span></div>
-      <ul class="res-judges" id="resJudges"></ul>
-      <div class="res-stats">
+      <ul class="res-judges seq" id="resJudges"></ul>
+      <div class="res-stats seq">
         <div><small>最大连击</small><b id="resCombo">0</b></div>
         <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
         <div><small>重试</small><b id="resRetry">0</b></div>
+        <div><small>平均偏移</small><b id="resOffset">—</b></div>
       </div>
-      <div class="res-foot">
+      <div class="res-foot seq">
         <div class="rp-label"><span>主线进度</span><b id="resProgressText"></b></div>
         <div class="bar"><i id="resProgress"></i></div>
-        <p class="res-line" id="resLine"></p>
         <div class="res-actions" id="resActions"></div>
       </div>
     </div>
+    <div class="res-voice seq" id="resVoice"><b>汐</b><p id="resVoiceText"></p></div>
   </section>
 
   <!-- 结局 -->
@@ -145,45 +133,54 @@
     </div>
   </section>
 
-  <!-- 旅程 -->
-  <section class="screen panel-screen" data-screen="journey" aria-label="旅程">
-    <header class="ps-head"><h2>四个月的旅程</h2><button class="link" data-back>返回</button></header>
-    <ol class="journey" id="journeyList"></ol>
-    <div class="tide journey-tide" id="journeyTide"></div>
-    <div class="journey-foot" id="journeyFoot"></div>
+  <!-- 章节 -->
+  <section class="screen page" data-screen="chapter" aria-label="章节">
+    <header class="ps-head"><h2>四个月</h2><div class="ch-total"><span>主线进度</span><div class="bar"><i id="chBar"></i></div><b id="chPct"></b></div><button class="tool" data-back>返回</button></header>
+    <div class="tl" id="timeline"></div>
+    <div class="ch-detail" id="chDetail"></div>
   </section>
 
   <!-- 排行榜 -->
-  <section class="screen panel-screen" data-screen="rank" aria-label="排行榜">
-    <header class="ps-head"><h2>排行榜</h2><button class="link" data-back>返回</button></header>
+  <section class="screen page" data-screen="rank" aria-label="排行榜">
+    <header class="ps-head"><h2>排行榜</h2><span class="local-tag">本地记录</span><button class="tool" data-back>返回</button></header>
     <div class="rank-tools">
-      <div class="seg" id="rankKind" role="tablist"><button data-v="total" class="on">总通关时长</button><button data-v="stage">单关时长</button></div>
+      <div class="seg" id="rankKind" role="tablist"><button data-v="total">总通关时长</button><button data-v="stage">单关时长</button><button data-v="score">演奏得分</button></div>
       <select id="rankStage" aria-label="选择关卡"></select>
-      <div class="seg" id="rankMode"><button data-v="all" class="on">全部</button><button data-v="full">完整演奏</button><button data-v="accel">加速</button></div>
+      <div class="seg" id="rankMode"><button data-v="all">全部</button><button data-v="full">完整演奏</button><button data-v="accel">加速</button><button data-v="best">自己最佳</button></div>
     </div>
     <div class="rank-table-wrap" id="rankTable"></div>
-    <p class="fineprint">这是本地演示榜：记录只保存在这个浏览器里，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜。</p>
+    <p class="fineprint">记录只保存在这个浏览器里，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜；跳过演奏的加速关卡没有演奏得分。</p>
+  </section>
+
+  <!-- 档案 -->
+  <section class="screen page" data-screen="archive" aria-label="档案">
+    <header class="ps-head"><h2>档案</h2><button class="tool" data-back>返回</button></header>
+    <div class="archive" id="archiveBody"></div>
   </section>
 
   <!-- 设置 -->
-  <section class="screen panel-screen" data-screen="settings" aria-label="设置">
-    <header class="ps-head"><h2>设置</h2><button class="link" data-back>返回</button></header>
-    <form class="settings" id="settingsForm" onsubmit="return false">
-      <label><span>你的名字<small>剧情中主人公的名字</small></span><input type="text" name="playerName" maxlength="12" /></label>
+  <section class="screen page" data-screen="settings" aria-label="设置">
+    <header class="ps-head"><h2>设置</h2><button class="tool" data-back>返回</button></header>
+    <form class="settings" id="settingsForm">
+      <label><span>你的名字<small>剧情中主人公的名字</small></span><input type="text" name="playerName" maxlength="12" autocomplete="off" /></label>
       <label><span>音符速度<small>音符从远处到判定线的时间，越短越快</small></span><input type="range" name="approach" min="1.2" max="3.2" step="0.1" /><output data-for="approach"></output></label>
-      <label><span>判定偏移<small>校准声音和输入的延迟（毫秒），正值让判定更晚</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
+      <label><span>判定偏移<small>正值让判定更晚。可以用右侧的校准自动测量</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
       <label><span>音量</span><input type="range" name="volume" min="0" max="1" step="0.05" /><output data-for="volume"></output></label>
       <label><span>文字速度<small>每秒显示的字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
       <label><span>自动播放间隔<small>秒</small></span><input type="range" name="autoDelay" min="0.6" max="4" step="0.2" /><output data-for="autoDelay"></output></label>
-      <label class="check"><input type="checkbox" name="reduceEffects" /><span>减少动态与闪烁效果<small>关闭发光、雨、烟花等动画</small></span></label>
-      <p class="fineprint">这些设置都不算「加速」，不会影响结局。</p>
+      <label class="check"><input type="checkbox" name="reduceEffects" /><span>低演出模式<small>关闭发光、粒子、星空、雨和烟花等动画，适合性能较低的设备或对闪烁敏感的玩家</small></span></label>
+      <div class="settings-side">
+        <button type="button" class="btn" id="btnCalibrate">延迟校准</button>
+        <button type="button" class="btn" id="btnEditor">谱面编辑（开发用）</button>
+        <button type="button" class="btn text danger-text" id="btnWipe">删除全部存档</button>
+        <p class="fineprint">这些设置、难度选择和校准都不算「加速」，不会影响结局。</p>
+      </div>
     </form>
   </section>
 
   <!-- 通用弹层 -->
   <div class="modal-layer" id="modalLayer" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="eyebrow" id="modalEyebrow"></div>
       <h2 id="modalTitle"></h2>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-actions" id="modalActions"></div>
@@ -191,5 +188,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
+<noscript>《汐声》需要启用 JavaScript 才能运行。</noscript>
 </body>
 </html>

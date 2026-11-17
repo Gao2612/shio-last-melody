@@ -1,0 +1,78 @@
+/*
+ * 《汐声》SaveSystem + RankingSystem · V0.2
+ * - 所有本地持久化集中在这里（localStorage）。周目的合法性由 rules.js 的 loadRun 负责。
+ * - 存档只有一个自动存档位：加速记录必须不可撤销，所以不提供可以回到「加速之前」的手动读档。
+ * - 排行榜是【本地榜】。联网榜需要服务端校验，接口形状见 docs/RANKING.md。
+ */
+(function(root){
+'use strict';
+const R = root.ShioRules;
+const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1' };
+let writable = true;
+const store = {
+  get(k, fallback){ try { const v = root.localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  set(k, v){ try { root.localStorage.setItem(k, JSON.stringify(v)); return true; } catch { writable = false; return false; } },
+  del(k){ try { root.localStorage.removeItem(k); } catch {} }
+};
+const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
+const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false, difficulty:'normal' };
+
+function load(){
+  const fastLog = obj(store.get(K.fast, {}), {});
+  const run = R.loadRun(store.get(K.run, null), fastLog) || R.loadRun(store.get(K.runV1, null), fastLog) || R.createRun();
+  const rk = obj(store.get(K.rank, null), {});
+  const rank = { total:Array.isArray(rk.total) ? rk.total.filter(r => r && Number.isFinite(r.time)) : [], single:Array.isArray(rk.single) ? rk.single.filter(r => r && Number.isFinite(r.time)) : [] };
+  const settings = { ...SETTINGS_DEFAULT, ...obj(store.get(K.settings, {}), {}) };
+  const seen = { happy:0, bad:0, last:null, ...obj(store.get(K.endings, {}), {}) };
+  const read = new Set(Array.isArray(store.get(K.read, [])) ? store.get(K.read, []) : []);
+  const best = obj(store.get(K.best, {}), {});
+  const progress = { maxStage:0, ...obj(store.get(K.progress, {}), {}) };
+  progress.maxStage = Math.max(progress.maxStage | 0, run.currentStage, (seen.happy || seen.bad) ? R.REQUIRED_CHAPTERS : 0);
+  return { run, fastLog, rank, settings, seen, read, best, progress };
+}
+
+const api = {
+  SETTINGS_DEFAULT, load,
+  get writable(){ return writable; },
+  saveRun(run, fastLog, rank){ run.lastSavedAt = new Date().toISOString(); return store.set(K.run, run) & store.set(K.fast, fastLog) & store.set(K.rank, rank); },
+  saveSettings(s){ store.set(K.settings, s); },
+  saveSeen(s){ store.set(K.endings, s); },
+  saveRead(set){ store.set(K.read, [...set].slice(-4000)); },
+  saveBest(b){ store.set(K.best, b); },
+  saveProgress(p){ store.set(K.progress, p); },
+  wipe(){ Object.values(K).forEach(store.del); },
+
+  // ---------- 个人最佳（按 曲目 × 难度） ----------
+  recordBest(best, stageId, diff, result){
+    const key = `${stageId}:${diff}`, prev = best[key], better = !prev || result.score > prev.score;
+    if (better) best[key] = { score:result.score, accuracy:result.accuracy, maxCombo:result.maxCombo, fullCombo:!!result.fullCombo || !!(prev && prev.fullCombo), at:Date.now() };
+    else if (result.fullCombo && !prev.fullCombo) prev.fullCombo = true;
+    return better && !!prev ? 'new' : better ? 'first' : null;
+  },
+
+  // ---------- 本地榜 ----------
+  rankStage(rank, run, index, entry, fastBefore, played){
+    if (!R.canSubmitLeaderboard(run)) return false;
+    return R.addRankEntry(rank.single, { key:`${run.runId}:${index}`, runId:run.runId, stageIndex:index, time:entry.durationMs, score:played ? entry.score : null, played:!!played,
+      accelerated:entry.mode === 'ACCELERATED', fastUsed:fastBefore, difficultyId:entry.difficultyId, at:Date.now() }, 400);
+  },
+  rankTotal(rank, run){
+    if (!run.completed || !R.canSubmitLeaderboard(run)) return false;
+    return R.addRankEntry(rank.total, { key:run.runId, runId:run.runId, time:run.totalEffectiveMs, ending:run.ending, fastUsed:run.fastUsed, at:Date.now() }, 200);
+  },
+  /** kind: total | stage | score；mode: all | full | accel | best */
+  rankRows(rank, kind, stageIndex, mode){
+    const accel = (r) => kind === 'total' ? !!r.fastUsed : !!r.accelerated;
+    const played = (r) => r.played ?? !(r.accelerated && r.stageIndex !== R.FINALE_INDEX);
+    let rows = kind === 'total' ? [...rank.total] : rank.single.filter(r => r.stageIndex === stageIndex);
+    if (kind === 'score') rows = rows.filter(r => played(r) && Number.isFinite(r.score));   // 跳过演奏的加速没有演奏得分
+    if (mode === 'full') rows = rows.filter(r => !accel(r));
+    if (mode === 'accel') rows = rows.filter(accel);
+    rows.sort(kind === 'score' ? (a, b) => b.score - a.score || a.time - b.time : (a, b) => a.time - b.time);
+    if (mode === 'best'){ const seen = new Set(); rows = rows.filter(r => { const k = accel(r) ? 'a' : 'f'; if (seen.has(k)) return false; seen.add(k); return true; }); }
+    return rows.map(r => ({ ...r, isAccel:accel(r), isPlayed:kind === 'total' ? true : played(r) }));
+  }
+};
+root.ShioSave = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

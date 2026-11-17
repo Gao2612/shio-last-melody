@@ -1,0 +1,42 @@
+/* 《汐声》设计令牌 · V0.2 —— 颜色 / 字体 / 间距 / 安全区 / 动效 / 层级。
+   所有画面只引用这里的变量；对照表见 docs/DESIGN_TOKENS.md。 */
+:root{
+  /* 颜色：基础 */
+  --c-ink:#121924;          /* 深色底、深色文字 */
+  --c-ink-2:#4a5768;
+  --c-paper:#f4f6f7;        /* 章节卡、浅色文字底 */
+  --c-fg:#f4f6f8;           /* 深色底上的正文 */
+  --c-fg-2:#bcc7d2;         /* 次要文字 */
+  --c-fg-3:#8a96a4;         /* 注释 */
+  --c-line:rgba(244,246,248,.2);
+  /* 颜色：语义 */
+  --c-sea:#8fd0ef;          /* 主强调：选中、进度、汐的名字 */
+  --c-sea-deep:#2f6688;
+  --c-gold:#ffdf9e;         /* 记录、评级 */
+  --c-rose:#ec7d94;         /* 只用于「加速」及其后果 */
+  --c-danger:#d9566f;
+  /* 章节色调：前半 空色 / 海色 / 粉 / 夕阳金，中盘 青灰 / 雨紫，终盘 深海蓝 / 留白 */
+  --tone-early:#f2b59b; --tone-mid:#8a8fc0; --tone-late:#1d2f5a;
+  /* 遮罩 */
+  --scrim-top:linear-gradient(to bottom,rgba(10,15,24,.74),rgba(10,15,24,0));
+  --scrim-left:linear-gradient(90deg,rgba(9,13,22,.86) 0%,rgba(9,13,22,.62) 42%,rgba(9,13,22,0) 72%);
+  --veil:rgba(9,13,22,.9);
+  --window:linear-gradient(180deg,rgba(14,21,32,.84),rgba(9,14,23,.93));
+  /* 字体：标题与台词用衬线，界面用黑体，数字与西文用西文衬线 */
+  --f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  /* 字号（相对舞台字号；舞台字号 = 画面高度的 1.85%） */
+  --fs-note:.76em; --fs-small:.86em; --fs-body:1em; --fs-lead:1.18em; --fs-dialog:1.55em; --fs-h2:2.1em; --fs-h1:2.9em; --fs-score:4.4em; --fs-logo:8.4em;
+  /* 间距与安全区 */
+  --sp-1:.4em; --sp-2:.8em; --sp-3:1.4em; --sp-4:2.2em; --sp-5:3.4em;
+  --safe-x:5%; --safe-y:5%;
+  --cut:.7em;               /* 切角大小 */
+  /* 动效 */
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --t-fast:.15s; --t-mid:.4s; --t-slow:1.2s;
+  /* 层级 */
+  --z-scene:0; --z-screen:3; --z-hud:4; --z-card:6; --z-modal:20; --z-toast:30;
+  /* 焦点 */
+  --focus:2px solid var(--c-sea);
+}

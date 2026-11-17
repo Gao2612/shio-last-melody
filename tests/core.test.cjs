@@ -198,3 +198,11 @@ test('谱面指纹稳定且区分不同谱面', () => {
   assert.equal(R.chartHash(a), R.chartHash(JSON.parse(JSON.stringify(a))));
   assert.notEqual(R.chartHash(a), R.chartHash([{ type: 'tap', beat: 1, lane: 1 }]));
 });
+
+test('谱面校验：支持 hold，拒绝无效的长按', () => {
+  const ok = R.validateChart([{ type:'hold', beat:2, endBeat:4, lane:1 }, { type:'sky', beat:1, x:5 }], 8);
+  assert.deepEqual(ok[1], { type:'hold', beat:2, endBeat:4, lane:1 });
+  assert.equal(ok[0].x, 1);
+  assert.throws(() => R.validateChart([{ type:'hold', beat:2, endBeat:2, lane:1 }], 8));
+  assert.throws(() => R.validateChart([{ type:'hold', beat:2, endBeat:4 }], 8));
+});
