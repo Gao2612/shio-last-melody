@@ -4,8 +4,8 @@
 対象 / 对象：イラストレーター・Live2D 担当・プロジェクト管理者 / 插画师、Live2D 制作者、项目负责人
 
 > **使い方 / 使用方法**
-> 下記のファイル名で `assets/` に置くと、ゲームが自動で仮素材（PLACEHOLDER）と差し替えます。コードの変更は不要です。`index.html` をブラウザで開けばすぐ確認できます。
-> 按下列文件名放进 `assets/`，游戏会自动替换掉占位素材（PLACEHOLDER），无需改代码。用浏览器打开 `index.html` 即可确认。
+> 下記のファイル名で `assets/` に置き、`node tools/build-manifest.cjs` を実行すると、ゲームが仮素材と差し替えます（詳細は `docs/ASSET_GUIDE.md`）。コードの変更は不要です。
+> 按下列文件名放进 `assets/`，运行 `node tools/build-manifest.cjs` 后，游戏会用它替换临时素材（详见 `docs/ASSET_GUIDE.md`）。无需改代码。
 
 ---
 

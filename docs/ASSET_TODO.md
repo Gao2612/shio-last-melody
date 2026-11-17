@@ -1,0 +1,23 @@
+# ASSET_TODO —— 距离正式发售还缺的素材
+
+状态：☐ 未开始。全部条目目前由临时素材顶替（见 `docs/ASSET_GUIDE.md`）。
+
+| # | 素材 | 数量 | 规格 / 命名 | 替换位置 | 状态 |
+|---|---|---|---|---|---|
+| A1 | 汐 设定稿（三视图、表情集、配色、5 套服装） | 1 套 | `docs/ART_ASSETS.md` §2 | —（基准） | ☐ |
+| A2 | 汐 立绘 P0 | 14 张 | 1500×2700 透明 PNG，`shio_{outfit}_{pose}_{expr}.png` | `assets/characters/shio/` | ☐ |
+| A3 | 汐 立绘 追加（按剧本增长） | 待定 | 同上，或分层 base + face | 同上 | ☐ |
+| A4 | 眨眼 / 口型差分 或 Live2D | 待定 | `docs/ART_ASSETS.md` §4 | 需程序接入 | ☐ |
+| B1 | 背景 | 8 张（+ 标题 3 个时段可选） | 2560×1440 WebP，`bg_{scene}.webp` | `assets/bg/` | ☐ |
+| C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☐ |
+| D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☐ |
+| E1 | 乐曲 | 5 首 | ogg + m4a，附 BPM / 首拍偏移 | 需程序接入（ENGINE-002） | ☐ |
+| E2 | BGM（标题、剧情） | 3–6 首 | 可循环 ogg | 需程序接入 | ☐ |
+| E3 | 音效（界面、打击、环境） | 约 15 个 | ogg | 需程序接入 | ☐ |
+| E4 | 配音（可选） | 待定 | 待定 | 需程序接入 | ☐ |
+| F1 | 正式谱面 | 5 首 × 3 难度 | JSON（tap / hold / sky / arc） | `src/data.js`（需 EDITOR-001） | ☐ |
+| G1 | Logo「汐声」 | 1 | SVG + 透明 PNG | 标题画面 | ☐ |
+| G2 | 字体授权 | 1–2 套 | 可商用、可嵌入网页的中文衬线 / 黑体 | `src/tokens.css` | ☐ |
+| H1 | 剧本扩写 | 约 3 小时文本（说明书目标） | 事件脚本 | `src/data.js` | ☐ |
+
+每个到位的素材都要在 `assets/LICENSES.md` 登记作者、授权范围、日期。
