@@ -13,6 +13,8 @@
   <script src="src/data.js" defer></script>
   <script src="src/character.js" defer></script>
   <script src="src/assets.js" defer></script>
+  <script src="src/timing.js" defer></script>
+  <script src="src/input.js" defer></script>
   <script src="src/audio.js" defer></script>
   <script src="src/engine.js" defer></script>
   <script src="src/story.js" defer></script>
@@ -168,12 +170,14 @@
       <label><span>音量</span><input type="range" name="volume" min="0" max="1" step="0.05" /><output data-for="volume"></output></label>
       <label><span>文字速度<small>每秒显示的字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
       <label><span>自动播放间隔<small>秒</small></span><input type="range" name="autoDelay" min="0.6" max="4" step="0.2" /><output data-for="autoDelay"></output></label>
+      <label class="check"><input type="checkbox" name="arcAssist" /><span>音弧辅助<small>音弧光标自动跟随缎带，只需按住 A（或推摇杆、按住天空区域）。属于无障碍设置，不算加速</small></span></label>
       <label class="check"><input type="checkbox" name="reduceEffects" /><span>低演出模式<small>关闭发光、粒子、星空、雨和烟花等动画，适合性能较低的设备或对闪烁敏感的玩家</small></span></label>
       <div class="settings-side">
         <button type="button" class="btn" id="btnCalibrate">延迟校准</button>
         <button type="button" class="btn" id="btnEditor">谱面编辑（开发用）</button>
         <button type="button" class="btn text danger-text" id="btnWipe">删除全部存档</button>
         <p class="fineprint">这些设置、难度选择和校准都不算「加速」，不会影响结局。</p>
+        <p class="fineprint">手柄：十字键 / 摇杆选择，A 确认，B 返回。演奏时 ← ↓ A B（或 LT LB RB RT）为四条轨道，X / Y 为天空音符，推摇杆控制音弧，Start 暂停。</p>
       </div>
     </form>
   </section>

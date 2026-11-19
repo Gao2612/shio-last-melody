@@ -1,18 +1,26 @@
 /*
- * 《汐声》RhythmEngine · V0.2（ENGINE-001）
+ * 《汐声》RhythmEngine · V0.3（ENGINE-001 / ENGINE-002）
  *
  * 时间：判定与画面都以 AudioContext.currentTime 为主时钟（game 上下文）。暂停 = suspend，时钟随之停止。
  *       没有可用的音频设备时退回 performance.now()（无音乐，仅保证可玩与可测试）。
  *       画面时间 = 音频时刻 − 起始时刻 − 输出延迟；输入再减去玩家的「判定偏移」设置。
  * 空间：真正的透视投影。世界坐标 x=轨道（-2..2），y=高度（地面 0 / 天空 1），z=时间上的距离。
- * 音符：tap（地面）/ hold（地面长按）/ sky（天空）/ arc（天空曲线，按住跟随）。
+ * 拍⇄秒：全部经由 ShioTiming.TimingMap（谱面 Offset、BPM 变化）。
+ * 音符：tap（地面）/ hold（地面长按）/ sky（天空）/ arc（天空曲线，按住并左右跟随）。
+ * 音弧：天空线上有一个「音弧光标」。按住（A / 天空区域触摸 / 推摇杆）并让光标停在缎带上才计入。
+ *       光标：键盘 ← →（按 A 时吸附到缎带当前位置）、鼠标 / 触摸拖动、手柄摇杆（绝对位置）。
+ *       「音弧辅助」设置：光标自动跟随，只需按住。属于无障碍设置，不算加速。
+ * 演出强度：stage.sections 按乐段决定光带、霓虹与拱门的强度（低演出模式下固定为低）。
  * 判定：PURE ±75ms / FAR ±145ms / GOOD ±240ms / LOST（沿用 V0.1 标签）。
  * 特效：reduceEffects（低演出模式）会关闭发光、粒子、星空与路灯，只保留判定必需的图形。
  */
 (function(root){
 'use strict';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-const DEFAULTS = { approach:2.1, offsetMs:0, volume:.8, reduceEffects:false, autoplay:false };
+const DEFAULTS = { approach:2.1, offsetMs:0, volume:.8, reduceEffects:false, autoplay:false, arcAssist:false };
+const T = root.ShioTiming;
+const ARC_KEY_SPEED = 3.2;        // 键盘移动音弧光标的速度（arc 单位 / 秒；缎带最快约 2.5）
+const ARC_W = 1.5;                // arc 坐标 → 世界坐标
 const WIN = { pure:.075, far:.145, good:.24 };
 const ZF = 10, CAM_H = 1.55, SKY = 1.0, LEAD = 1.6;
 const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];   // 天顶 / 地平线光 / 轨道边线 / 强调
@@ -24,18 +32,20 @@ class RhythmEngine{
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.active = false; this.keyHeld = new Set(); this.pointerLane = -1; this.pointerSky = false;
     this.pauseSince = 0; this.pauseDuration = 0; this.raf = 0; this.fx = []; this.theme = THEME;
-    this.settings = { ...DEFAULTS }; this.elapsed = 0; this.approach = 2.1; this.beatSec = .5;
+    this.settings = { ...DEFAULTS }; this.elapsed = 0; this.approach = 2.1; this.beatSec = .5; this.energy = .5;
+    this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null;
     let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     this.stars = Array.from({ length:90 }, () => [r(), r() * .29, .6 + r() * 1.4, r() * 6.28]);
     this.city = []; for (let x = 0; x < 1;){ const w = .012 + r() * .03; this.city.push([x, w, .01 + r() * .05, r()]); x += w + .002; }
     this.onKeyDown = e => {
       if (!this.active || this.pauseSince) return;
       const key = e.key.toLowerCase();
-      if (['d', 'f', 'j', 'k', 'a', ' '].includes(key)) e.preventDefault();
+      if (['d', 'f', 'j', 'k', 'a', ' ', 'arrowleft', 'arrowright'].includes(key)) e.preventDefault();
       if (this.keyHeld.has(key)) return;
       this.keyHeld.add(key);
       const lane = LANE_KEYS.indexOf(key);
-      if (lane >= 0) this.press('ground', lane); else if (key === ' ') this.press('sky');
+      if (lane >= 0) this.press('ground', lane); else if (key === ' ') this.press('sky'); else if (key === 'a') this.grabArc();
+      else if (key === 'arrowleft' || key === 'arrowright') this.cursorSrc = 'key';
     };
     this.onKeyUp = e => { this.keyHeld.delete(e.key.toLowerCase()); };
     this.onPointerDown = e => {
@@ -44,13 +54,16 @@ class RhythmEngine{
       const r2 = canvas.getBoundingClientRect(), x = (e.clientX - r2.left) / r2.width, y = (e.clientY - r2.top) / r2.height;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
       if (y > .62){ this.pointerLane = clamp(Math.floor((x - .2) / .6 * 4), 0, 3); this.press('ground', this.pointerLane); }
-      else { this.pointerSky = true; this.press('sky'); }
+      else { this.pointerSky = true; this.pointerX = this.screenToArc(e.clientX - r2.left); this.cursorSrc = 'pointer'; this.press('sky'); }
     };
-    this.onPointerUp = () => { this.pointerLane = -1; this.pointerSky = false; };
+    this.onPointerMove = e => { if (!this.pointerSky) return; const r2 = canvas.getBoundingClientRect(); this.pointerX = this.screenToArc(e.clientX - r2.left); };
+    this.onPointerUp = () => { this.pointerLane = -1; this.pointerSky = false; this.pointerX = null; };
     root.addEventListener('keydown', this.onKeyDown);
     root.addEventListener('keyup', this.onKeyUp);
     canvas.addEventListener('pointerdown', this.onPointerDown);
     canvas.addEventListener('pointerup', this.onPointerUp);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    if (root.ShioInput) root.ShioInput.onPress = (kind, lane) => { if (kind === 'sky') this.press('sky'); else this.press('ground', lane); };
     canvas.addEventListener('pointercancel', this.onPointerUp);
     document.addEventListener('visibilitychange', () => { if (this.active && document.hidden && !this.pauseSince){ this.pause(); this.onAutoPause?.(); } });
     root.addEventListener('resize', () => this.resize());
@@ -78,8 +91,10 @@ class RhythmEngine{
     if (this.active) this.stop();
     this.stage = stage; this.accelerated = accelerated; this.onUpdate = onUpdate; this.onComplete = onComplete;
     this.theme = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
-    this.beatSec = 60 / stage.bpm; this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = stage.beats * this.beatSec + 1;
-    this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', started:false, acc:0, time:n.beat * this.beatSec, endTime:(n.endBeat ?? n.beat) * this.beatSec }));
+    const tm = this.tm = T.TimingMap.of(stage);
+    this.beatSec = tm.spbAt(0); this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = tm.timeOf(stage.beats) + 1;
+    this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', started:false, acc:0, time:tm.timeOf(n.beat), endTime:tm.timeOf(n.endBeat ?? n.beat) }));
+    this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null; this.energy = this.targetEnergy(-LEAD);
     this.active = true; this.elapsed = -LEAD; this.lastTime = -LEAD; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hitCount = 0; this.miss = 0;
     this.counts = { pure:0, far:0, good:0, lost:0 }; this.offsets = []; this.fx = [];
     this.judgeLabel = ''; this.lastJudgeAt = -9; this.pauseDuration = 0; this.pauseSince = 0;
@@ -97,7 +112,7 @@ class RhythmEngine{
     if (!this.actx) this.t0p = performance.now() + LEAD * 1000;
     this.resize(); this.frame();
   }
-  stop(){ this.active = false; cancelAnimationFrame(this.raf); this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false; this.pauseSince = 0; if (this.song){ this.song.stop(.2); this.song = null; } if (this.actx && this.actx.state === 'suspended') this.actx.resume().catch(() => {}); }
+  stop(){ this.active = false; cancelAnimationFrame(this.raf); this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false; this.pointerX = null; this.pauseSince = 0; if (this.song){ this.song.stop(.2); this.song = null; } if (this.actx && this.actx.state === 'suspended') this.actx.resume().catch(() => {}); }
   get paused(){ return this.active && !!this.pauseSince; }
   pause(){
     if (!this.active || this.pauseSince) return;
@@ -113,8 +128,26 @@ class RhythmEngine{
   abort(){ const ms = Math.max(0, Math.round((this.elapsed + LEAD) * 1000)); this.stop(); return ms; }
 
   // ---------- 输入与判定 ----------
-  laneHeld(l){ return this.keyHeld.has(LANE_KEYS[l]) || this.pointerLane === l; }
-  get arcHeld(){ return this.keyHeld.has('a') || this.pointerSky; }
+  get pad(){ return root.ShioInput?.held || null; }
+  laneHeld(l){ return this.keyHeld.has(LANE_KEYS[l]) || this.pointerLane === l || !!this.pad?.lanes?.[l]; }
+  get arcHeld(){ return this.keyHeld.has('a') || this.pointerSky || !!this.pad?.arc; }
+  get skyHeld(){ return this.keyHeld.has(' ') || !!this.pad?.sky; }
+  /** 屏幕横坐标（判定线处）→ arc 坐标 */
+  screenToArc(px){ return clamp((px - this.width / 2) / (this.width * .15 * ARC_W), -1.2, 1.2); }
+  /** 正在判定或即将开始（0.3 秒内）的音弧 */
+  currentArc(t){ let best = null; for (const n of this.chart || []){ if (n.type !== 'arc' || n.status !== 'pending') continue; if (t >= n.time - .3 && t <= n.endTime && (!best || n.time < best.time)) best = n; } return best; }
+  /** 按下 A：光标吸附到缎带当前位置（键盘没有绝对位置，这是「抓住」音弧的动作） */
+  grabArc(){ if (!this.active || this.pauseSince) return; const t = this.now(), n = this.currentArc(t); this.cursorSrc = 'key'; if (n) this.cursorX = T.arcXAt(n, t); }
+  updateCursor(t, dt){
+    const n = this.currentArc(t), pad = this.pad;
+    if (this.settings.autoplay || this.settings.arcAssist){ if (n) this.cursorX = T.arcXAt(n, t); return; }
+    if (this.pointerSky && this.pointerX != null){ this.cursorX = this.pointerX; return; }
+    if (pad?.arc){ this.cursorX = pad.stickX; this.cursorSrc = 'pad'; return; }
+    const dir = (this.keyHeld.has('arrowright') ? 1 : 0) - (this.keyHeld.has('arrowleft') ? 1 : 0);
+    if (dir) this.cursorX = clamp(this.cursorX + dir * ARC_KEY_SPEED * dt, -1.2, 1.2);
+  }
+  /** 当前时刻对应的乐段强度 */
+  targetEnergy(t){ return T.energyAt(this.stage?.sections, this.tm ? this.tm.beatOf(t) : t / this.beatSec); }
   press(kind, lane){
     if (!this.active || this.pauseSince) return;
     const t = this.now() - (this.settings.offsetMs || 0) / 1000;
@@ -143,7 +176,11 @@ class RhythmEngine{
     for (const n of this.chart){
       if (n.status !== 'pending') continue;
       if (n.type === 'arc'){
-        if (t >= n.time && t <= n.endTime){ const on = auto || this.arcHeld; if (on){ n.acc += dt; if (!n.active) root.ShioAudio?.hit('arc'); } n.active = on; }
+        if (t >= n.time && t <= n.endTime){
+          const held = auto || this.arcHeld, on = held && (auto || this.settings.arcAssist || T.onArc(n, t, this.cursorX));
+          if (on){ n.acc += dt; if (!n.active) root.ShioAudio?.hit('arc'); }
+          n.active = on; n.held = held;
+        }
         if (t > n.endTime){ const ratio = n.acc / Math.max(.001, n.endTime - n.time); if (ratio >= .58) this.hit(n, 1, true); else if (ratio >= .3) this.hit(n, .5, true); else this.missed(n); }
         continue;
       }
@@ -171,7 +208,9 @@ class RhythmEngine{
     if (!this.pauseSince){
       const t = this.now(), dt = clamp(t - this.lastTime, 0, .1);
       this.lastTime = t; this.elapsed = t;
-      this.update(t, dt); this.draw();
+      this.updateCursor(t, dt); this.update(t, dt);
+      const e = this.settings.reduceEffects ? .15 : this.targetEnergy(t); this.energy += (e - this.energy) * Math.min(1, dt * 3);
+      this.draw();
       this.onUpdate?.({ score:Math.round(1000000 * this.score / Math.max(this.chart.length, 1)), combo:this.combo, judge:t - this.lastJudgeAt < .55 ? this.judgeLabel : '', progress:clamp(t / this.endTime, 0, 1), remain:Math.max(0, this.endTime - t), countdown:t < 0 ? -t : 0 });
       if (t >= this.endTime){ this.finish(); return; }
     }
@@ -186,10 +225,12 @@ class RhythmEngine{
 
   draw(){
     const c = this.ctx, W = this.width, H = this.height; if (!W || !H) return;
-    const low = !!this.settings.reduceEffects, th = this.theme, t = this.elapsed, bs = this.beatSec, ap = this.approach, hy = H * .3;
-    const tb = t / bs, pulse = low ? 0 : Math.max(0, 1 - (((tb % 1) + 1) % 1) * 2.4);
+    const low = !!this.settings.reduceEffects, th = this.theme, t = this.elapsed, ap = this.approach, hy = H * .3;
+    const tm = this.tm || (this.tm = T.TimingMap.of(this.stage || { bpm:60 / this.beatSec }));
+    const E = low ? .15 : clamp(this.energy, 0, 1);   // 乐段强度：只影响装饰，不影响音符与判定线的亮度
+    const tb = tm.beatOf(t), tbEnd = tm.beatOf(t + ap), pulse = low ? 0 : Math.max(0, 1 - (((tb % 1) + 1) % 1) * 2.4) * (.4 + E * .6);
     const zOf = (time) => (time - t) / ap * ZF, glow = (col, b) => { if (!low){ c.shadowColor = col; c.shadowBlur = b; } }, noGlow = () => { c.shadowBlur = 0; };
-    const timeOf = (n) => n.time ?? n.beat * bs, endOf = (n) => n.endTime ?? (n.endBeat ?? n.beat) * bs;
+    const timeOf = (n) => n.time ?? tm.timeOf(n.beat), endOf = (n) => n.endTime ?? tm.timeOf(n.endBeat ?? n.beat);
 
     // 背景：夜空 → 地平线的光 → 海面
     c.clearRect(0, 0, W, H);
@@ -197,7 +238,16 @@ class RhythmEngine{
     c.fillStyle = this.lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); c.fillRect(0, hy, W, H - hy);
     if (!low){
       for (const [sx, sy, r, ph] of this.stars){ c.fillStyle = `rgba(255,255,255,${(.35 + .45 * Math.sin(t * 1.7 + ph)).toFixed(2)})`; c.fillRect(sx * W, sy * H, r, r); }
-      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], .16 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
+      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], .06 + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
+      // 高潮段的光带：只在强度 > 0.55 的乐段出现，随拍子缓慢起伏（参考 B 的霓虹只限强调场景）
+      if (E > .55){
+        const k = (E - .55) / .45;
+        for (let i = 0; i < 3; i++){
+          const base = hy * (.34 + i * .17), amp = H * .025 * (1 + i * .4), ph = t * (.35 + i * .12) + i * 2.1;
+          c.beginPath(); for (let x = 0; x <= W; x += W / 48){ const y = base + Math.sin(x / W * 6.28 * (1 + i * .5) + ph) * amp; x ? c.lineTo(x, y) : c.moveTo(x, y); }
+          c.strokeStyle = rgba(i === 1 ? th[3] : th[2], k * (.16 + pulse * .1)); c.lineWidth = H * (.012 + i * .006); c.stroke();
+        }
+      }
     }
     c.fillStyle = 'rgba(6,8,24,.92)';
     for (const [x, w, h] of this.city) c.fillRect(x * W, hy - h * H, w * W + 1, h * H + 1);
@@ -205,9 +255,9 @@ class RhythmEngine{
 
     // 路灯与拱门：只负责速度感，低演出模式不绘制
     if (!low){
-      for (let b = Math.ceil(tb / 2) * 2; b <= tb + ap / bs; b += 2){
-        const z = zOf(b * bs); if (z < -.3 || z > ZF) continue;
-        const a = (1 - z / ZF) * .9;
+      for (let b = Math.ceil(tb / 2) * 2; b <= tbEnd; b += 2){
+        const z = zOf(tm.timeOf(b)); if (z < -.3 || z > ZF) continue;
+        const a = (1 - z / ZF) * (.35 + E * .65) * clamp(z / 2.2, 0, 1);   // 靠近镜头时淡出，避免压住 HUD
         for (const sx of [-1, 1]){ const p0 = this.P(sx * 3.3, 0, z), p1 = this.P(sx * 3.3, 2.3, z); this.line(p0, p1, rgba(th[2], a * .7), 1 + p0[2] * 2.5); c.fillStyle = rgba(th[3], a); c.fillRect(p1[0] - 2 * p1[2] - 1, p1[1] - 2, 4 * p1[2] + 2, 3 * p1[2] + 2); }
         if (b % 4 === 0){ c.beginPath(); for (let i = 0; i <= 16; i++){ const an = Math.PI * i / 16, p = this.P(3.3 * Math.cos(an), 2.3 + 1.2 * Math.sin(an), z); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.strokeStyle = rgba(th[3], a * .55); c.lineWidth = 1 + (1 - z / ZF) * 2; c.stroke(); }
       }
@@ -216,10 +266,10 @@ class RhythmEngine{
     // 轨道
     const f0 = this.P(-2, 0, ZF), f1 = this.P(2, 0, ZF), n0 = this.P(-2, 0, -.5), n1 = this.P(2, 0, -.5);
     this.poly([f0, f1, n1, n0], this.lin(0, f0[1], 0, n0[1], [[0, rgba(th[1], .25)], [.5, 'rgba(14,14,46,.82)'], [1, 'rgba(8,9,28,.94)']]));
-    for (let b = Math.ceil(tb); b <= tb + ap / bs; b++){ const z = zOf(b * bs); if (z < 0 || z > ZF) continue; this.line(this.P(-2, 0, z), this.P(2, 0, z), b % 4 === 0 ? rgba(th[3], .34) : 'rgba(255,255,255,.08)', b % 4 === 0 ? 1.6 : 1); }
+    for (let b = Math.ceil(tb); b <= tbEnd; b++){ const z = zOf(tm.timeOf(b)); if (z < 0 || z > ZF) continue; this.line(this.P(-2, 0, z), this.P(2, 0, z), b % 4 === 0 ? rgba(th[3], .34) : 'rgba(255,255,255,.08)', b % 4 === 0 ? 1.6 : 1); }
     for (const x of [-1, 0, 1]) this.line(this.P(x, 0, ZF), this.P(x, 0, -.5), 'rgba(255,255,255,.13)', 1);
     for (let l = 0; l < 4; l++){ if (!this.laneHeld(l)) continue; const a = this.P(l - 2, 0, ZF * .7), b = this.P(l - 1, 0, ZF * .7), d = this.P(l - 1, 0, 0), e = this.P(l - 2, 0, 0); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], 0)], [1, rgba(th[3], .32)]])); }
-    c.save(); glow(th[2], 14 + pulse * 14);
+    c.save(); glow(th[2], 6 + E * 16 + pulse * 14);
     for (const x of [-2, 2]) this.line(this.P(x, 0, ZF), this.P(x, 0, -.5), th[2], 3);
     noGlow(); for (const x of [-2, 2]) this.line(this.P(x, 0, ZF), this.P(x, 0, -.5), 'rgba(255,255,255,.75)', 1);
     c.restore();
@@ -249,8 +299,8 @@ class RhythmEngine{
         c.save(); glow('#ff7ac8', 14); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, 'rgba(255,122,200,.8)'], [1, '#ffe6f4']])); c.restore();
         this.line(e, d, '#ffffff', 1.5 + e[2] * 2);
       } else if (n.type === 'arc'){
-        const s = timeOf(n), en = endOf(n), L = [], Rr = [], G = [];
-        for (let i = 0; i <= 22; i++){ const k = i / 22, tm = s + (en - s) * k, zz = zOf(tm); if (zz < -.05 || zz > ZF) continue; const ez = k * k * (3 - 2 * k), x = ((n.fromX ?? -.5) + ((n.toX ?? .5) - (n.fromX ?? -.5)) * ez) * 1.5; L.push(this.P(x - .26, SKY, zz)); Rr.push(this.P(x + .26, SKY, zz)); G.push(this.P(x, 0, zz)); }
+        const s = timeOf(n), en = endOf(n), L = [], Rr = [], G = [], span = { time:s, endTime:en, fromX:n.fromX, toX:n.toX };
+        for (let i = 0; i <= 22; i++){ const tt = s + (en - s) * i / 22, zz = zOf(tt); if (zz < -.05 || zz > ZF) continue; const x = T.arcXAt(span, tt) * ARC_W; L.push(this.P(x - .26, SKY, zz)); Rr.push(this.P(x + .26, SKY, zz)); G.push(this.P(x, 0, zz)); }
         if (L.length > 1){
           c.beginPath(); G.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 5; c.stroke();
           const near = L[0], farp = L[L.length - 1];
@@ -262,9 +312,20 @@ class RhythmEngine{
 
     // 判定线
     const j0 = this.P(-2, 0, 0), j1 = this.P(2, 0, 0), s0 = this.P(-2, SKY, 0), s1 = this.P(2, SKY, 0);
-    c.save(); glow(th[3], 16 + pulse * 10); this.line(j0, j1, '#f4ffff', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.keyHeld.has(' ') || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
+    c.save(); glow(th[3], 16 + pulse * 10); this.line(j0, j1, '#f4ffff', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.skyHeld || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
     this.line(j0, s0, rgba(th[2], .5), 1.5); this.line(j1, s1, rgba(th[2], .5), 1.5);   // 判定门：把地面线与天空线连成一个框
     for (let l = 0; l < 4; l++){ const a = this.P(l - 2 + .08, 0, .3), b = this.P(l - 1 - .08, 0, .3), d = this.P(l - 1 - .08, 0, -.3), e = this.P(l - 2 + .08, 0, -.3); this.poly([a, b, d, e], this.laneHeld(l) ? rgba(th[3], .5) : null, 'rgba(255,255,255,.4)', 1); }
+
+    // 音弧光标：有音弧临近时显示在天空线上。白 = 在缎带上，红 = 按住但偏离，空心 = 未按住
+    const arcNear = (this.chart || []).find(n => n.type === 'arc' && n.status === 'pending' && t >= timeOf(n) - ap * .6 && t <= endOf(n));
+    if (arcNear){
+      const p = this.P(clamp(this.cursorX, -1.2, 1.2) * ARC_W, SKY, 0), k = W / 1600, r = 15 * k + 4, on = !!arcNear.active, held = !!arcNear.held || this.arcHeld;
+      c.save(); if (on) glow('#ffffff', 18);
+      c.beginPath(); c.moveTo(p[0], p[1] - r); c.lineTo(p[0] + r, p[1]); c.lineTo(p[0], p[1] + r); c.lineTo(p[0] - r, p[1]); c.closePath();
+      if (held){ c.fillStyle = on ? '#ffffff' : 'rgba(255,92,120,.9)'; c.fill(); }
+      c.strokeStyle = on ? '#ffffff' : 'rgba(255,190,225,.95)'; c.lineWidth = 2; c.stroke();
+      c.restore();
+    }
 
     // 命中特效
     for (const f of this.fx){
@@ -283,7 +344,7 @@ class RhythmEngine{
     c.fillStyle = 'rgba(255,255,255,.7)'; c.textAlign = 'center'; c.font = `600 ${Math.max(11, Math.round(H * .02))}px system-ui`;
     for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.6); c.fillText(LANE_KEYS[i].toUpperCase(), p[0], p[1] + H * .012); }
     c.font = `500 ${Math.max(10, Math.round(H * .015))}px system-ui`; c.fillStyle = 'rgba(255,200,230,.75)'; c.textAlign = 'left';
-    c.fillText('空格 · 天空音符　　按住 A · 音弧', s1[0] + W * .012, s1[1] + 4);
+    c.fillText(this.settings.arcAssist ? '空格 · 天空音符　　按住 A · 音弧（辅助）' : '空格 · 天空音符　　按住 A + ← → · 音弧', s1[0] + W * .012, s1[1] + 4);
   }
 
   finish(){

@@ -15,7 +15,7 @@ const store = {
   del(k){ try { root.localStorage.removeItem(k); } catch {} }
 };
 const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
-const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false, difficulty:'normal' };
+const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal' };
 
 function load(){
   const fastLog = obj(store.get(K.fast, {}), {});

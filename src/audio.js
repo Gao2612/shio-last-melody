@@ -1,8 +1,10 @@
 /*
- * 《汐声》AudioSystem · V0.2
+ * 《汐声》AudioSystem · V0.3
  * - 两个 AudioContext：game（演奏用，暂停时整体 suspend，作为判定的主时钟）与 ui（界面音效 / 试听 / 环境音）。
  * - 乐曲、试听、音效、环境音全部由 WebAudio 即时合成，是【临时音频】，没有任何外部素材。
  * - 乐曲调度：用 setInterval 只做「提前排程」，每个音符都以 AudioContext.currentTime 为准写入；判定不依赖 setInterval。
+ * - 拍 → 时刻经由 ShioTiming.TimingMap（BPM 变化、谱面 Offset），与判定使用同一张时间表。
+ * - BGM（标题 / 剧情）：按进度变化的合成循环，走 ui 上下文；bgm(id) 切换时交叉淡入淡出。
  */
 (function(root){
 'use strict';
@@ -37,7 +39,9 @@ function hiss(ctx, dest, t, dur, amp, freq = 7000){
 /** 一首歌的合成器：start(起始音频时刻, 起始拍) 之后按音频时钟排程。 */
 class Song {
   constructor(ctx, stage, opts = {}){
-    this.ctx = ctx; this.stage = stage; this.beatSec = 60 / stage.bpm; this.loop = opts.loop || null; this.timer = 0;
+    this.ctx = ctx; this.stage = stage; this.loop = opts.loop || null; this.timer = 0;
+    this.tm = root.ShioTiming ? root.ShioTiming.TimingMap.of(stage) : null;
+    this.beatSec = 60 / stage.bpm;
     this.out = ctx.createGain(); this.out.gain.value = 0; this.out.connect(ctx.destination);
     this.level = (opts.level ?? 1) * volume;
   }
@@ -47,7 +51,7 @@ class Song {
     this.pump(); this.timer = setInterval(() => this.pump(), 25);
   }
   /** 第 n 个被排程的拍 → 音频时刻 */
-  timeOf(k){ return this.t0 + (k - this.offset) * this.beatSec; }
+  timeOf(k){ return this.tm ? this.t0 + this.tm.timeOf(k) - this.tm.timeOf(this.offset) : this.t0 + (k - this.offset) * this.beatSec; }
   pump(){
     const ctx = this.ctx; if (ctx.state !== 'running') return;
     while (this.timeOf(this.next) < ctx.currentTime + .25){
@@ -58,7 +62,7 @@ class Song {
     }
   }
   beat(b, t){
-    const s = this.stage, d = this.out, ctx = this.ctx, bs = this.beatSec, key = s.key || 0, lvl = s.difficulty || 1;
+    const s = this.stage, d = this.out, ctx = this.ctx, bs = this.tm ? this.tm.spbAt(b) : this.beatSec, key = s.key || 0, lvl = s.difficulty || 1;
     const bar = Math.floor(b / 4) % 4, inBar = b % 4, root = [0, -4, 3, -2][bar] + key, third = bar === 0 ? 3 : 4;
     if (inBar === 0) [0, third, 7, 12].forEach((n, i) => tone(ctx, d, t, semi(root + n), bs * 4.1, .028 - i * .003, 'triangle', .35));
     if (inBar % 2 === 0) tone(ctx, d, t, semi(root - 24), bs * 1.6, .11, 'triangle', .01);
@@ -76,13 +80,67 @@ class Song {
   }
 }
 
-let preview = null, amb = null, ambId = null;
+/**
+ * BGM：慢速分解和弦 + 长音铺底，按 id 改变调式、速度与音色。全部是临时合成音乐（ASSET_TODO E2）。
+ * 正式 BGM 到位后，在这里改为播放 assets/bgm/{id}.ogg 即可，调用方不需要改动。
+ */
+const BGM = {
+  morning:{ bpm:76, key:0,  prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]], lead:[12,16,19,16], wave:'triangle', lvl:.9 },
+  daily:  { bpm:84, key:2,  prog:[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]], lead:[16,14,12,19], wave:'triangle', lvl:.9 },
+  rain:   { bpm:66, key:-2, prog:[[0,3,7],[-4,0,3],[-7,-3,0],[-5,-2,2]], lead:[12,15,10,12], wave:'sine', lvl:.8 },
+  dusk:   { bpm:72, key:5,  prog:[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]], lead:[16,12,14,11], wave:'sine', lvl:.85 },
+  night:  { bpm:60, key:3,  prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]], lead:[15,12,14,11], wave:'sine', lvl:.75 },
+  spring: { bpm:88, key:7,  prog:[[0,4,7],[7,11,14],[-3,0,4],[5,9,12]], lead:[19,16,21,19], wave:'triangle', lvl:1 },
+  silence:{ bpm:48, key:0,  prog:[[0,3,7],[-4,0,3]], lead:[12,null,15,null], wave:'sine', lvl:.5, sparse:true }
+};
+class Bgm {
+  constructor(ctx, id){
+    this.ctx = ctx; this.id = id; this.p = BGM[id]; this.k = 0; this.timer = 0;
+    this.out = ctx.createGain(); this.out.gain.value = .0001; this.out.connect(ctx.destination);
+  }
+  start(){
+    const ctx = this.ctx, now = ctx.currentTime; this.t = now + .15;
+    this.out.gain.setValueAtTime(.0001, now); this.out.gain.exponentialRampToValueAtTime(Math.max(.0002, .55 * volume * this.p.lvl), now + 2.5);
+    this.pump(); this.timer = setInterval(() => this.pump(), 60);
+  }
+  pump(){
+    const ctx = this.ctx; if (ctx.state !== 'running') return;
+    const p = this.p, bs = 60 / p.bpm;
+    while (this.t < ctx.currentTime + .4){
+      const bar = Math.floor(this.k / 4) % p.prog.length, inBar = this.k % 4, ch = p.prog[bar], t = this.t, d = this.out;
+      if (inBar === 0){ ch.forEach((n, i) => tone(ctx, d, t, semi(n + p.key - 12), bs * 4.4, .022 - i * .004, 'sine', .9)); if (!p.sparse) tone(ctx, d, t, semi(ch[0] + p.key - 24), bs * 3.8, .05, 'triangle', .05); }
+      if (!p.sparse || inBar === 0){ const n = ch[(inBar + (bar & 1)) % 3] + p.key; tone(ctx, d, t, semi(n), bs * 1.6, .03, p.wave, .02); tone(ctx, d, t + bs * .5, semi(n + 12), bs * .9, .012, 'sine', .02); }
+      const m = p.lead[(this.k >> 1) % p.lead.length];
+      if (inBar === 2 && m != null && (bar % 2 === 1 || p.sparse)) tone(ctx, d, t, semi(m + p.key), bs * 2.2, .028, 'sine', .04);
+      this.t += bs; this.k++;
+    }
+  }
+  stop(fade = 1.2){
+    clearInterval(this.timer); const now = this.ctx.currentTime;
+    try { this.out.gain.cancelScheduledValues(now); this.out.gain.setValueAtTime(Math.max(this.out.gain.value, .0001), now); this.out.gain.exponentialRampToValueAtTime(.0001, now + fade); } catch {}
+    setTimeout(() => { try { this.out.disconnect(); } catch {} }, fade * 1000 + 400);
+  }
+}
+
+let preview = null, amb = null, ambId = null, bgm = null, bgmId = null;
 const api = {
   get volume(){ return volume; },
-  setVolume(v){ volume = Math.max(0, Math.min(1, Number(v) || 0)); if (amb) amb.gain.gain.setTargetAtTime(.05 * volume, amb.ctx.currentTime, .2); },
+  setVolume(v){ volume = Math.max(0, Math.min(1, Number(v) || 0)); if (amb) amb.gain.gain.setTargetAtTime(.05 * volume, amb.ctx.currentTime, .2); if (bgm) bgm.out.gain.setTargetAtTime(Math.max(.0001, .55 * volume * bgm.p.lvl), bgm.ctx.currentTime, .2); },
+  BGM_IDS:Object.keys(BGM),
+  get bgmId(){ return bgmId; },
+  /** BGM：id ∈ BGM_IDS，或 null 停止。相同 id 不会重新开始。试听时会被暂时压低。 */
+  bgm(id){
+    if (id && !BGM[id]) id = null;
+    if (id === bgmId) return; bgmId = id;
+    if (bgm){ bgm.stop(); bgm = null; }
+    const ctx = getCtx('ui'); if (!id || !ctx) return;
+    const b = new Bgm(ctx, id); bgm = b;
+    const go = () => { if (bgm === b) b.start(); };
+    if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
+  },
   gameCtx(){ return getCtx('game'); },
   /** 用户的第一次点击 / 按键时调用，解锁浏览器的自动播放限制 */
-  unlock(){ getCtx('ui'); },
+  unlock(){ const c = getCtx('ui'); if (c && bgm && !bgm.timer) c.resume().then(() => { if (bgm && !bgm.timer) bgm.start(); }).catch(() => {}); },
   createSong(stage){ const ctx = getCtx('game'); return ctx ? new Song(ctx, stage) : null; },
   sfx(kind){
     const ctx = getCtx('ui'); if (!ctx || ctx.state !== 'running' || volume <= 0) return;

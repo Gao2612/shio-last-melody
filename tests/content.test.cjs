@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 global.window = globalThis;
-require('../src/data.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
+require('../src/data.js'); require('../src/timing.js'); require('../src/audio.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
 const { stages, endings, chartFor } = globalThis.ShioData;
 const A = globalThis.ShioAssets;
 
@@ -24,7 +24,8 @@ test('剧情引用的场景、服装、姿势、表情都在素材清单中', ()
     assert.ok(A.SCENES[s.scene], `${s.id} scene ${s.scene}`);
     for (const e of s.story){
       if (e.t === 'bg') assert.ok(A.SCENES[e.id], `${s.id} bg ${e.id}`);
-      assert.ok(['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'wait', 'play'].includes(e.t), `${s.id} 未知事件 ${e.t}`);
+      assert.ok(['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play'].includes(e.t), `${s.id} 未知事件 ${e.t}`);
+      if (e.t === 'bgm') assert.ok(e.id === null || globalThis.ShioAudio.BGM_IDS.includes(e.id), `${s.id} bgm ${e.id}`);
       if (e.t === 'char'){
         assert.ok(A.EXPRESSIONS.includes(e.expr), `${s.id} expr ${e.expr}`);
         if (e.pose) assert.ok(A.POSES.includes(e.pose), `${s.id} pose ${e.pose}`);
@@ -52,4 +53,27 @@ test('每个表情 / 姿势 / 服装都能生成立绘；场景与封面都能�
   assert.ok(C.EXPRESSIONS.length >= 8);
   for (const id of Object.keys(A.SCENES)) assert.match(A.sceneMarkup(id), /<svg/);
   stages.forEach((s, i) => { assert.match(A.jacketMarkup(s, i), /<svg/); assert.doesNotMatch(A.jacketMarkup(s, i, true), new RegExp(s.title)); });
+});
+
+test('V0.3：曲目时间数据合法（tempo / offsetMs / sections）', () => {
+  const { TimingMap } = globalThis.ShioTiming;
+  for (const s of stages){
+    const tm = TimingMap.of(s);
+    assert.ok(tm.timeOf(s.beats) > 0, s.id);
+    if (s.tempo) for (const p of s.tempo) assert.ok(p.beat >= 0 && p.beat < s.beats && p.bpm > 0, `${s.id} tempo`);
+    assert.ok(Array.isArray(s.sections) && s.sections.length, `${s.id} sections`);
+    for (const x of s.sections) assert.ok(x.beat >= 0 && x.beat < s.beats && x.energy >= 0 && x.energy <= 1, `${s.id} section`);
+  }
+  assert.ok(TimingMap.of(stages[4]).hasChanges, '终章有 BPM 变化');
+});
+
+test('V0.3：音弧期间只在左手轨道（D / F）放音符，键盘可以同时跟随音弧', () => {
+  for (let i = 0; i < stages.length; i++) for (const d of ['easy', 'normal', 'hard']){
+    const c = chartFor(i, d), arcs = c.filter(n => n.type === 'arc');
+    for (const n of c){
+      if (n.type !== 'tap' && n.type !== 'hold') continue;
+      const during = arcs.some(a => n.beat >= a.beat && n.beat <= a.endBeat + .5);
+      if (during) assert.ok(n.lane <= 1, `${stages[i].id}/${d} beat ${n.beat} lane ${n.lane}`);
+    }
+  }
 });

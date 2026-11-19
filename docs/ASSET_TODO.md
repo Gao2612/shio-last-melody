@@ -12,7 +12,7 @@
 | C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☐ |
 | D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☐ |
 | E1 | 乐曲 | 5 首 | ogg + m4a，附 BPM / 首拍偏移 | 需程序接入（ENGINE-002） | ☐ |
-| E2 | BGM（标题、剧情） | 3–6 首 | 可循环 ogg | 需程序接入 | ☐ |
+| E2 | BGM（标题、剧情） | 7 首：`morning` `daily` `rain` `dusk` `night` `spring` `silence` | 可循环 ogg，`bgm_{id}.ogg` | `src/audio.js` 的 `Bgm`（调用方 `bgm(id)` 不变；目前为合成临时音乐） | ☐ |
 | E3 | 音效（界面、打击、环境） | 约 15 个 | ogg | 需程序接入 | ☐ |
 | E4 | 配音（可选） | 待定 | 待定 | 需程序接入 | ☐ |
 | F1 | 正式谱面 | 5 首 × 3 难度 | JSON（tap / hold / sky / arc） | `src/data.js`（需 EDITOR-001） | ☐ |

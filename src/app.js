@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const DEV_AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 
 // ---------- 持久化状态 ----------
 let { run, fastLog, rank, settings, seen, read, best, progress } = S.load();
@@ -83,7 +83,8 @@ const fx = {
   },
   talk(on){ window.ShioCharacter.setTalking($('sprite'), on); },
   cg(id){ const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
-  amb(id){ Au.ambience(id); }
+  amb(id){ Au.ambience(id); },
+  bgm(id){ Au.bgm(id); }
 };
 stageEl.addEventListener('pointermove', (() => { let raf = 0, x = 0, y = 0; return e => { const r = stageEl.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - .5; y = (e.clientY - r.top) / r.height - .5; if (!raf) raf = requestAnimationFrame(() => { raf = 0; stageEl.style.setProperty('--px', x.toFixed(3)); stageEl.style.setProperty('--py', y.toFixed(3)); }); }; })());
 
@@ -121,9 +122,10 @@ function renderTitle(){
   const fresh = run.currentStage === 0 && !run.fastUsed && !run.pendingAttemptMs, after = (run.completed || fresh) ? seen.last : null;
   fx.cam({ ms:0 }); fx.fade('clear', 0); fx.cg(null);
   const cs = Math.min(run.currentStage, stages.length - 1);
-  if (after === 'BAD'){ fx.scene('empty-room'); fx.sprite(null); fx.amb(null); }
-  else if (after === 'HAPPY'){ fx.scene('seaside-spring'); fx.sprite({ outfit:'spring', pose:'stand', expr:'smile' }); fx.amb('sea'); }
+  if (after === 'BAD'){ fx.scene('empty-room'); fx.sprite(null); fx.amb(null); fx.bgm('silence'); }
+  else if (after === 'HAPPY'){ fx.scene('seaside-spring'); fx.sprite({ outfit:'spring', pose:'stand', expr:'smile' }); fx.amb('sea'); fx.bgm('spring'); }
   else {
+    fx.bgm(['morning', 'daily', 'rain', 'dusk', 'night'][cs]);   // 标题 BGM 随进度变化（临时合成音乐）
     fx.scene(['title', 'title', 'title-rain', 'title-dusk', 'title-night'][cs]); fx.amb(cs === 2 ? 'rain' : 'sea');
     fx.sprite([{ outfit:'casual', pose:'headphones', expr:'listening' }, { outfit:'casual', pose:'hold', expr:'smile' }, { outfit:'casual', pose:'stand', expr:'sadsmile' }, { outfit:'summer', pose:'lean', expr:'smile' }, { outfit:'stage', pose:'stand', expr:'determined' }][cs]);
   }
@@ -162,7 +164,7 @@ const story = new window.StoryEngine({
   fx, settings:() => settings, playerName, read, saveRead:() => S.saveRead(read), toast, onPlay:(i) => openSelect('story', i, 'story')
 });
 function startStory(i){
-  closeModal(); Au.preview(null);
+  closeModal(); Au.preview(null); Au.bgm(null);   // 剧情的 BGM 由脚本的 {t:'bgm'} 事件决定
   const s = stages[i];
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
@@ -190,7 +192,7 @@ function storyMenu(){
 function openSelect(mode, index, from){
   closeModal(); story.stop(); engine.stop();
   Object.assign(sel, { mode, index, from:from || sel.from });
-  fx.sprite(null); fx.cg(null); fx.cam({ ms:0 }); fx.fade('clear', 0); fx.amb(null);
+  fx.sprite(null); fx.cg(null); fx.cam({ ms:0 }); fx.fade('clear', 0); fx.amb(null); fx.bgm(null);
   $('selMode').innerHTML = mode === 'story' ? `<b>${esc(stages[index].chapter)}</b><span>第 ${stages[index].day} 天</span>` : '<b>自由演奏</b><span>不影响周目与结局</span>';
   const deck = $('deck'); deck.replaceChildren();
   stages.forEach((s, i) => {
@@ -228,7 +230,8 @@ function renderSelInfo(){
   $('selTitle').textContent = k ? s.title : '？？？';
   $('selArtist').textContent = k ? `${s.artist}　${s.chapter}` : '继续故事后解锁';
   const chart = k ? chartOf(i, sel.diff) : [];
-  $('selMeta').innerHTML = k ? `<div><dt>BPM</dt><dd>${s.bpm}</dd></div><div><dt>长度</dt><dd>${fmt((s.beats * 60 / s.bpm + 1) * 1000)}</dd></div><div><dt>音符</dt><dd>${chart.length}</dd></div><div><dt>等级</dt><dd>${D.level(i, sel.diff)}</dd></div>` : '';
+  const tm = window.ShioTiming.TimingMap.of(s), bpms = tm.segments.map(g => g.bpm), bpmText = tm.hasChanges ? `${Math.min(...bpms)}–${Math.max(...bpms)}` : s.bpm;
+  $('selMeta').innerHTML = k ? `<div><dt>BPM</dt><dd>${bpmText}</dd></div><div><dt>长度</dt><dd>${fmt((tm.timeOf(s.beats) + 1) * 1000)}</dd></div><div><dt>音符</dt><dd>${chart.length}</dd></div><div><dt>等级</dt><dd>${D.level(i, sel.diff)}</dd></div>` : '';
   const diffs = $('selDiffs'); diffs.replaceChildren();
   if (k) D.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.className = `diff ${d.id}${d.id === sel.diff ? ' on' : ''}`; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', d.id === sel.diff); b.innerHTML = `<b>${d.label}</b><small>${d.zh} ${D.level(i, d.id)}</small>`; b.onclick = () => setDiff(d.id); diffs.append(b); });
   const pb = best[`${s.id}:${sel.diff}`];
@@ -285,7 +288,7 @@ function skipAccelerated(i){
 // 演奏
 // =====================================================================
 function startPlay(p){
-  closeModal(); Au.preview(null); fx.amb(null);
+  closeModal(); Au.preview(null); fx.amb(null); fx.bgm(null);
   if (p.mode === 'story' && run.completed) return;
   const s = stages[p.index];
   play = { ...p, chart:chartOf(p.index, p.diff) };
@@ -294,7 +297,7 @@ function startPlay(p){
   $('phTitle').textContent = s.title; $('phChapter').textContent = `${d.label} ${D.level(p.index, p.diff)}${p.mode === 'free' ? '　自由演奏' : `　${s.chapter}`}`;
   $('phMode').hidden = !p.accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
-  engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, autoplay:DEV_AUTOPLAY });
+  engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, autoplay:DEV_AUTOPLAY });
   engine.onAutoPause = () => pauseMenu();
   let lastScore = -1, lastCombo = -1;
   requestAnimationFrame(() => {
@@ -403,7 +406,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
 function showEnding(){
   if (!run.completed || !run.ending){ renderTitle(); return; }
   const e = D.endings[run.ending], happy = run.ending === 'HAPPY';
-  story.stop(); fx.sprite(null); fx.cam({ ms:0 }); fx.scene(e.scene); fx.cg(happy ? 'ending_happy' : 'ending_bad'); fx.amb(happy ? 'sea' : null);
+  story.stop(); fx.sprite(null); fx.cam({ ms:0 }); fx.scene(e.scene); fx.cg(happy ? 'ending_happy' : 'ending_bad'); fx.amb(happy ? 'sea' : null); fx.bgm(happy ? 'spring' : 'silence');
   stageEl.classList.remove('ending-happy', 'ending-bad'); stageEl.classList.add(happy ? 'ending-happy' : 'ending-bad');
   $('endEyebrow').textContent = e.en; $('endTitle').textContent = e.title;
   const box = $('endLines'); box.replaceChildren();
@@ -616,5 +619,6 @@ window.addEventListener('unhandledrejection', e => { console.error(e.reason); })
 window.addEventListener('beforeunload', () => { if (screen === 'play' && engine.active && play?.mode === 'story'){ R.addAttemptTime(run, engine.abort()); save(); } });
 applySettings(); bumpProgress(); save();
 renderTitle();
-window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get clock(){ return engine.clockSource; } };   // 只读调试句柄（E2E 测试用）
+if (window.ShioInput) window.ShioInput.isPlaying = () => screen === 'play' && engine.active && !engine.paused && !modalOpen();
+window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get clock(){ return engine.clockSource; }, get engine(){ return engine; } };   // 只读调试句柄（E2E 测试用）
 })();

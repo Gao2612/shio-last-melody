@@ -90,3 +90,11 @@ modifiedChart => 不写入官方排行榜
 - 谱面编辑器是 JSON 预览版，尚无拖拽时间轴。
 - 未做移动端专项判定与严谨校准；WebAudio 时钟与打击判定同步精度需升级。
 - 尚未接入真实的远端开发仓库、CI 或线上排行榜。
+
+## 7. V0.3 追加：时间轴与输入
+
+- `src/timing.js` 的 `TimingMap` 是拍 ⇄ 秒的唯一换算处。曲目可选字段：`tempo:[{beat,bpm}]`（BPM 变化）、`offsetMs`（第 0 拍在音频中的时刻）、`sections:[{beat,energy}]`（只影响画面光效）。
+  谱面本身仍以「拍」为单位，所以 BPM 变化不需要改谱面格式；`chartHash` 只覆盖音符，正式谱面版本需要把 tempo / offset 一并纳入（EDITOR-001）。
+- 判定用的时间 = 音频时钟 − 起点 − 输出延迟 − 玩家判定偏移；谱面 Offset 已包含在每个音符的 `time` 中。
+- 音弧：画面与判定共用 `arcXAt`，光标与缎带距离 ≤ `ARC_TOLERANCE` 且按住时才累计。`arcAssist` 为无障碍设置，不进入 RunState。
+- `src/input.js`：手柄在界面中转成键盘事件，演奏中由引擎读取 `ShioInput.held` / `onPress`；精度约一帧。

@@ -1,7 +1,7 @@
 /*
  * 《汐声》StoryEngine · V0.2
  * 逐条执行 data.js 的剧情事件。文本 / 演技 / 镜头 / 音响是独立的事件通道，本引擎只负责时序，
- * 具体怎么画由传入的 fx（舞台接口）决定：fx.scene / sprite / cam / fade / shake / cg / amb / talk。
+ * 具体怎么画由传入的 fx（舞台接口）决定：fx.scene / sprite / cam / fade / shake / cg / amb / bgm / talk。
  * 「已读快进」只跳过读过的文本，遇到未读文本自动停止；演奏事件（play）永远不会被跳过。
  */
 (function(root){
@@ -38,6 +38,7 @@ class StoryEngine {
         case 'cg': fx.cg(ev.id); break;
         case 'cgoff': fx.cg(null); break;
         case 'amb': fx.amb(ev.id); break;
+        case 'bgm': fx.bgm?.(ev.id); break;
         case 'char': fx.sprite({ expr:ev.expr, pose:ev.pose, outfit:ev.outfit }, ev.at); break;
         case 'hide': fx.sprite(null); break;
         case 'wait': if (!fast){ this.timers.wait = setTimeout(() => this.step(), ev.ms || 400); return; } break;
