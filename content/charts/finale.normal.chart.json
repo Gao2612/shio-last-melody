@@ -1,0 +1,83 @@
+{
+  "format": "shio-chart",
+  "schemaVersion": 3,
+  "stageId": "finale",
+  "difficulty": "normal",
+  "beats": 44,
+  "timing": {
+    "bpm": 142,
+    "tempo": [
+      {
+        "beat": 0,
+        "bpm": 142
+      },
+      {
+        "beat": 36,
+        "bpm": 118
+      }
+    ],
+    "offsetMs": 0
+  },
+  "sections": [
+    {
+      "beat": 0,
+      "energy": 0.25
+    },
+    {
+      "beat": 12,
+      "energy": 0.55
+    },
+    {
+      "beat": 24,
+      "energy": 1
+    },
+    {
+      "beat": 36,
+      "energy": 0.4
+    }
+  ],
+  "placeholder": true,
+  "chartHash": "2a0078e6",
+  "notes": [
+    {"type":"tap","beat":2,"lane":2},
+    {"type":"tap","beat":3,"lane":3},
+    {"type":"tap","beat":3,"lane":1},
+    {"type":"tap","beat":4,"lane":0},
+    {"type":"arc","beat":5,"endBeat":7,"fromX":-0.7,"toX":0.7},
+    {"type":"tap","beat":7,"lane":1},
+    {"type":"sky","beat":8,"x":0},
+    {"type":"hold","beat":9,"lane":1,"endBeat":10.5},
+    {"type":"tap","beat":10,"lane":2},
+    {"type":"tap","beat":11,"lane":3},
+    {"type":"tap","beat":11,"lane":1},
+    {"type":"tap","beat":12,"lane":0},
+    {"type":"arc","beat":13,"endBeat":15,"fromX":0.7,"toX":-0.7},
+    {"type":"tap","beat":15,"lane":1},
+    {"type":"sky","beat":16,"x":0.6},
+    {"type":"hold","beat":17,"lane":2,"endBeat":18.5},
+    {"type":"tap","beat":18,"lane":3},
+    {"type":"tap","beat":19,"lane":3},
+    {"type":"tap","beat":19,"lane":1},
+    {"type":"tap","beat":20,"lane":0},
+    {"type":"arc","beat":21,"endBeat":23,"fromX":-0.7,"toX":0.7},
+    {"type":"tap","beat":23,"lane":1},
+    {"type":"sky","beat":24,"x":-0.6},
+    {"type":"hold","beat":25,"lane":3,"endBeat":26.5},
+    {"type":"tap","beat":26,"lane":2},
+    {"type":"tap","beat":27,"lane":3},
+    {"type":"tap","beat":27,"lane":1},
+    {"type":"tap","beat":28,"lane":0},
+    {"type":"arc","beat":29,"endBeat":31,"fromX":0.7,"toX":-0.7},
+    {"type":"tap","beat":31,"lane":1},
+    {"type":"sky","beat":32,"x":0},
+    {"type":"hold","beat":33,"lane":0,"endBeat":34.5},
+    {"type":"tap","beat":34,"lane":2},
+    {"type":"tap","beat":35,"lane":3},
+    {"type":"tap","beat":35,"lane":1},
+    {"type":"tap","beat":36,"lane":0},
+    {"type":"arc","beat":37,"endBeat":39,"fromX":-0.7,"toX":0.7},
+    {"type":"tap","beat":39,"lane":1},
+    {"type":"sky","beat":40,"x":0.6},
+    {"type":"hold","beat":41,"lane":1,"endBeat":42.5}
+  ]
+}

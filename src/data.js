@@ -114,8 +114,27 @@
 
   const DIFFICULTIES = [ { id:'easy', label:'Easy', zh:'轻松', plus:0 }, { id:'normal', label:'Normal', zh:'标准', plus:2 }, { id:'hard', label:'Hard', zh:'挑战', plus:5 } ];
 
-  /** 占位谱面生成器（正式谱面由可视化编辑器制作后替换）。难度只改变音符密度，与「加速」无关。 */
+  // 官方谱面（EDITOR-001）：assets/charts.js 由 tools/build-charts.cjs 从 content/charts/ 生成。
+  // 谱面文件里的 timing（BPM / BPM 变化 / Offset）与 sections 覆盖上面曲目表中的值。
+  const OFFICIAL = root.ShioCharts && typeof root.ShioCharts === 'object' ? root.ShioCharts : null;
+  if (OFFICIAL && OFFICIAL.timing) for (const s of stages){
+    const t = OFFICIAL.timing[s.id]; if (!t) continue;
+    s.bpm = t.bpm; s.tempo = t.tempo || []; s.offsetMs = t.offsetMs || 0; if (Array.isArray(t.sections) && t.sections.length) s.sections = t.sections;
+  }
+
+  /** 谱面：有官方谱面文件就用文件，否则用占位生成器。难度只改变音符密度，与「加速」无关。 */
   function chartFor(index, diff = 'normal'){
+    const o = OFFICIAL && OFFICIAL.charts && OFFICIAL.charts[`${stages[index].id}/${diff}`];
+    return o ? o.notes.map(n => ({ ...n })) : generatedChart(index, diff);
+  }
+  /** 'official'（谱师制作）/ 'placeholder'（文件存在但仍是占位）/ 'generated'（没有文件，现场生成） */
+  function chartSource(index, diff = 'normal'){
+    const o = OFFICIAL && OFFICIAL.charts && OFFICIAL.charts[`${stages[index].id}/${diff}`];
+    return o ? (o.placeholder ? 'placeholder' : 'official') : 'generated';
+  }
+
+  /** 占位谱面生成器（V0.1–V0.3）。content/charts/ 的初始文件由它生成（tools/build-charts.cjs --seed）。 */
+  function generatedChart(index, diff = 'normal'){
     const s = stages[index], notes = [], hard = diff === 'hard', easy = diff === 'easy', busy = {};
     // 音弧期间（键盘：左手按住 A、右手用 ← → 跟随）只在左手的 D / F 轨道放音符
     let arcUntil = -1;
@@ -141,5 +160,5 @@
   }
   const level = (index, diff) => stages[index].difficulty * 2 + (DIFFICULTIES.find(d => d.id === diff) || DIFFICULTIES[1]).plus;
 
-  root.ShioData = { stages, endings, reactions, DIFFICULTIES, chartFor, level };
+  root.ShioData = { stages, endings, reactions, DIFFICULTIES, chartFor, chartSource, generatedChart, level };
 })(typeof window !== 'undefined' ? window : globalThis);

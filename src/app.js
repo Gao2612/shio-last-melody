@@ -10,7 +10,8 @@ const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const DEV_AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
+const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；浏览器开发版为 null
 
 // ---------- 持久化状态 ----------
 let { run, fastLog, rank, settings, seen, read, best, progress } = S.load();
@@ -20,7 +21,6 @@ function bumpProgress(){ if (run.currentStage > progress.maxStage){ progress.max
 
 // ---------- 会话状态 ----------
 let screen = 'boot', returnTo = 'title';
-let customCharts = {};
 let retryCount = 0;
 const sel = { mode:'story', index:0, diff:settings.difficulty || 'normal', from:'title' };
 let play = null;      // { mode, index, diff, accel, chart }
@@ -37,7 +37,7 @@ const gradeOf = (sc) => sc >= 950000 ? 'S' : sc >= 850000 ? 'A' : sc >= 700000 ?
 const stageOutfit = (i) => { const ev = [...stages[i].story].reverse().find(e => e.t === 'char' && e.outfit); return ev ? ev.outfit : 'casual'; };
 const known = (i) => i <= Math.min(progress.maxStage, stages.length - 1);           // 标题与封面是否已经可以公开
 const freePlayable = (i) => known(i);
-const chartOf = (i, diff) => customCharts[i] || D.chartFor(i, diff);
+const chartOf = (i, diff) => D.chartFor(i, diff);   // 官方谱面来自 assets/charts.js（谱面编辑器 → tools/build-charts.cjs）
 let toastTimer = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); Au.setVolume(settings.volume); }
@@ -135,13 +135,14 @@ function renderTitle(){
     ['Free Play', '自由演奏', () => openSelect('free', Math.min(run.currentStage, progress.maxStage, stages.length - 1), 'title'), progress.maxStage < 1],
     ['Chapter', '章节', () => openPage('chapter')], ['Ranking', '排行榜', () => openPage('rank')], ['Archive', '档案', () => openPage('archive')], ['Settings', '设置', () => openPage('settings')]
   ];
+  if (DESK) items.push(['Exit', '退出游戏', () => { save(); DESK.quit(); }]);
   const menu = $('titleMenu'); menu.replaceChildren();
   items.forEach(([en, zh, fn, disabled]) => { const b = document.createElement('button'); b.innerHTML = `<b>${en}</b><small>${zh}</small>`; b.disabled = !!disabled; b.onclick = fn; menu.append(b); });
   const st = $('titleStatus');
   if (after === 'HAPPY'){ st.textContent = '距离下一次相遇：明天。'; tide($('titleTide'), 120); }
   else if (after === 'BAD'){ st.textContent = '她的耳机还在。'; tide($('titleTide'), 120); }
   else { const s = stages[cs]; st.innerHTML = `留给汐的时间，还有<b>${daysLeft(s)}</b>天`; tide($('titleTide'), s.day, `第 ${s.day} 天`); }
-  $('buildTag').textContent = `Ver ${VERSION}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
+  $('buildTag').textContent = `Ver ${VERSION}${DESK ? (DESK.isDev ? ' · 开发版' : '') : ' · 浏览器开发版'}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
   show('title');
   setTimeout(() => (menu.querySelector(fresh && !run.completed ? 'button' : 'button:nth-child(2):not(:disabled)') || menu.querySelector('button')).focus(), 60);
 }
@@ -153,7 +154,7 @@ function continueRun(){
 }
 function confirmNewRun(){
   modal({ title:'开始新的周目？', body:'<p>当前周目的进度会被覆盖，加速记录会清零。</p><p>已经抵达过的结局、排行榜和个人最佳都会保留。</p>',
-    actions:[{ text:'取消', action:closeModal }, { text:'开始新的周目', kind:'primary', action:() => { closeModal(); engine.stop(); run = R.resetForNewRun(); customCharts = {}; retryCount = 0; story.log = []; save(); startStory(0); } }] });
+    actions:[{ text:'取消', action:closeModal }, { text:'开始新的周目', kind:'primary', action:() => { closeModal(); engine.stop(); run = R.resetForNewRun(); retryCount = 0; story.log = []; save(); startStory(0); } }] });
 }
 
 // =====================================================================
@@ -316,7 +317,7 @@ function startPlay(p){
   });
 }
 function recordBest(result){
-  if (DEV_AUTOPLAY || customCharts[play.index] || play.accel) return null;
+  if (DEV_AUTOPLAY || play.accel) return null;
   const r = S.recordBest(best, stages[play.index].id, play.diff, result); S.saveBest(best); return r;
 }
 function onPlayComplete(result){
@@ -503,6 +504,7 @@ function renderArchive(){
 
 function renderSettings(){
   const f = $('settingsForm');
+  if (DESK) DESK.isFullscreen().then(v => { $('optFullscreen').checked = !!v; });
   for (const el of f.elements){ if (!el.name) continue; if (el.type === 'checkbox') el.checked = !!settings[el.name]; else el.value = settings[el.name]; }
   updateOutputs();
 }
@@ -538,19 +540,10 @@ function calibrate(){
   });
 }
 
-/** 谱面编辑（开发用 JSON 编辑器；图形化编辑器属于 EDITOR-001） */
+/** 谱面编辑器（EDITOR-001）：桌面开发版打开编辑器窗口；浏览器开发版在新标签页打开 editor.html。正式发行版不提供。 */
 function showEditor(){
-  if (run.completed){ modal({ title:'本周目已完成', body:'<p>开始新的周目后，可以编辑并试玩谱面。</p>', actions:[{ text:'好的', kind:'primary', action:closeModal }] }); return; }
-  const index = run.currentStage, s = stages[index], chart = chartOf(index, sel.diff);
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `<p>${esc(s.title)}　${s.bpm} BPM　${s.beats} 拍。支持 tap / hold（lane 0–3，hold 需要 endBeat）、sky（x：-1…1）、arc（endBeat、fromX、toX）。<br>应用后本周目会标记为开发测试，成绩不进入排行榜和个人最佳。</p>`;
-  const ta = document.createElement('textarea'); ta.spellcheck = false; ta.value = JSON.stringify(chart, null, 2);
-  const err = document.createElement('p'); err.className = 'err'; wrap.append(ta, err);
-  const parse = () => { try { const c = R.validateChart(JSON.parse(ta.value), s.beats); err.textContent = ''; return c; } catch (e){ err.textContent = e.message; return null; } };
-  modal({ title:'谱面编辑（JSON）', body:wrap, wide:true, actions:[
-    { text:'关闭', action:closeModal },
-    { text:'导出 JSON', action:() => { const c = parse(); if (!c) return; const payload = { schemaVersion:2, stageId:s.id, bpm:s.bpm, beats:s.beats, chartHash:R.chartHash(c), notes:c }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' })); a.download = `shio-${s.id}.chart.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } },
-    { text:'应用到当前曲目', kind:'primary', action:() => { const c = parse(); if (!c) return; customCharts[index] = c; run.modifiedChart = true; save(); closeModal(); toast('自定义谱面已应用，本周目不进入排行榜'); } } ] });
+  if (DESK){ if (DESK.openEditor) DESK.openEditor(); return; }
+  window.open('editor.html', '_blank');
 }
 function confirmWipe(){
   modal({ title:'删除全部存档？', body:'<p>当前周目、抵达过的结局、排行榜、个人最佳和设置都会被删除。<strong>这个操作无法撤销。</strong></p>',
@@ -570,6 +563,12 @@ $('btnPause').onclick = pauseMenu;
 $('selBack').onclick = backFromSelect; $('selPlay').onclick = startFromSelect; $('selAccel').onclick = askAccelerate;
 $('deckPrev').onclick = () => pick(sel.index - 1); $('deckNext').onclick = () => pick(sel.index + 1);
 $('btnCalibrate').onclick = calibrate; $('btnEditor').onclick = showEditor; $('btnWipe').onclick = confirmWipe;
+$('btnEditor').hidden = !!DESK && !DESK.openEditor;   // 发行版不显示开发工具
+if (DESK){
+  $('optFullscreen').closest('label').hidden = false;
+  $('optFullscreen').onchange = e => { DESK.setFullscreen(e.target.checked); };
+  DESK.onChartsUpdated?.(() => toast('谱面已更新：之后开始的演奏会使用新谱面（时间轴改动需重启游戏）'));
+}
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
 $('rankKind').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.kind = v; renderRank(); } };
 $('rankMode').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.mode = v; renderRank(); } };

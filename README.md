@@ -4,7 +4,20 @@
 
 ## 运行
 
-用 Chrome / Edge 打开 `index.html`，不需要安装依赖或启动服务器。
+《汐声》以**桌面游戏**发行（Electron）：Windows 安装包 / 免安装 zip、macOS dmg（Intel 与 Apple Silicon）、Linux AppImage / tar.gz。
+存档写在玩家的用户数据目录（`%APPDATA%\ShioLastMelody\save\`、`~/Library/Application Support/ShioLastMelody/save/`、`~/.config/ShioLastMelody/save/`），原子写入并保留备份。
+
+```bash
+npm install          # 第一次
+npm start            # 以开发版启动游戏（F11 / Alt+Enter 全屏，F12 开发者工具）
+npm run editor       # 谱面编辑器（开发版专用）
+npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release/）
+```
+
+各平台的安装包最好在对应系统上打包。推送到 `claude/**` 分支或打 `v*` 标签时，GitHub Actions（`.github/workflows/desktop.yml`）会在 Windows / macOS / Linux 上分别构建，产物在运行页面的 Artifacts 中下载。
+目前**没有代码签名**：Windows 会出现 SmartScreen 提示，macOS 需要右键「打开」。正式发行前需要购买代码签名证书（见 `docs/devlog/V0.4.md`）。
+
+浏览器开发版仍然可用：用 Chrome / Edge 直接打开 `index.html`（存档在 localStorage，只供开发测试）。
 
 ## 操作
 
@@ -40,12 +53,17 @@
 | AudioSystem | `src/audio.js` | 乐曲合成与排程、BGM、试听、音效、环境音 |
 | AssetManager | `src/assets.js`、`src/character.js`、`assets/manifest.js` | 场景、封面、立绘 Rig、正式素材替换 |
 | UISystem | `src/app.js`、`src/styles.css`、`src/tokens.css` | 全部画面 |
-| 内容 | `src/data.js` | 曲目、剧情脚本、结局文本、谱面生成 |
+| 内容 | `src/data.js`、`content/charts/`、`assets/charts.js` | 曲目、剧情脚本、结局文本；谱面文件与构建产物 |
+| ChartEditor | `editor.html`、`src/editor/`、`tools/build-charts.cjs` | 图形化谱面编辑、检查、构建 |
+| Desktop | `desktop/`、`package.json`、`build/` | Electron 主进程、存档文件、打包配置 |
 
 ## 开发用
 
 - `index.html?autoplay=1`：自动演奏（测试流程用）。该周目不进排行榜，也不记个人最佳。
 - `node tools/build-manifest.cjs`：扫描 `assets/` 更新素材清单。
+- **谱面编辑器**（EDITOR-001）：`npm run editor`，或游戏「设置 → 谱面编辑器」，或浏览器打开 `editor.html`。
+  谱面文件在 `content/charts/{曲目}.{难度}.chart.json`；桌面开发版保存时直接写入并重新构建，浏览器版保存后运行 `node tools/build-charts.cjs`。
+  构建会检查谱师规范（音弧期间右手轨道无音符、重叠、长按内音符、音弧重叠等），有错误时拒绝更新游戏内的谱面。详见 `docs/CHART_EDITOR.md`。
 
 ## 研发文档
 
@@ -65,9 +83,9 @@
 node --test tests/*.test.cjs
 ```
 
-50 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射。
+56 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档。
 
 ## 现状与注意
 
-目标是可以正式发售的成品，但**现在还不是**。程序侧的周目 / 结局规则、存档、演奏引擎、各画面已经按成品标准实现并有自动测试；立绘、背景、封面、乐曲、音效、正式谱面仍是临时素材，剧本只有约 20 句，联网排行榜未实现。完整的差距清单见 `docs/devlog/V0.3.md` 与 `docs/ASSET_TODO.md`。
+目标是可以正式发售的成品，但**现在还不是**。程序侧的周目 / 结局规则、存档、演奏引擎、各画面已经按成品标准实现并有自动测试；立绘、背景、封面、乐曲、音效、正式谱面仍是临时素材，剧本只有约 20 句，联网排行榜未实现。完整的差距清单见 `docs/devlog/V0.4.md` 与 `docs/ASSET_TODO.md`。
 病例为架空虚构，不提供现实医学建议。

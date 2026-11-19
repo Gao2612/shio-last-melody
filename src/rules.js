@@ -235,7 +235,7 @@
 
   function validateChart(chart, maxBeats){
     if (!Array.isArray(chart)) throw new Error('谱面必须是数组');
-    if (chart.length > 300) throw new Error('单关音符超过300个');
+    if (chart.length > 3000) throw new Error('单关音符超过 3000 个');
     if (chart.length === 0) throw new Error('谱面不能为空');
     const unit = (v, d) => Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : d;
     return chart.map((n, i) => {
@@ -264,11 +264,99 @@
     return h.toString(16).padStart(8, '0');
   }
 
+  // ---------- 谱面文件（EDITOR-001，schema 3）：音符 + 时间轴 + 乐段 ----------
+  //
+  // { format:'shio-chart', schemaVersion:3, stageId, difficulty, beats,
+  //   timing:{ bpm, tempo:[{beat,bpm}], offsetMs }, sections:[{beat,energy}], notes:[…], chartHash }
+  // 拍号是谱面的单位；timing 决定拍号对应的时刻。同一首歌的所有难度必须共用同一个 timing（构建时检查）。
+
+  const CHART_FORMAT = 'shio-chart', CHART_SCHEMA = 3, DIFFICULTY_IDS = ['easy', 'normal', 'hard'];
+  const RIGHT_HAND_LANES = [2, 3];   // 键盘：J / K。音弧期间右手要用 ← → 跟随
+
+  function validateTiming(timing, maxBeats){
+    if (!timing || typeof timing !== 'object') throw new Error('缺少 timing');
+    const bpm = Number(timing.bpm);
+    if (!Number.isFinite(bpm) || bpm < 30 || bpm > 400) throw new Error('BPM 必须在 30–400 之间');
+    const offsetMs = timing.offsetMs == null ? 0 : Number(timing.offsetMs);
+    if (!Number.isFinite(offsetMs) || Math.abs(offsetMs) > 10000) throw new Error('Offset 必须在 ±10000 ms 之间');
+    const tempo = (Array.isArray(timing.tempo) ? timing.tempo : []).map((p, i) => {
+      const b = Number(p && p.beat), v = Number(p && p.bpm);
+      if (!Number.isFinite(b) || b < 0 || (maxBeats != null && b >= maxBeats)) throw new Error(`第${i + 1}个 BPM 变化的拍号无效`);
+      if (!Number.isFinite(v) || v < 30 || v > 400) throw new Error(`第${i + 1}个 BPM 变化的 BPM 必须在 30–400 之间`);
+      return { beat:b, bpm:v };
+    }).sort((a, b) => a.beat - b.beat);
+    for (let i = 1; i < tempo.length; i++) if (tempo[i].beat === tempo[i - 1].beat) throw new Error(`第 ${tempo[i].beat} 拍有重复的 BPM 变化`);
+    return { bpm, tempo, offsetMs };
+  }
+  function validateSections(sections, maxBeats){
+    return (Array.isArray(sections) ? sections : []).map((s, i) => {
+      const b = Number(s && s.beat), e = Number(s && s.energy);
+      if (!Number.isFinite(b) || b < 0 || b >= maxBeats) throw new Error(`第${i + 1}个乐段的拍号无效`);
+      if (!Number.isFinite(e) || e < 0 || e > 1) throw new Error(`第${i + 1}个乐段的强度必须在 0–1 之间`);
+      return { beat:b, energy:e };
+    }).sort((a, b) => a.beat - b.beat);
+  }
+
+  /**
+   * 谱面检查（谱师规范）。返回问题列表，不抛异常：
+   *   level 'error' = 构建官方谱面时拒绝；'warn' = 提醒。
+   * 已覆盖：音弧期间右手轨道（J / K）有音符、同轨道重叠、长按内有音符、音弧互相重叠、过密、乐曲结束前的余量。
+   */
+  function lintChart(notes, { beats } = {}){
+    const out = [], EPS = 1e-6;
+    const add = (level, code, i, message) => out.push({ level, code, index:i, beat:notes[i] ? notes[i].beat : 0, message });
+    const ground = (n) => n.type === 'tap' || n.type === 'hold';
+    const arcs = notes.map((n, i) => [n, i]).filter(([n]) => n.type === 'arc');
+    notes.forEach((n, i) => {
+      if (!ground(n)) return;
+      const end = n.type === 'hold' ? n.endBeat : n.beat;
+      if (RIGHT_HAND_LANES.includes(n.lane)){
+        const a = arcs.find(([x]) => n.beat <= x.endBeat + .5 + EPS && end >= x.beat - EPS);
+        if (a) add('error', 'ARC_RIGHT_HAND', i, `第 ${fmtBeat(n.beat)} 拍：音弧（第 ${fmtBeat(a[0].beat)}–${fmtBeat(a[0].endBeat)} 拍）期间右手轨道 ${n.lane === 2 ? 'J' : 'K'} 有音符。键盘玩家的右手正在用 ← → 跟随音弧`);
+      }
+      for (let j = i + 1; j < notes.length; j++){
+        const m = notes[j]; if (!ground(m) || m.lane !== n.lane) continue;
+        if (Math.abs(m.beat - n.beat) < EPS) add('error', 'OVERLAP', j, `第 ${fmtBeat(m.beat)} 拍：轨道 ${'DFJK'[m.lane]} 上有两个重叠的音符`);
+        else if (n.type === 'hold' && m.beat > n.beat && m.beat <= n.endBeat + EPS) add('error', 'IN_HOLD', j, `第 ${fmtBeat(m.beat)} 拍：音符落在同轨道长按（第 ${fmtBeat(n.beat)}–${fmtBeat(n.endBeat)} 拍）之内`);
+        else if (m.type === 'hold' && n.beat > m.beat && n.beat <= m.endBeat + EPS) add('error', 'IN_HOLD', i, `第 ${fmtBeat(n.beat)} 拍：音符落在同轨道长按之内`);
+        else if (Math.abs(m.beat - n.beat) < .125 - EPS) add('warn', 'DENSE', j, `第 ${fmtBeat(m.beat)} 拍：同轨道两个音符间隔小于 1/8 拍`);
+      }
+    });
+    for (let a = 0; a < arcs.length; a++) for (let b = a + 1; b < arcs.length; b++){
+      const [x] = arcs[a], [y, j] = arcs[b];
+      if (y.beat < x.endBeat - EPS && x.beat < y.endBeat - EPS) add('error', 'ARC_OVERLAP', j, `第 ${fmtBeat(y.beat)} 拍：两条音弧在时间上重叠（只有一个音弧光标）`);
+    }
+    if (beats != null) notes.forEach((n, i) => { const end = n.endBeat ?? n.beat; if (end > beats - .5 + EPS) add('warn', 'NEAR_END', i, `第 ${fmtBeat(end)} 拍：离乐曲结束不到半拍`); });
+    return out.sort((p, q) => (p.level === q.level ? 0 : p.level === 'error' ? -1 : 1) || p.beat - q.beat);
+  }
+  function fmtBeat(b){ return Number.isInteger(b) ? String(b) : (Math.round(b * 1000) / 1000).toString(); }
+
+  /** 谱面文件的指纹：音符 + 时间轴。改动 BPM / Offset 也会改变指纹。 */
+  function chartFileHash(file){ return chartHash({ notes:file.notes, timing:file.timing }); }
+
+  /** 读取并规范化一个谱面文件。结构错误抛异常；规范问题见 lintChart。 */
+  function parseChartFile(raw){
+    const f = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!f || typeof f !== 'object') throw new Error('不是谱面文件');
+    if (f.format !== CHART_FORMAT) throw new Error('不是《汐声》谱面文件（format 应为 shio-chart）');
+    if (f.schemaVersion !== CHART_SCHEMA) throw new Error(`不支持的谱面版本 ${f.schemaVersion}`);
+    if (typeof f.stageId !== 'string' || !f.stageId) throw new Error('缺少 stageId');
+    if (!DIFFICULTY_IDS.includes(f.difficulty)) throw new Error('difficulty 必须是 easy / normal / hard');
+    const beats = Number(f.beats);
+    if (!Number.isInteger(beats) || beats < 4 || beats > 2000) throw new Error('beats 无效');
+    const file = { format:CHART_FORMAT, schemaVersion:CHART_SCHEMA, stageId:f.stageId, difficulty:f.difficulty, beats,
+      timing:validateTiming(f.timing, beats), sections:validateSections(f.sections, beats), notes:validateChart(f.notes, beats) };
+    if (f.placeholder) file.placeholder = true;
+    file.chartHash = chartFileHash(file);
+    return file;
+  }
+
   const api = {
     SCHEMA_VERSION, REQUIRED_CHAPTERS, FINALE_INDEX, MODE, ENDING, RuleError,
     createRun, resetForNewRun, confirmAcceleration, isStageAccelerated,
     completeStage, addAttemptTime, resolveEnding, isValidFinaleProof,
     loadRun, canSubmitLeaderboard, addRankEntry, validateChart, chartHash,
+    CHART_FORMAT, CHART_SCHEMA, DIFFICULTY_IDS, RIGHT_HAND_LANES, validateTiming, validateSections, lintChart, parseChartFile, chartFileHash,
     // V0.1 兼容别名
     useAcceleration: confirmAcceleration
   };

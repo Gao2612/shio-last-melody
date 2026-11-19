@@ -160,6 +160,13 @@ const api = {
     else if (kind === 'arc' || kind === 'hold') tone(ctx, d, t, 990, .16, .04 * v, 'sine', .004, 1480);
     else { tone(ctx, d, t, 1180, .05, .06 * v, 'triangle', .002); hiss(ctx, d, t, .025, .03 * v, 5000); }
   },
+  /** 在指定音频时刻发出打击音（谱面编辑器的回放用） */
+  hitAt(ctx, t, kind){
+    const d = ctx.destination, v = volume; if (v <= 0) return;
+    if (kind === 'sky') tone(ctx, d, t, 1760, .07, .05 * v, 'triangle', .002);
+    else if (kind === 'arc' || kind === 'hold') tone(ctx, d, t, 990, .16, .04 * v, 'sine', .004, 1480);
+    else { tone(ctx, d, t, 1180, .05, .06 * v, 'triangle', .002); hiss(ctx, d, t, .025, .03 * v, 5000); }
+  },
   click(ctx, t, accent){ tone(ctx, ctx.destination, t, accent ? 1500 : 1000, .05, .2 * volume, 'square', .001); },
   /** 试听：切歌时旧的淡出、新的淡入，不会叠在一起 */
   preview(stage){

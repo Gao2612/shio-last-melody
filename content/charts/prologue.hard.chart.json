@@ -1,0 +1,67 @@
+{
+  "format": "shio-chart",
+  "schemaVersion": 3,
+  "stageId": "prologue",
+  "difficulty": "hard",
+  "beats": 28,
+  "timing": {
+    "bpm": 112,
+    "tempo": [],
+    "offsetMs": 0
+  },
+  "sections": [
+    {
+      "beat": 0,
+      "energy": 0.2
+    },
+    {
+      "beat": 8,
+      "energy": 0.4
+    },
+    {
+      "beat": 16,
+      "energy": 0.65
+    },
+    {
+      "beat": 24,
+      "energy": 0.3
+    }
+  ],
+  "placeholder": true,
+  "chartHash": "f4fb5c2d",
+  "notes": [
+    {"type":"tap","beat":2,"lane":2},
+    {"type":"tap","beat":2.5,"lane":3},
+    {"type":"tap","beat":3,"lane":3},
+    {"type":"tap","beat":4,"lane":0},
+    {"type":"tap","beat":4.5,"lane":1},
+    {"type":"tap","beat":5,"lane":1},
+    {"type":"tap","beat":6,"lane":2},
+    {"type":"tap","beat":7,"lane":3},
+    {"type":"tap","beat":7.5,"lane":0},
+    {"type":"sky","beat":8,"x":0},
+    {"type":"tap","beat":9,"lane":1},
+    {"type":"tap","beat":10,"lane":2},
+    {"type":"tap","beat":10.5,"lane":3},
+    {"type":"tap","beat":11,"lane":3},
+    {"type":"tap","beat":12,"lane":0},
+    {"type":"tap","beat":12.5,"lane":1},
+    {"type":"tap","beat":13,"lane":1},
+    {"type":"tap","beat":14,"lane":2},
+    {"type":"tap","beat":15,"lane":3},
+    {"type":"tap","beat":15.5,"lane":0},
+    {"type":"sky","beat":16,"x":0.6},
+    {"type":"tap","beat":17,"lane":1},
+    {"type":"tap","beat":18,"lane":2},
+    {"type":"tap","beat":18.5,"lane":3},
+    {"type":"tap","beat":19,"lane":3},
+    {"type":"tap","beat":20,"lane":0},
+    {"type":"tap","beat":20.5,"lane":1},
+    {"type":"tap","beat":21,"lane":1},
+    {"type":"tap","beat":22,"lane":2},
+    {"type":"tap","beat":23,"lane":3},
+    {"type":"tap","beat":23.5,"lane":0},
+    {"type":"sky","beat":24,"x":-0.6},
+    {"type":"tap","beat":25,"lane":1}
+  ]
+}

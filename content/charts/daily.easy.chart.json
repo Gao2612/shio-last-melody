@@ -1,0 +1,55 @@
+{
+  "format": "shio-chart",
+  "schemaVersion": 3,
+  "stageId": "daily",
+  "difficulty": "easy",
+  "beats": 32,
+  "timing": {
+    "bpm": 118,
+    "tempo": [],
+    "offsetMs": 0
+  },
+  "sections": [
+    {
+      "beat": 0,
+      "energy": 0.3
+    },
+    {
+      "beat": 8,
+      "energy": 0.5
+    },
+    {
+      "beat": 20,
+      "energy": 0.75
+    },
+    {
+      "beat": 28,
+      "energy": 0.4
+    }
+  ],
+  "placeholder": true,
+  "chartHash": "4bf24c90",
+  "notes": [
+    {"type":"tap","beat":2,"lane":3},
+    {"type":"tap","beat":4,"lane":1},
+    {"type":"tap","beat":5,"lane":2},
+    {"type":"tap","beat":6,"lane":3},
+    {"type":"sky","beat":8,"x":0},
+    {"type":"tap","beat":9,"lane":2},
+    {"type":"tap","beat":10,"lane":3},
+    {"type":"tap","beat":12,"lane":1},
+    {"type":"tap","beat":13,"lane":2},
+    {"type":"tap","beat":14,"lane":3},
+    {"type":"sky","beat":16,"x":0.6},
+    {"type":"tap","beat":17,"lane":2},
+    {"type":"tap","beat":18,"lane":3},
+    {"type":"tap","beat":20,"lane":1},
+    {"type":"tap","beat":21,"lane":2},
+    {"type":"tap","beat":22,"lane":3},
+    {"type":"sky","beat":24,"x":-0.6},
+    {"type":"tap","beat":25,"lane":2},
+    {"type":"tap","beat":26,"lane":3},
+    {"type":"tap","beat":28,"lane":1},
+    {"type":"tap","beat":29,"lane":2}
+  ]
+}

@@ -87,15 +87,17 @@ class RhythmEngine{
   }
   get clockSource(){ return this.actx ? 'audio' : 'performance'; }
 
-  async start(stage, chart, accelerated, onUpdate, onComplete){
+  /** opts.fromBeat：从第几拍开始（整数；谱面编辑器的「从播放头试玩」用）。正式演奏始终从 0 开始。 */
+  async start(stage, chart, accelerated, onUpdate, onComplete, opts = {}){
     if (this.active) this.stop();
     this.stage = stage; this.accelerated = accelerated; this.onUpdate = onUpdate; this.onComplete = onComplete;
     this.theme = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
     const tm = this.tm = T.TimingMap.of(stage);
     this.beatSec = tm.spbAt(0); this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = tm.timeOf(stage.beats) + 1;
     this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', started:false, acc:0, time:tm.timeOf(n.beat), endTime:tm.timeOf(n.endBeat ?? n.beat) }));
-    this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null; this.energy = this.targetEnergy(-LEAD);
-    this.active = true; this.elapsed = -LEAD; this.lastTime = -LEAD; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hitCount = 0; this.miss = 0;
+    const fromBeat = Math.max(0, Math.floor(opts.fromBeat || 0)), fromTime = fromBeat ? tm.timeOf(fromBeat) : 0; this.fromTime = fromTime;
+    this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null; this.energy = this.targetEnergy(fromTime - LEAD);
+    this.active = true; this.elapsed = fromTime - LEAD; this.lastTime = fromTime - LEAD; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hitCount = 0; this.miss = 0;
     this.counts = { pure:0, far:0, good:0, lost:0 }; this.offsets = []; this.fx = [];
     this.judgeLabel = ''; this.lastJudgeAt = -9; this.pauseDuration = 0; this.pauseSince = 0;
     this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false;
@@ -104,12 +106,12 @@ class RhythmEngine{
     if (ctx){
       try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 500))]); } catch {}
       if (ctx.state === 'running'){
-        this.actx = ctx; this.latency = ctx.outputLatency || ctx.baseLatency || 0; this.t0 = ctx.currentTime + LEAD;
-        this.song = A.createSong(stage); this.song?.start(this.t0, 0);
+        this.actx = ctx; this.latency = ctx.outputLatency || ctx.baseLatency || 0; this.t0 = ctx.currentTime + LEAD - fromTime;
+        this.song = A.createSong(stage); this.song?.start(this.t0 + fromTime, fromBeat);
       }
     }
     if (!this.active) return;
-    if (!this.actx) this.t0p = performance.now() + LEAD * 1000;
+    if (!this.actx) this.t0p = performance.now() + (LEAD - fromTime) * 1000;
     this.resize(); this.frame();
   }
   stop(){ this.active = false; cancelAnimationFrame(this.raf); this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false; this.pointerX = null; this.pauseSince = 0; if (this.song){ this.song.stop(.2); this.song = null; } if (this.actx && this.actx.state === 'suspended') this.actx.resume().catch(() => {}); }
@@ -125,7 +127,7 @@ class RhythmEngine{
     this.actx?.resume().catch(() => {});
   }
   /** 中止演奏（不结算）；返回已演奏的有效时长（毫秒，暂停不计）。 */
-  abort(){ const ms = Math.max(0, Math.round((this.elapsed + LEAD) * 1000)); this.stop(); return ms; }
+  abort(){ const ms = Math.max(0, Math.round((this.elapsed + LEAD - (this.fromTime || 0)) * 1000)); this.stop(); return ms; }
 
   // ---------- 输入与判定 ----------
   get pad(){ return root.ShioInput?.held || null; }
@@ -357,7 +359,7 @@ class RhythmEngine{
     const result = { clear, accuracy:good, score:Math.round(1000000 * good), maxCombo:this.maxCombo, hits:this.hitCount, total:this.chart.length, miss:this.miss,
       fullCombo:this.miss === 0 && this.chart.length > 0, counts:{ ...this.counts },
       timing:{ meanMs:Math.round(mean * 1000), early:o.filter(x => x < -.02).length, late:o.filter(x => x > .02).length, clock:this.clockSource },
-      durationMs:Math.max(0, Math.round((this.elapsed + LEAD) * 1000)), accelerated:this.accelerated,
+      durationMs:Math.max(0, Math.round((this.elapsed + LEAD - (this.fromTime || 0)) * 1000)), accelerated:this.accelerated,
       mode:this.accelerated ? 'ACCELERATED' : 'NORMAL', finalePerformed, performance:performance_ };
     this.stop(); this.onComplete?.(result);
   }

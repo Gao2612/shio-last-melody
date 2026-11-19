@@ -1,5 +1,5 @@
 /*
- * 《汐声》SaveSystem + RankingSystem · V0.2
+ * 《汐声》SaveSystem + RankingSystem · V0.4（桌面版存档文件）
  * - 所有本地持久化集中在这里（localStorage）。周目的合法性由 rules.js 的 loadRun 负责。
  * - 存档只有一个自动存档位：加速记录必须不可撤销，所以不提供可以回到「加速之前」的手动读档。
  * - 排行榜是【本地榜】。联网榜需要服务端校验，接口形状见 docs/RANKING.md。
@@ -9,10 +9,25 @@
 const R = root.ShioRules;
 const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1' };
 let writable = true;
+// 桌面版：存档是用户数据目录下的 JSON 文件（主进程原子写入并保留一份备份，见 desktop/main.cjs）。
+// 浏览器开发版：localStorage。两者接口相同；桌面版第一次启动时会把 localStorage 里的旧存档迁移过去。
+const desk = root.shioDesktop && root.shioDesktop.store ? root.shioDesktop.store : null;
+let cache = null;
+if (desk){
+  try { cache = desk.getAll() || {}; } catch { cache = null; }
+  if (cache && !Object.keys(cache).length){
+    try { for (const k of Object.values(K)){ const v = root.localStorage.getItem(k); if (v != null){ cache[k] = v; desk.set(k, v); } } } catch {}
+  }
+}
 const store = {
-  get(k, fallback){ try { const v = root.localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
-  set(k, v){ try { root.localStorage.setItem(k, JSON.stringify(v)); return true; } catch { writable = false; return false; } },
-  del(k){ try { root.localStorage.removeItem(k); } catch {} }
+  get(k, fallback){
+    try { const v = cache ? cache[k] : root.localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+  },
+  set(k, v){
+    try { const text = JSON.stringify(v); if (cache){ cache[k] = text; desk.set(k, text); } else root.localStorage.setItem(k, text); return true; }
+    catch { writable = false; return false; }
+  },
+  del(k){ try { if (cache){ delete cache[k]; desk.del(k); } else root.localStorage.removeItem(k); } catch {} }
 };
 const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
 const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal' };
@@ -33,6 +48,7 @@ function load(){
 
 const api = {
   SETTINGS_DEFAULT, load,
+  get backend(){ return cache ? 'file' : 'localStorage'; },
   get writable(){ return writable; },
   saveRun(run, fastLog, rank){ run.lastSavedAt = new Date().toISOString(); return store.set(K.run, run) & store.set(K.fast, fastLog) & store.set(K.rank, rank); },
   saveSettings(s){ store.set(K.settings, s); },

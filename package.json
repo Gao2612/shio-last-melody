@@ -1,0 +1,66 @@
+{
+  "name": "shio-last-melody",
+  "productName": "汐声 SHIO",
+  "version": "0.7.0",
+  "private": true,
+  "description": "汐声 SHIO · Last Melody —— 现代都市剧情向音乐游戏",
+  "main": "desktop/main.cjs",
+  "author": "Shio Project",
+  "scripts": {
+    "start": "electron .",
+    "editor": "electron . --editor",
+    "test": "node --test tests/*.test.cjs",
+    "charts": "node tools/build-charts.cjs",
+    "manifest": "node tools/build-manifest.cjs",
+    "predist": "npm test && node tools/build-charts.cjs --check",
+    "dist": "electron-builder --publish never",
+    "dist:win": "npm run predist && electron-builder --win --publish never",
+    "dist:mac": "npm run predist && electron-builder --mac --publish never",
+    "dist:linux": "npm run predist && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.shioproject.lastmelody",
+    "productName": "汐声 SHIO",
+    "executableName": "ShioLastMelody",
+    "artifactName": "ShioLastMelody-${version}-${os}-${arch}.${ext}",
+    "copyright": "© Shio Project",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": [
+      "index.html",
+      "src/**/*",
+      "!src/editor/**",
+      "assets/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "汐声 SHIO",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "category": "public.app-category.music-games",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "tar.gz", "arch": ["x64"] }],
+      "category": "Game",
+      "icon": "build/icon.png",
+      "synopsis": "剧情向音乐游戏"
+    }
+  }
+}
