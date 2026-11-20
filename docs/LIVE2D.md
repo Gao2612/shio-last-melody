@@ -20,7 +20,11 @@
 - 动作参数在 `src/motion.js` 的 `params`；开发时可以在控制台改 `ShioMotion.params` 实时预览。
 - 预览：`docs/screenshots/v0.7/shio-motion-title.gif`。
 
-**做不到的**（需要分层素材）：眨眼、口型、表情过渡（表情之间是交叉淡入）、转头、手臂动作。
+**眨眼帧**（已支持，等素材）：在立绘旁边放两张同尺寸、完全对齐的 PNG，文件名在原名后加 `_blink-half`（半闭）和 `_blink-closed`（闭眼），例如
+`shio_casual_stand_neutral_blink-half.png`、`shio_casual_stand_neutral_blink-closed.png`，运行 `npm run manifest` 后自动生效。
+每 2.4–6 秒眨一次（偶尔连眨两次），半闭 55 ms → 闭 75 ms → 半闭 55 ms。尺寸与原图不同的帧会被忽略。眨眼帧只需要画眼睛附近，其余像素必须与原图完全相同，否则切换时会跳动。
+
+**做不到的**（需要分层素材）：口型、表情过渡（表情之间是交叉淡入）、转头、手臂动作。
 
 ## 要做真正的 Live2D，需要什么
 

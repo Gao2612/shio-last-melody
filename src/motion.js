@@ -2,7 +2,7 @@
  * 《汐声》立绘动态化（Sprite Motion）· V0.7
  *
  * 对【整张】的正式立绘 PNG 做网格变形，让角色「活」起来：呼吸、头部轻微摆动、头发与衣摆飘动、视线跟随鼠标、说话时点头。
- * 这不是 Live2D：没有分层素材，所以不能眨眼、不能做口型，也不能大幅度转身。真正的 Live2D 需要分层 PSD + Cubism Editor（docs/LIVE2D.md）。
+ * 这不是 Live2D：没有分层素材，所以不能做口型，也不能大幅度转身。有眨眼帧（_blink-half / _blink-closed）时会眨眼。真正的 Live2D 需要分层 PSD + Cubism Editor（docs/LIVE2D.md）。
  *
  * - 渲染：WebGL，一张 32×56 的网格，顶点位置每帧在 CPU 计算（deform()，纯函数，可测试），纹理坐标固定。
  * - 人物定位：从图片的透明通道自动求出人物的头顶、脚底、脖子与中心线，所以每张立绘不用手调。
@@ -55,6 +55,23 @@ function deform(u, v, f, s, P = params){
   return [x, y];
 }
 
+/**
+ * 眨眼：有眨眼帧（同名加 _blink-half / _blink-closed，尺寸必须与原图相同）时，按时间表切换纹理。
+ * 返回 0 = 睁眼，1 = 半闭，2 = 闭眼。间隔 2.4–6 秒（每个间隔用确定性的伪随机），约 1/5 的机会连眨两次。
+ */
+const BLINK = { min:2.4, max:6, half:.055, closed:.075 };
+function blinkFrame(t, seed = 0){
+  const hash = (n) => { const x = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return x - Math.floor(x); };
+  // 找到 t 所在的间隔：间隔长度由序号决定，可以直接逐个累加（一局游戏的时长内次数很少）
+  let start = 0, k = 0;
+  while (true){ const len = BLINK.min + (BLINK.max - BLINK.min) * hash(k); if (start + len > t) break; start += len; k++; if (k > 100000) return 0; }
+  const one = BLINK.half * 2 + BLINK.closed, double = hash(k + .5) < .2;
+  let d = t - start;
+  if (double && d >= one && d < one * 2 + .08) d = d - one - .08;   // 第二次眨眼，中间停 80 ms
+  if (d < 0 || d >= one) return 0;
+  return d < BLINK.half || d >= BLINK.half + BLINK.closed ? 1 : 2;
+}
+
 /** 从透明通道求人物外形（在缩小的画布上采样） */
 function analyze(img){
   const W = 150, H = Math.round(150 * img.naturalHeight / img.naturalWidth);
@@ -92,9 +109,10 @@ class Rig {
     const aUv = gl.getAttribLocation(p, 'uv'); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
     this.aPos = gl.getAttribLocation(p, 'pos');
-    this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const mkTex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    this.tex = mkTex(); this.blinkTex = [null, mkTex(), mkTex()]; this.hasBlink = false;
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.talk = false; this.t0 = performance.now(); this.raf = 0; this.form = null;
     this.ro = root.ResizeObserver ? new ResizeObserver(() => this.resize()) : null; this.ro?.observe(container);
@@ -110,10 +128,28 @@ class Rig {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       this.aspect = img.naturalWidth / img.naturalHeight; this.form = analyze(img);
       img.after(this.canvas); img.style.visibility = 'hidden';
-      this.resize(); this.start();
+      this.resize(); this.start(); this.loadBlink(img);
     };
     this.img = img;
     if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once:true });
+  }
+  /** 眨眼帧：只有素材清单里登记过、且尺寸与原图一致时才使用 */
+  loadBlink(img){
+    this.hasBlink = false; this.blinkSeed = Math.random() * 1000;
+    const base = img.getAttribute('src'), list = new Set(root.SHIO_ASSET_MANIFEST || []);
+    const names = ['_blink-half', '_blink-closed'].map(x => base.replace(/\.png$/, `${x}.png`));
+    if (!names.every(n => list.has(n))) return;
+    let ok = 0;
+    names.forEach((n, i) => {
+      const im = new Image();
+      im.onload = () => {
+        if (this.img !== img) return;
+        if (im.naturalWidth !== img.naturalWidth || im.naturalHeight !== img.naturalHeight){ console.warn(`[motion] 眨眼帧尺寸与立绘不同，忽略：${n}`); return; }
+        try { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.blinkTex[i + 1]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); } catch { return; }
+        if (++ok === 2) this.hasBlink = true;
+      };
+      im.src = n;
+    });
   }
   resize(){
     const r = this.container.getBoundingClientRect(), dpr = Math.min(root.devicePixelRatio || 1, 2);
@@ -130,7 +166,8 @@ class Rig {
     this.raf = 0;
     if (!this.form || !this.container.isConnected || !this.canvas.isConnected) return;
     const now = performance.now();
-    if (!document.hidden && now - (this.last || 0) >= 1000 / FPS - 2 && this.visible()){ this.last = now; this.draw(); }   // 动作很慢，30 帧足够平滑，并减轻 GPU 负担
+    const blinking = this.hasBlink && blinkFrame((now - this.t0) / 1000, this.blinkSeed) !== (this.lastBlink || 0);
+    if (!document.hidden && (blinking || now - (this.last || 0) >= 1000 / FPS - 2) && this.visible()){ this.last = now; this.draw(); }   // 动作很慢，30 帧足够平滑，并减轻 GPU 负担
     this.raf = requestAnimationFrame(() => this.frame());
   }
   visible(){ if (!this.container.classList.contains('on')) return false; if (++this.vk % 30 === 0 || this.vis == null) this.vis = parseFloat(getComputedStyle(this.container).opacity) > .01; return this.vis; }
@@ -143,6 +180,8 @@ class Rig {
       const k = (j * GX + i) * 2, [u, v] = deform(this.uv[k], this.uv[k + 1], f, s);
       this.pos[k] = x0 + u * 2 * R.w; this.pos[k + 1] = y0 - v * 2 * R.h;
     }
+    const bf = this.hasBlink ? blinkFrame(s.t, this.blinkSeed) : 0;
+    this.lastBlink = bf; gl.bindTexture(gl.TEXTURE_2D, bf ? this.blinkTex[bf] : this.tex);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bPos); gl.bufferData(gl.ARRAY_BUFFER, this.pos, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(this.aPos); gl.vertexAttribPointer(this.aPos, 2, gl.FLOAT, false, 0, 0);
@@ -153,7 +192,7 @@ Rig.prototype.vk = 0;
 
 const rigs = new WeakMap();
 const api = {
-  params, deform, enabled:true,
+  params, deform, blinkFrame, BLINK, enabled:true,
   /** renderSprite 之后调用：容器里只有一张整图时启用动态化 */
   attach(container){
     const imgs = container.querySelectorAll('img');

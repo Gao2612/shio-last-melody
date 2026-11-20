@@ -37,3 +37,16 @@ test('中心线上的下半身（腿）基本不随头发摆动', () => {
   let max = 0; for (let t = 0; t < 20; t += .3) max = Math.max(max, Math.abs(at(.5, .8, { t })[0] - .5));
   assert.ok(max < .0012, `max=${max}`);
 });
+
+test('眨眼时间表：间隔 2.4–6 秒，每次闭眼不超过 0.1 秒，顺序为 半闭 → 闭 → 半闭', () => {
+  const dt = .005, frames = []; for (let t = 0; t < 120; t += dt) frames.push(M.blinkFrame(t, 7));
+  const starts = []; let closedRun = 0, maxClosed = 0;
+  for (let i = 1; i < frames.length; i++){
+    if (frames[i] && !frames[i - 1]) starts.push(i * dt);
+    closedRun = frames[i] === 2 ? closedRun + dt : 0; maxClosed = Math.max(maxClosed, closedRun);
+    if (frames[i] === 2) assert.notEqual(frames[i - 1], 0, '闭眼之前必须先半闭');
+  }
+  assert.ok(maxClosed <= .1, `闭眼 ${maxClosed}s`);
+  assert.ok(starts.length >= 120 / 6 && starts.length <= 120 / 2.4 * 1.25 + 2, `两分钟眨眼 ${starts.length} 次`);
+  assert.ok(frames.filter(f => f).length / frames.length < .06, '大部分时间睁着眼');
+});
