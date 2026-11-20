@@ -88,3 +88,15 @@ test('V0.5：剧情脚本的跳转目标都存在，选项至少有一个', () =
     }
   }
 });
+
+test('正式素材：剧情 / 标题 / 结算请求的立绘都能用正式立绘显示（不混入 SVG Rig），CG 都有文件', () => {
+  require('../assets/manifest.js');
+  delete require.cache[require.resolve('../src/assets.js')]; require('../src/assets.js');
+  const A2 = globalThis.ShioAssets, have = new Set(globalThis.SHIO_ASSET_MANIFEST);
+  const outfitsWithArt = new Set([...have].filter(p => p.includes('characters/shio/')).map(p => p.split('/').pop().split('_')[1]));
+  const req = [];
+  for (const s of stages){ let c = { outfit:'casual', pose:'stand', expr:'neutral' }; for (const e of s.story) if (e.t === 'char'){ c = { outfit:e.outfit || c.outfit, pose:e.pose || c.pose, expr:e.expr }; req.push(c); } }
+  for (const o of ['casual', 'summer', 'stage']) for (const e of ['laugh', 'smile', 'sadsmile', 'pout']) req.push({ outfit:o, pose:'stand', expr:e });   // 结算反应
+  for (const c of req) if (outfitsWithArt.has(c.outfit)) assert.ok(A2.resolveSprite(c.outfit, c.pose, c.expr), `${c.outfit}_${c.pose}_${c.expr} 会退回 Rig`);
+  if ([...have].some(p => p.startsWith('assets/cg/'))) for (const s of stages) for (const e of s.story) if (e.t === 'cg') assert.ok(A2.cgPath(e.id), `${s.id} cg ${e.id} 没有文件`);
+});

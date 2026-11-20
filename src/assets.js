@@ -175,13 +175,36 @@ function jacketMarkup(stage, index, locked){
 }
 
 // ---------- 汐 ----------
+// 正式立绘不全时，用「最接近的正式立绘」代替，而不是混入 SVG Rig（同一画面出现两种画风）。
+// 顺序：完全一致 → 同服装、其他姿势、同表情 → 同服装同姿势、相近表情 → 同服装其他姿势、相近表情 → 同服装任意一张。
+// 只有某套服装一张正式立绘都没有时才使用 Rig。被代替的组合记录在 ShioAssets.spriteFallbacks（缺图清单）。
+const EXPR_NEAR = { laugh:['smile'], smile:['neutral', 'laugh'], shy:['smile', 'neutral'], pout:['shy', 'neutral', 'smile'], surprised:['neutral', 'smile'],
+  thinking:['neutral', 'listening'], listening:['smile', 'neutral'], sadsmile:['sad', 'smile', 'neutral'], sad:['sadsmile', 'tired', 'teary', 'neutral'],
+  teary:['sad', 'sadsmile', 'crying'], crying:['teary', 'sad'], tired:['sad', 'sadsmile', 'neutral'], determined:['neutral', 'smile'], neutral:['smile', 'listening'] };
+const POSE_NEAR = { stand:['headphones', 'lean', 'hold'], hold:['stand', 'lean', 'headphones'], lean:['stand', 'hold', 'headphones'], headphones:['stand', 'lean', 'hold'] };
+const spriteFallbacks = new Map();
+function spriteFile(outfit, pose, expr){
+  const p = `assets/characters/shio/shio_${outfit}_${pose}_${expr}.png`;
+  return has(p) ? p : null;
+}
+function resolveSprite(outfit, pose, expr){
+  const poses = [pose, ...(POSE_NEAR[pose] || ['stand'])], near = EXPR_NEAR[expr] || ['neutral'];
+  const exact = spriteFile(outfit, pose, expr); if (exact) return exact;
+  for (const p of poses.slice(1)){ const f = spriteFile(outfit, p, expr); if (f) return f; }
+  for (const p of poses) for (const e of near){ const f = spriteFile(outfit, p, e); if (f) return f; }
+  // 最后：这套服装里情绪最中性的一张
+  for (const e of ['neutral', 'smile', 'listening', 'shy', 'sadsmile', 'determined', 'laugh', 'sad', 'tired', 'teary'])
+    for (const p of poses){ const f = spriteFile(outfit, p, e); if (f) return f; }
+  return [...manifest].find(x => x.startsWith(`assets/characters/shio/shio_${outfit}_`) && /_[a-z]+\.png$/.test(x) && !x.includes('_base') && !x.includes('_face_')) || null;
+}
 function spriteMarkup(spec){
   const dir = 'assets/characters/shio/', { outfit = 'casual', pose = 'stand', expr = 'neutral' } = spec;
-  const whole = `${dir}shio_${outfit}_${pose}_${expr}.png`;
-  if (has(whole)) return `<img src="${whole}" alt="" draggable="false">`;
   const base = `${dir}shio_${outfit}_${pose}_base.png`, face = `${dir}shio_${pose}_face_${expr}.png`;
-  if (has(base)) return `<img src="${base}" alt="" draggable="false">${has(face) ? `<img src="${face}" alt="" draggable="false">` : ''}`;
-  return null;   // 没有正式素材 → 使用 Rig
+  if (!spriteFile(outfit, pose, expr) && has(base)) return `<img src="${base}" alt="" draggable="false">${has(face) ? `<img src="${face}" alt="" draggable="false">` : ''}`;
+  const file = resolveSprite(outfit, pose, expr);
+  if (!file) return null;   // 这套服装没有任何正式立绘 → 使用 Rig
+  const want = `${outfit}_${pose}_${expr}`; if (!file.endsWith(`_${want}.png`)) spriteFallbacks.set(want, file.replace(/^.*shio_|\.png$/g, ''));
+  return `<img src="${file}" alt="" draggable="false">`;
 }
 function renderSprite(container, spec, opts){
   const art = spriteMarkup(spec);
@@ -191,6 +214,7 @@ function renderSprite(container, spec, opts){
 }
 const cgPath = (id) => firstExisting([`assets/cg/cg_${id}.webp`, `assets/cg/cg_${id}.jpg`]);
 
-root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath,
+root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
+  logoPath:() => firstExisting(['assets/logo/shio-logo.png', 'assets/logo/shio-logo.webp']),
   get EXPRESSIONS(){ return root.ShioCharacter.EXPRESSIONS; }, get POSES(){ return root.ShioCharacter.POSES; }, get OUTFITS(){ return root.ShioCharacter.OUTFITS; } };
 })(typeof window !== 'undefined' ? window : globalThis);

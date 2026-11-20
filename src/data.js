@@ -23,8 +23,8 @@
         {t:'amb', id:'sea'}, {t:'bgm', id:'dusk'}, {t:'bg', id:'station-dusk'}, {t:'cam', zoom:1.14, y:5, ms:0}, {t:'cam', zoom:1, y:0, ms:7000},
         {t:'narr', text:'海滨车站，傍晚五点四十二分。下一班电车还没有来。'},
         {t:'narr', text:'海风里，夹着一段很轻、很轻的旋律。'},
-        {t:'char', expr:'listening', pose:'headphones', outfit:'casual'},
-        {t:'say', who:'汐', text:'你也听到了吗？'},
+        {t:'char', expr:'listening', pose:'headphones', outfit:'casual'}, {t:'cg', id:'prologue_meet'},
+        {t:'say', who:'汐', text:'你也听到了吗？'}, {t:'cgoff'},
         {t:'char', expr:'smile', pose:'stand'},
         {t:'say', who:'@player', text:'是你在哼的歌？很好听。'},
         {t:'char', expr:'shy', pose:'stand', at:'near'}, {t:'cam', zoom:1.06, ms:1600},
@@ -51,7 +51,8 @@
       blurb:'医院走廊里的雨声，掩盖了一段没能说出口的话。', place:'汐川市立医院 · 雨', melody:[0,2,3,7,5,3,2,-2],
       story:[
         {t:'amb', id:'rain'}, {t:'bgm', id:'rain'}, {t:'bg', id:'hospital-rain'}, {t:'cam', zoom:1.1, x:4, ms:0}, {t:'cam', zoom:1, x:0, ms:8000},
-        {t:'narr', text:'医院走廊很安静。只有窗外的雨，一直没有停。'},
+        {t:'cg', id:'rain_corridor'},
+        {t:'narr', text:'医院走廊很安静。只有窗外的雨，一直没有停。'}, {t:'cgoff'},
         {t:'char', expr:'tired', pose:'stand', outfit:'casual'},
         {t:'say', who:'@player', text:'你为什么总说自己只是累了？'},
         {t:'char', expr:'sadsmile', pose:'headphones'},
@@ -67,9 +68,9 @@
       story:[
         {t:'amb', id:'sea'}, {t:'bgm', id:'night'}, {t:'bg', id:'summer-night'}, {t:'cam', zoom:1.12, y:6, ms:0}, {t:'cam', zoom:1, y:0, ms:7000},
         {t:'narr', text:'夏天的最后一晚。海面上，烟花一朵接一朵地亮起来。'},
-        {t:'char', expr:'laugh', pose:'lean', outfit:'summer'},
+        {t:'char', expr:'laugh', pose:'lean', outfit:'summer'}, {t:'cg', id:'summer_fireworks'},
         {t:'say', who:'汐', text:'烟花是不是很狡猾？'},
-        {t:'say', who:'@player', text:'怎么说？'},
+        {t:'say', who:'@player', text:'怎么说？'}, {t:'cgoff'},
         {t:'char', expr:'sadsmile', pose:'stand', at:'near'},
         {t:'say', who:'汐', text:'明明只亮一瞬间，却让人记那么久。'},
         {t:'play'}
@@ -87,7 +88,7 @@
         {t:'say', who:'汐', text:'这是我们最后一首歌。'},
         {t:'char', expr:'determined', pose:'stand'},
         {t:'say', who:'汐', text:'可以答应我一件事吗？'},
-        {t:'char', expr:'teary', pose:'stand', at:'near'}, {t:'cam', zoom:1.08, ms:2400},
+        {t:'char', expr:'teary', pose:'stand', at:'near'}, {t:'cam', zoom:1.08, ms:2400}, {t:'cg', id:'finale_stage'},
         {t:'say', who:'汐', text:'这次……不要松开我的手。'},
         {t:'play'}
       ]}

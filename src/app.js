@@ -731,6 +731,7 @@ window.addEventListener('unhandledrejection', e => { console.error(e.reason); DE
 window.addEventListener('beforeunload', () => { if (screen === 'play' && engine.active && play?.mode === 'story'){ R.addAttemptTime(run, engine.abort()); save(); } });
 applySettings(); bumpProgress(); save(); checkAchievements(true);
 I18N.observe(stageEl); document.title = t('汐声 · SHIO / LAST MELODY');
+{ const lp = A.logoPath(); if (lp){ const h = document.querySelector('.title-head'); h.classList.add('has-art'); h.querySelector('.logo').innerHTML = `<img src="${lp}" alt="汐声 SHIO · Last Melody">`; } }   // 正式字标（含拉丁文字）
 renderTitle();
 try { if (sessionStorage.getItem('shio.reopen') === 'settings'){ sessionStorage.removeItem('shio.reopen'); openPage('settings'); } } catch {}
 // Steam Deck：屏幕键盘输入名字、打上 .deck 标记（样式可据此放大触控目标）

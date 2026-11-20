@@ -3,7 +3,7 @@
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
 const [W, H, ROUTE] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4]];
 const ROOT = path.join(__dirname, '..'), EXE = path.join(ROOT, 'release/linux-unpacked/ShioLastMelody');
-const OUT = path.join(ROOT, 'docs/screenshots/v0.5/real'); fs.mkdirSync(OUT, { recursive:true });
+const OUT = path.join(ROOT, process.env.SHOT_DIR || 'docs/screenshots/v0.6/real'); fs.mkdirSync(OUT, { recursive:true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shio-real-'));
@@ -26,8 +26,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (s === 'ending'){ await sleep(9500); await shot(`14_ending_${ROUTE}`); break; }
     if (s === 'story'){
       line++;
+      if (!done[`cg${cur}`] && await w.evaluate(() => document.getElementById('cg').classList.contains('on'))){ done[`cg${cur}`] = 1; await sleep(1400); await shot(`03d_cg_${cur}`); }
       if (cur === 0 && line === 4 && !done.story){ done.story = 1; await sleep(1500); await shot('03_story'); }
-      if (cur === 2 && !done.rain){ done.rain = 1; await sleep(2500); await w.keyboard.press('Enter'); await sleep(1500); await shot('03b_story_rain'); }
+      if (cur === 2 && !done.rain){ done.rain = 1; await sleep(2500); if (await w.evaluate(() => document.getElementById('cg').classList.contains('on'))){ done.cg2 = 1; await sleep(600); await shot('03d_cg_2'); } await w.keyboard.press('Enter'); await sleep(1500); await shot('03b_story_rain'); }
       if (cur === 0 && line === 6 && !done.log){ done.log = 1; await w.keyboard.press('l'); await sleep(500); await shot('03c_story_log'); await w.keyboard.press('Escape'); await sleep(300); }
       await w.keyboard.press('Enter'); await sleep(260); continue;
     }

@@ -24,3 +24,21 @@
 | H1 | 剧本扩写 | 约 3 小时文本（说明书目标） | 事件脚本 | `src/data.js` | ☐ |
 
 每个到位的素材都要在 `assets/LICENSES.md` 登记作者、授权范围、日期。
+
+## 立绘缺口（目前由相近的正式立绘代替）
+
+游戏不会混入 SVG Rig：缺少的组合会自动换成最接近的正式立绘（`src/assets.js` 的 `resolveSprite`）。补上下表的文件（1500×2700 透明 PNG，放进 `assets/characters/shio/` 后运行 `npm run manifest`）就会改用准确的表情 / 姿势。
+
+| 缺少的文件 | 用在 | 现在显示的 |
+|---|---|---|
+| `shio_casual_hold_smile.png` | 第一章 剧情、标题（第一章） | casual_stand_smile |
+| `shio_casual_stand_laugh.png` | 序章–第二章 结算（S 评价） | casual_stand_smile |
+| `shio_casual_stand_pout.png` | 序章–第二章 结算（失败） | casual_lean_pout |
+| `shio_casual_stand_sadsmile.png` | 标题（第二章）、序章–第二章 结算（C 评价 / 加速跳过） | casual_headphones_sadsmile |
+| `shio_stage_stand_laugh.png` | 终章 结算（S 评价） | stage_stand_smile |
+| `shio_stage_stand_pout.png` | 终章 结算（失败） | stage_stand_smile |
+| `shio_stage_stand_sadsmile.png` | 终章 结算（C 评价 / 加速跳过） | stage_stand_smile |
+| `shio_summer_lean_smile.png` | 标题（第三章） | summer_lean_laugh |
+| `shio_summer_stand_laugh.png` | 第三章 结算（S 评价） | summer_lean_laugh |
+| `shio_summer_stand_pout.png` | 第三章 结算（失败） | summer_stand_sadsmile |
+| `shio_summer_stand_smile.png` | 第三章 结算（A / B 评价） | summer_lean_laugh |

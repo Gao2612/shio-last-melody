@@ -423,3 +423,14 @@ html:lang(en) #titleMenu small{display:none}
 .btn.big{white-space:nowrap}
 /* 封面、背景、Logo 保留中文原文（游戏世界内的文字），始终使用中文字形 */
 [lang="zh-CN"]{--f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+
+/* 正式字标（assets/logo/shio-logo.png，2172×724，含 SHIO · LAST MELODY） */
+.title-head.has-art .logo{writing-mode:horizontal-tb;font-size:1em}
+.title-head.has-art{isolation:isolate}
+.title-head.has-art::before{content:"";position:absolute;z-index:-1;left:-12%;top:-30%;width:124%;height:160%;background:radial-gradient(closest-side,rgba(18,34,60,.42),rgba(18,34,60,.22) 55%,rgba(18,34,60,0));pointer-events:none}
+.title-head.has-art .logo img{display:block;width:min(34vw,62vh);height:auto;filter:drop-shadow(0 0 1px rgba(16,30,55,.85)) drop-shadow(0 .08em .5em rgba(16,30,55,.6))}
+.title-head.has-art .logo-latin{display:none}
+/* 画面层级（指示书 06）：背景 → 立绘 → CG / 特写 → 遮罩 → 暗转。CG 显示时盖住立绘 */
+.scene .cg{z-index:1}
+.scene .scene-shade{z-index:2}
+.scene .blackout{z-index:3}
