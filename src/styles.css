@@ -418,3 +418,8 @@ td small{font-family:var(--f-ui);font-size:.72em;color:var(--c-gold);margin-left
 .cg-thumb img,.cg-missing{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:1px solid var(--c-line)}
 .cg-missing{display:flex;align-items:center;justify-content:center;color:var(--c-fg-3);font-size:.8em;background:rgba(244,246,248,.04)}
 .cg-thumb figcaption{font-size:.75em;color:var(--c-fg-3);margin-top:.3em}
+/* 多语言：英文下标题菜单不再重复显示副标签；按钮文字不换行 */
+html:lang(en) #titleMenu small{display:none}
+.btn.big{white-space:nowrap}
+/* 封面、背景、Logo 保留中文原文（游戏世界内的文字），始终使用中文字形 */
+[lang="zh-CN"]{--f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}

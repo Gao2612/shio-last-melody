@@ -39,3 +39,22 @@
 5. 榜单按「完整演奏 / 加速」分开；可疑记录进入人工复核。
 
 接口形状（草案）：`POST /runs`、`POST /runs/{id}/stages`、`GET /leaderboards/{kind}?stage=&mode=`。
+
+
+## V0.5：联网排行榜（已实现参考版本）
+
+- **客户端**：`desktop/main.cjs` 的 `board:*`。请求只由主进程发出（游戏页面本身仍然断网），只发往 `steam/steam.json` 的 `leaderboardUrl`（必须是 https；开发版允许 localhost）。
+  本地榜接受的成绩才会提交，规则与本地榜相同（自定义谱面 / 自动演奏不提交）。提交失败不影响游戏，记在日志里。
+- **身份**：Steam `GetAuthTicketForWebApi('shio-leaderboard')` 的票据 → 服务端用 Steam Web API `ISteamUserAuth/AuthenticateUserTicket` 换出 steamid。VAC / 发行商封禁的账号被拒绝。
+- **服务端**：`server/leaderboard/server.cjs`（Node 22，无第三方依赖，JSON 文件存储）。
+  `POST /v1/submit`、`GET /v1/board?board=total|stage:<id>&category=all|full|accel&metric=time|score`、`GET /v1/health`。
+- **校验**（`server/leaderboard/validate.cjs`，有测试）：单关用时 ≥ 乐曲时长、总用时 ≥ 必须演奏的乐曲总长、得分 0–1,000,000、跳过演奏的加速关卡不能带得分、谱面指纹必须是官方谱面、结局必须与加速记录一致。
+- **还没有**：回放核验（客户端尚未录制输入）、服务器部署（HTTPS、备份、监控）、玩家举报与人工审核、隐私政策。
+  玩家规模变大后把 JSON 文件换成数据库，接口不变。
+
+运行：
+
+```bash
+STEAM_WEB_API_KEY=… STEAM_APP_ID=… PORT=8787 node server/leaderboard/server.cjs
+ALLOW_UNVERIFIED=1 node server/leaderboard/server.cjs   # 只用于本地开发：不校验 Steam 身份
+```

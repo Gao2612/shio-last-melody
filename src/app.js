@@ -242,7 +242,7 @@ function openSelect(mode, index, from){
   stages.forEach((s, i) => {
     const c = document.createElement('button'); c.className = 'card'; c.setAttribute('role', 'option'); c.dataset.i = i;
     const state = cardState(i);
-    c.innerHTML = `<span class="jk" data-no-i18n>${A.jacketMarkup(s, i, !known(i))}</span>${state ? `<span class="card-state ${state[0]}">${state[1]}</span>` : ''}`;
+    c.innerHTML = `<span class="jk" data-no-i18n lang="zh-CN">${A.jacketMarkup(s, i, !known(i))}</span>${state ? `<span class="card-state ${state[0]}">${state[1]}</span>` : ''}`;
     c.setAttribute('aria-label', known(i) ? s.title : '尚未抵达的曲目');
     c.onclick = () => { if (i === sel.index) startFromSelect(); else pick(i); };
     deck.append(c);
@@ -498,7 +498,7 @@ function renderChapter(pickIndex){
     const k = known(i), done = i < run.currentStage, now = i === run.currentStage && !run.completed, accel = run.fastStages.includes(i) && done;
     const b = document.createElement('button'); b.className = `node${i === chSel ? ' on' : ''}${done ? ' done' : now ? ' now' : ''}${k ? '' : ' locked'}`;
     b.style.left = `${(s.day - 1) / 119 * 100}%`; b.style.setProperty('--n', i);
-    b.innerHTML = `<span class="jk" data-no-i18n>${A.jacketMarkup(s, i, !k)}</span><span class="node-day">第 ${s.day} 天</span><span class="node-ch">${esc(s.chapter)}</span>${done ? `<span class="node-mark${accel ? ' accel' : ''}">${accel ? '加速' : '已演奏'}</span>` : now ? '<span class="node-mark now">现在</span>' : ''}`;
+    b.innerHTML = `<span class="jk" data-no-i18n lang="zh-CN">${A.jacketMarkup(s, i, !k)}</span><span class="node-day">第 ${s.day} 天</span><span class="node-ch">${esc(s.chapter)}</span>${done ? `<span class="node-mark${accel ? ' accel' : ''}">${accel ? '加速' : '已演奏'}</span>` : now ? '<span class="node-mark now">现在</span>' : ''}`;
     b.setAttribute('aria-label', `${s.chapter}，第 ${s.day} 天${k ? '，' + s.title : ''}`);
     b.onclick = () => { Au.sfx('page'); renderChapter(i); };
     tl.append(b);
@@ -697,6 +697,7 @@ window.addEventListener('keydown', e => {
   }
   if (screen === 'play'){ if (k === 'Escape' || k.toLowerCase() === 'p'){ e.preventDefault(); pauseMenu(); } return; }
   if (screen === 'story'){
+    if (document.activeElement?.closest('#choices')) return;   // 选项按钮自己处理 Enter / 空格 / ↑ ↓
     if (k === 'Enter' || k === ' '){ e.preventDefault(); story.advance(); }
     else if (k === 'Control' && !e.repeat) story.setSkip(true);
     else if (k.toLowerCase() === 'a') story.setAuto(!story.auto);

@@ -50,7 +50,7 @@ function t(src, vars){
   src = String(src);
   if (!dict) return fill(src, vars);
   const hit = dict[src];
-  if (hit != null) return fill(hit, vars);
+  if (hit != null){ const out = fill(hit, vars); for (const piece of out.split(/<[^>]+>/)) if (piece.trim()) outputs.add(piece.trim()); return out; }   // 登记译文（含被标签切开的片段），自动翻译时不再当作原文
   if (CJK.test(src)) missing.add(src);
   return fill(src, vars);
 }

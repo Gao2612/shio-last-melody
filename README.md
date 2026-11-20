@@ -11,6 +11,7 @@
 npm install          # 第一次
 npm start            # 以开发版启动游戏（F11 / Alt+Enter 全屏，F12 开发者工具）
 npm run editor       # 谱面编辑器（开发版专用）
+npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.md）
 npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release/）
 ```
 
@@ -36,6 +37,11 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 标题（背景与汐随章节变化）→ 剧情 → 选曲（封面、试听、三个难度）→ 演奏（立体轨道：地面 / 长按 / 天空 / 音弧）→ 结算（评级、汐的一句话）→ … → 结局。
 旁支：自由演奏、章节（120 天时间轴）、排行榜（本地）、档案、设置（含延迟校准、低演出模式）。
 
+## 发行
+
+暂定在 **Steam** 发行。成就、云存档、Rich Presence、Overlay、Steam Deck 已接入；Steamworks 后台的设置步骤见 `docs/STEAM.md`，签名与发布清单见 `docs/RELEASE.md`。
+语言：简体中文、繁體中文、日本語、English（`docs/I18N.md`，英日为初稿，需要母语校对）。
+
 ## 素材
 
 **目前没有正式素材。** 立绘、背景、封面、乐曲、音效全部是程序绘制 / 合成的临时素材。
@@ -47,15 +53,18 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 |---|---|---|
 | GameCore | `src/rules.js` | 周目、进度、加速、结局、谱面校验 |
 | SaveSystem / RankingSystem | `src/save.js` | 本地存档、个人最佳、本地榜 |
-| StoryEngine | `src/story.js` | 剧情事件时序（文本 / 演技 / 镜头 / 音响） |
+| StoryEngine | `src/story.js` | 剧情事件（文本 / 演技 / 镜头 / 音响 / 选项 / 分支 / 语音），语法见 `docs/STORY_SCRIPT.md` |
 | RhythmEngine | `src/engine.js`、`src/timing.js` | 音频时钟、拍⇄秒（BPM 变化 / Offset）、输入、判定、立体轨道绘制 |
 | Input | `src/input.js` | 手柄（Gamepad API） |
-| AudioSystem | `src/audio.js` | 乐曲合成与排程、BGM、试听、音效、环境音 |
+| AudioSystem | `src/audio.js` | 五级音量总线；正式音频文件（乐曲 / BGM / 音效 / 语音），缺文件时回退合成 |
 | AssetManager | `src/assets.js`、`src/character.js`、`assets/manifest.js` | 场景、封面、立绘 Rig、正式素材替换 |
 | UISystem | `src/app.js`、`src/styles.css`、`src/tokens.css` | 全部画面 |
 | 内容 | `src/data.js`、`content/charts/`、`assets/charts.js` | 曲目、剧情脚本、结局文本；谱面文件与构建产物 |
 | ChartEditor | `editor.html`、`src/editor/`、`tools/build-charts.cjs` | 图形化谱面编辑、检查、构建 |
-| Desktop | `desktop/`、`package.json`、`build/` | Electron 主进程、存档文件、打包配置 |
+| Desktop | `desktop/`、`package.json`、`build/` | Electron 主进程、`app://` 协议、存档文件、日志、打包配置 |
+| Steam | `desktop/steam.cjs`、`src/achievements.js`、`steam/` | Steam 接入、成就、SteamPipe 构建配置 |
+| i18n | `src/i18n.js`、`src/lang/`、`tools/i18n/` | 多语言 |
+| 联网榜 | `server/leaderboard/` | 参考服务端与成绩校验 |
 
 ## 开发用
 
@@ -83,9 +92,9 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 node --test tests/*.test.cjs
 ```
 
-56 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档。
+74 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档、改键、成就、剧情分支、联网榜校验与服务端。
 
 ## 现状与注意
 
-目标是可以正式发售的成品，但**现在还不是**。程序侧的周目 / 结局规则、存档、演奏引擎、各画面已经按成品标准实现并有自动测试；立绘、背景、封面、乐曲、音效、正式谱面仍是临时素材，剧本只有约 20 句，联网排行榜未实现。完整的差距清单见 `docs/devlog/V0.4.md` 与 `docs/ASSET_TODO.md`。
+目标是可以正式发售的成品，但**现在还不是**。程序侧的周目 / 结局规则、存档、演奏引擎、各画面已经按成品标准实现并有自动测试；立绘、背景、封面、乐曲、音效、正式谱面仍是临时素材，剧本只有约 20 句；联网排行榜有参考服务端但还没有部署。完整的差距清单见 `docs/devlog/V0.5.md` 与 `docs/ASSET_TODO.md`。
 病例为架空虚构，不提供现实医学建议。

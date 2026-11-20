@@ -45,6 +45,7 @@ function serveApp(req){
   const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
   const p = path.normalize(path.join(ROOT, rel || 'index.html'));
   if (!p.startsWith(ROOT + path.sep) || /^(desktop|node_modules|tools|tests)([\\/]|$)/.test(path.relative(ROOT, p))) return new Response('Forbidden', { status:403 });
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response('Not found', { status:404 });   // asar 内也适用
   return net.fetch(pathToFileURL(p).toString());
 }
 
