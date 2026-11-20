@@ -32,5 +32,10 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/characters/shio/shio_stage_stand_smile.png',
   'assets/characters/shio/shio_stage_stand_teary.png',
   'assets/characters/shio/shio_summer_lean_laugh.png',
-  'assets/characters/shio/shio_summer_stand_sadsmile.png'
+  'assets/characters/shio/shio_summer_stand_sadsmile.png',
+  'assets/jackets/jacket_daily.webp',
+  'assets/jackets/jacket_finale.webp',
+  'assets/jackets/jacket_prologue.webp',
+  'assets/jackets/jacket_rain.webp',
+  'assets/jackets/jacket_summer.webp'
 ];
