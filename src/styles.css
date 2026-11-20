@@ -434,3 +434,6 @@ html:lang(en) #titleMenu small{display:none}
 .scene .cg{z-index:1}
 .scene .scene-shade{z-index:2}
 .scene .blackout{z-index:3}
+
+/* 立绘动态化（src/motion.js）：WebGL 画布与 <img> 完全重合 */
+.sprite canvas.motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -209,8 +209,8 @@ function spriteMarkup(spec){
 function renderSprite(container, spec, opts){
   const art = spriteMarkup(spec);
   container.classList.toggle('is-rig', !art);
-  if (art){ root.ShioCharacter.stop(container); container.innerHTML = art; }
-  else root.ShioCharacter.render(container, spec, opts);
+  if (art){ root.ShioCharacter.stop(container); container.innerHTML = art; root.ShioMotion?.attach(container); }   // 整张立绘 → 动态化
+  else { root.ShioMotion?.detach(container); root.ShioCharacter.render(container, spec, opts); }
 }
 const cgPath = (id) => firstExisting([`assets/cg/cg_${id}.webp`, `assets/cg/cg_${id}.jpg`]);
 

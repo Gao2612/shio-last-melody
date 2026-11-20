@@ -49,7 +49,10 @@ const freePlayable = (i) => known(i);
 const chartOf = (i, diff) => D.chartFor(i, diff);   // 官方谱面来自 assets/charts.js（谱面编辑器 → tools/build-charts.cjs）
 let toastTimer = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
-function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); Au.setVolumes({ master:settings.volume, music:settings.volMusic, bgm:settings.volBgm, sfx:settings.volSfx, voice:settings.volVoice }); }
+function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects);
+  // 低演出模式：静态立绘
+  if (window.ShioMotion && window.ShioMotion.enabled !== !settings.reduceEffects){ window.ShioMotion.enabled = !settings.reduceEffects; if (fx.spec) A.renderSprite($('sprite'), fx.spec); }
+  Au.setVolumes({ master:settings.volume, music:settings.volMusic, bgm:settings.volBgm, sfx:settings.volSfx, voice:settings.volVoice }); }
 function tide(el, day, label){
   const x = Math.max(0, Math.min(1, (day - 1) / 119)) * 100;
   el.innerHTML = `<div class="tide-ticks"></div><i class="tide-fill" style="width:${x}%"></i><b class="tide-now ${x < 8 ? 'l' : x > 92 ? 'r' : ''}" style="left:${x}%">${label ? `<span>${esc(label)}</span>` : ''}</b>`;
@@ -91,13 +94,13 @@ const fx = {
   shake(){ if (settings.reduceEffects) return; const s = $('sprite'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); },
   sprite(spec, at){
     const el = $('sprite');
-    if (!spec){ el.classList.remove('on'); this.spec = null; window.ShioCharacter.stop(el); return; }
+    if (!spec){ el.classList.remove('on'); this.spec = null; window.ShioCharacter.stop(el); window.ShioMotion?.detach(el); return; }
     const cur = this.spec || {}, next = { outfit:spec.outfit || cur.outfit || 'casual', pose:spec.pose || cur.pose || 'stand', expr:spec.expr || 'neutral' };
     this.spec = next; A.renderSprite(el, next);
     el.classList.toggle('near', at === 'near'); el.classList.add('on');
     el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
   },
-  talk(on){ window.ShioCharacter.setTalking($('sprite'), on); },
+  talk(on){ window.ShioCharacter.setTalking($('sprite'), on); window.ShioMotion?.setTalking($('sprite'), on); },
   cg(id){ if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
   voice(id){ Au.voice(id); },
