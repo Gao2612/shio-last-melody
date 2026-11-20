@@ -41,7 +41,9 @@ jobs:
         shell: bash
         run: |
           EXTRA=""
-          if [ -z "$CSC_LINK" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; echo "没有签名证书：构建未签名的版本"; fi
+          # 没有证书时 Secrets 是空字符串而不是不存在；electron-builder 会把空的 CSC_LINK 当成路径，所以必须 unset
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; export CSC_IDENTITY_AUTO_DISCOVERY=false; echo "没有签名证书：构建未签名的版本"; fi
+          if [ -z "$APPLE_ID" ]; then unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; fi
           if [ "$RUNNER_OS" = "macOS" ] && [ -n "$CSC_LINK" ] && [ -n "$APPLE_ID" ]; then EXTRA="-c.mac.notarize=true"; echo "签名并公证"; fi
           npx electron-builder ${{ matrix.args }} --publish never $EXTRA
         env:
