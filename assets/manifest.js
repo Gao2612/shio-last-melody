@@ -12,6 +12,7 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/characters/shio/shio_casual_stand_sad.png',
   'assets/characters/shio/shio_casual_stand_shy.png',
   'assets/characters/shio/shio_casual_stand_smile.png',
+  'assets/characters/shio/shio_casual_stand_tired.png',
   'assets/characters/shio/shio_spring_stand_smile.png',
   'assets/characters/shio/shio_stage_stand_determined.png',
   'assets/characters/shio/shio_stage_stand_smile.png',

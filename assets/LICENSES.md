@@ -14,6 +14,7 @@
 | assets/characters/shio/shio_casual_lean_pout.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_neutral.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_sad.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_tired.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_shy.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_spring_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |

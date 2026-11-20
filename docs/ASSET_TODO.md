@@ -1,11 +1,11 @@
 # ASSET_TODO —— 距离正式发售还缺的素材
 
-状态：☐ 未开始。全部条目目前由临时素材顶替（见 `docs/ASSET_GUIDE.md`）。
+状态：P0 立绘已接入，其余素材按下表跟踪。
 
 | # | 素材 | 数量 | 规格 / 命名 | 替换位置 | 状态 |
 |---|---|---|---|---|---|
 | A1 | 汐 设定稿（三视图、表情集、配色、5 套服装） | 1 套 | `docs/ART_ASSETS.md` §2 | —（基准） | ☐ |
-| A2 | 汐 立绘 P0 | 14 张 | 1500×2700 透明 PNG，`shio_{outfit}_{pose}_{expr}.png` | `assets/characters/shio/` | ☐ |
+| A2 | 汐 立绘 P0 | 14 张 | 1500×2700 透明 PNG，`shio_{outfit}_{pose}_{expr}.png` | `assets/characters/shio/` | ☑ |
 | A3 | 汐 立绘 追加（按剧本增长） | 待定 | 同上，或分层 base + face | 同上 | ☐ |
 | A4 | 眨眼 / 口型差分 或 Live2D | 待定 | `docs/ART_ASSETS.md` §4 | 需程序接入 | ☐ |
 | B1 | 背景 | 8 张（+ 标题 3 个时段可选） | 2560×1440 WebP，`bg_{scene}.webp` | `assets/bg/` | ☐ |
