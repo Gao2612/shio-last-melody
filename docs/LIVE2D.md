@@ -44,10 +44,15 @@
 
 用 **Live2D Cubism Editor** 做网格、变形器、参数（`ParamAngleX/Y/Z`、`ParamEyeLOpen`、`ParamMouthOpenY`、`ParamBreath`、`ParamHairFront` 等）和物理，导出 `.moc3` + `.model3.json` + 纹理 + 动作（`.motion3.json`）+ 表情（`.exp3.json`）。
 
-### 3. 授权（需要你确认）
+### 3. 授权
 
-- 商用的 Live2D 游戏需要与 Live2D 公司签 **Cubism SDK 发行许可**（Cubism SDK Release License）。按 Live2D 官网的规定，小规模事业者（年营业额低于一定金额）可能免费，以上需要付费。具体金额和条件请以 Live2D 官网最新条款为准。
-- Cubism Editor 本身也有 FREE / PRO 版本的区别，商业项目需要确认使用的版本是否允许。
+依据 Live2D 官方的 [SDK 发行许可](https://www.live2d.com/en/sdk/license/) 与 [事业规模的判定](https://help.live2d.com/en/sdk/sdk_007/)（2026-11 查阅；正式发售前请再次确认最新条款）：
+
+- **最近一个年度的销售额低于 1000 万日元**的个人 / 小规模事业者，发布使用 Cubism SDK 的作品**不需要签订 SDK 发行许可，也不需要付费**。
+- 销售额按**整个事业**计算（不是只算这款游戏）；业务实际由其他公司运营时，按该运营公司的年销售额判定。
+- 规模按最近的年度销售额判定：如果之后销售额达到 1000 万日元以上，需要签订发行许可（时间点与费用以官方条款为准）。
+- 例外：包含「可扩展应用」（例如可以导入模型的虚拟形象系统）的作品不适用豁免。《汐声》不属于这种情况。
+- Cubism Editor（制作模型的软件）是另一份授权：年销售额 1000 万日元以上的商用需要 PRO 版。外包给模型师时，由模型师按其自身情况选择版本。
 
 ### 4. 程序接入（我可以做）
 
