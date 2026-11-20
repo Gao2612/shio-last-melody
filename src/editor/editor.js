@@ -20,7 +20,7 @@ const fmtB = b => (Math.round(b * 1000) / 1000).toString();
 const fmtT = s => { const m = Math.floor(Math.max(0, s) / 60), x = Math.max(0, s) - m * 60; return `${m}:${x.toFixed(2).padStart(5, '0')}`; };
 const desk = window.shioDesktop?.charts?.available ? window.shioDesktop.charts : null;
 const fileName = (id, diff) => `${id}.${diff}.chart.json`;
-const BASE = { gutter:104, skyW:300, gap:26, laneW:80, padTop:34, padBottom:40 }, G = { ...BASE };
+const BASE = { gutter:104, wave:64, skyW:300, gap:26, laneW:80, padTop:34, padBottom:40 }, G = { ...BASE };
 const LANE_COL = ['#4ac6ef', '#4ac6ef', '#59d8ff', '#59d8ff'];
 
 // =====================================================================
@@ -51,7 +51,7 @@ function setDoc(stageIndex, diff, file, source){
     timing:normTiming(file.timing, s.bpm), sections:(file.sections || []).map(x => ({ beat:+x.beat, energy:+x.energy })), notes:withIds(file.notes || []) };
   sel = new Set(); undo = []; redo = []; savedSnap = snapshot(); playhead = 0; scroll = -1;
   $('selStage').value = stageIndex; $('selDiff').value = diff;
-  changed();
+  changed(); loadWave();
 }
 async function loadStage(stageIndex, diff){
   stopPlayback();
@@ -165,10 +165,10 @@ function resize(){
   W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const k = clamp((W - 200) / (BASE.gutter + BASE.skyW + BASE.gap + BASE.laneW * 4), .8, 1.7);   // 宽屏时放大列宽
   G.skyW = Math.round(BASE.skyW * k); G.laneW = Math.round(BASE.laneW * k);
-  ox = Math.max(8, Math.round((W - 120 - (G.gutter + G.skyW + G.gap + G.laneW * 4)) / 2));
+  ox = Math.max(8, Math.round((W - 120 - (G.gutter + G.wave + G.skyW + G.gap + G.laneW * 4)) / 2));
   draw();
 }
-const skyL = () => ox + G.gutter, laneL = () => ox + G.gutter + G.skyW + G.gap;
+const waveL = () => ox + G.gutter, skyL = () => ox + G.gutter + G.wave, laneL = () => ox + G.gutter + G.wave + G.skyW + G.gap;
 const yOf = b => H - G.padBottom - (b - scroll) * ppb;
 const bOf = y => scroll + (H - G.padBottom - y) / ppb;
 const xOfSky = x => skyL() + (x + 1) / 2 * G.skyW;
@@ -188,6 +188,17 @@ function draw(){
   if (!doc || !W) return;
   const b0 = bOf(H), b1 = bOf(0), sl = skyL(), ll = laneL(), right = ll + G.laneW * 4;
   c.fillStyle = '#0b0f18'; c.fillRect(0, 0, W, H);
+  // 波形（正式乐曲或载入的本地音频）：每一行像素对应的时间段内的峰值
+  const wl = waveL();
+  c.fillStyle = 'rgba(143,208,239,.05)'; c.fillRect(wl, 0, G.wave - 6, H);
+  if (wave){
+    c.fillStyle = 'rgba(143,208,239,.55)';
+    for (let y = 0; y < H; y += 2){
+      const t0 = tm.timeOf(bOf(y + 2)), t1 = tm.timeOf(bOf(y)); if (t1 < 0 || t0 > wave.dur) continue;
+      let pk = 0; for (let i = Math.max(0, Math.floor(t0 / WAVE_STEP)), e = Math.min(wave.peaks.length - 1, Math.ceil(t1 / WAVE_STEP)); i <= e; i++) if (wave.peaks[i] > pk) pk = wave.peaks[i];
+      const w = (G.wave - 10) * pk / wave.max; c.fillRect(wl + (G.wave - 6 - w) / 2, y, Math.max(1, w), 2);
+    }
+  } else { c.save(); c.translate(wl + (G.wave - 6) / 2, H / 2); c.rotate(-Math.PI / 2); c.fillStyle = '#4a5768'; c.font = '12px system-ui'; c.textAlign = 'center'; c.fillText('合成音频（无波形）· 「载入音频」可显示波形', 0, 4); c.restore(); }
   // 列背景
   c.fillStyle = 'rgba(255,122,200,.05)'; c.fillRect(sl, 0, G.skyW, H);
   for (let l = 0; l < 4; l++){ c.fillStyle = l % 2 ? 'rgba(110,190,255,.045)' : 'rgba(110,190,255,.075)'; c.fillRect(ll + l * G.laneW, 0, G.laneW, H); }
@@ -372,6 +383,27 @@ function hintText(reg, beat){
 }
 
 // =====================================================================
+// 波形
+// =====================================================================
+const WAVE_STEP = .005;   // 5 ms 一格
+let wave = null;
+function setWave(buf){
+  if (!buf){ wave = null; updateAudioTag(); draw(); return; }
+  const n = Math.ceil(buf.duration / WAVE_STEP), peaks = new Float32Array(n), sr = buf.sampleRate, ch = [];
+  for (let k = 0; k < buf.numberOfChannels; k++) ch.push(buf.getChannelData(k));
+  const step = Math.max(1, Math.floor(sr * WAVE_STEP)); let max = 1e-6;
+  for (let i = 0; i < n; i++){ let pk = 0; const a = i * step, e = Math.min(ch[0].length, a + step); for (const d of ch) for (let j = a; j < e; j += 4){ const v = Math.abs(d[j]); if (v > pk) pk = v; } peaks[i] = pk; if (pk > max) max = pk; }
+  wave = { peaks, max, dur:buf.duration }; updateAudioTag(); draw();
+}
+function updateAudioTag(){
+  const src = Au.musicSource(doc.stageId), el = $('audioTag');
+  el.textContent = { file:'正式乐曲文件', local:'本地音频（仅编辑器）', synth:'合成音频' }[src]; el.className = `ed-source ${src === 'synth' ? 'placeholder' : 'official'}`;
+}
+function loadWave(){ Au.musicBuffer(stageLike()).then(setWave).catch(() => setWave(null)); }
+/** 第一个明显声音（峰值的 15%）出现的时刻 */
+function firstOnset(){ if (!wave) return null; const th = wave.max * .15; for (let i = 0; i < wave.peaks.length; i++) if (wave.peaks[i] >= th) return i * WAVE_STEP; return null; }
+
+// =====================================================================
 // 回放（合成乐曲 + 节拍器 + 打击音）
 // =====================================================================
 let pb = null;
@@ -522,6 +554,16 @@ $('btnOpen').onclick = () => $('fileIn').click();
 $('fileIn').onchange = () => { const f = $('fileIn').files[0]; if (f) openFile(f); $('fileIn').value = ''; };
 $('btnPlay').onclick = () => (pb ? stopPlayback() : startPlayback());
 $('btnTest').onclick = startTest;
+$('btnAudio').onclick = () => $('audioIn').click();
+$('audioIn').onchange = async () => {
+  const f = $('audioIn').files[0]; $('audioIn').value = ''; if (!f) return;
+  try { stopPlayback(); const buf = await Au.overrideMusic(doc.stageId, await f.arrayBuffer()); setWave(buf); toast(`已载入 ${f.name}（${fmtT(buf.duration)}）。正式使用请放到 assets/music/${doc.stageId}.ogg 并运行 npm run manifest`, 6000); }
+  catch (e){ toast(`无法解码这个音频文件：${e.message || e}`, 5000); }
+};
+$('btnAutoOffset').onclick = () => {
+  const t = firstOnset(); if (t == null) return toast('没有波形：请先载入音频，或把乐曲文件放进 assets/music/');
+  const ms = Math.round(t * 1000); edit(() => { doc.timing.offsetMs = ms; }); toast(`Offset 设为 ${ms} ms（第一个声音的位置）。请用回放 + 节拍器确认`);
+};
 $('selSnap').onchange = () => { div = Number($('selSnap').value); renderProps(); draw(); cv.focus(); };
 $('selXSnap').onchange = () => { xSnap = Number($('selXSnap').value); cv.focus(); };
 $('zoom').oninput = () => { const mid = bOf(H / 2); ppb = Number($('zoom').value); scroll = mid - (H / 2 - G.padBottom) / ppb; clampScroll(); draw(); };

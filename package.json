@@ -1,7 +1,7 @@
 {
   "name": "shio-last-melody",
   "productName": "汐声 SHIO",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "汐声 SHIO · Last Melody —— 现代都市剧情向音乐游戏",
   "main": "desktop/main.cjs",
@@ -16,9 +16,13 @@
     "dist": "electron-builder --publish never",
     "dist:win": "npm run predist && electron-builder --win --publish never",
     "dist:mac": "npm run predist && electron-builder --mac --publish never",
-    "dist:linux": "npm run predist && electron-builder --linux --publish never"
+    "dist:linux": "npm run predist && electron-builder --linux --publish never",
+    "dist:steam": "npm run predist && electron-builder --dir --win --linux --publish never",
+    "fonts": "node tools/build-fonts.cjs"
   },
   "devDependencies": {
+    "@fontsource/noto-sans-sc": "5.1.1",
+    "@fontsource/noto-serif-sc": "5.1.1",
     "electron": "33.2.1",
     "electron-builder": "25.1.8"
   },
@@ -28,18 +32,35 @@
     "executableName": "ShioLastMelody",
     "artifactName": "ShioLastMelody-${version}-${os}-${arch}.${ext}",
     "copyright": "© Shio Project",
-    "directories": { "output": "release", "buildResources": "build" },
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
     "files": [
       "index.html",
       "src/**/*",
       "!src/editor/**",
       "assets/**/*",
       "desktop/**/*",
+      "steam/steam.json",
       "package.json"
     ],
     "asar": true,
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png"
     },
     "nsis": {
@@ -52,15 +73,47 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
       "category": "public.app-category.music-games",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false
     },
     "linux": {
-      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "tar.gz", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "category": "Game",
       "icon": "build/icon.png",
       "synopsis": "剧情向音乐游戏"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ]
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
   }
 }

@@ -24,7 +24,15 @@ const ARC_W = 1.5;                // arc 坐标 → 世界坐标
 const WIN = { pure:.075, far:.145, good:.24 };
 const ZF = 10, CAM_H = 1.55, SKY = 1.0, LEAD = 1.6;
 const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];   // 天顶 / 地平线光 / 轨道边线 / 强调
-const LANE_KEYS = ['d', 'f', 'j', 'k'];
+/** 默认按键（可在设置中改键；值为 KeyboardEvent.key 的小写） */
+const DEFAULT_KEYS = Object.freeze({ lanes:['d', 'f', 'j', 'k'], sky:' ', arc:'a', arcLeft:'arrowleft', arcRight:'arrowright' });
+const KEY_NAMES = { ' ':'空格', arrowleft:'←', arrowright:'→', arrowup:'↑', arrowdown:'↓', shift:'Shift', control:'Ctrl', alt:'Alt', enter:'Enter', backspace:'Backspace', tab:'Tab' };
+const keyName = (k) => { const n = KEY_NAMES[k]; if (n) return root.ShioI18n ? root.ShioI18n.t(n) : n; return k.length === 1 ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1); };
+function normKeys(k){
+  const d = DEFAULT_KEYS, ok = (v) => typeof v === 'string' && v.length > 0 && v.length < 20;
+  const lanes = Array.isArray(k?.lanes) && k.lanes.length === 4 && k.lanes.every(ok) ? k.lanes.map(x => x.toLowerCase()) : [...d.lanes];
+  return { lanes, sky:ok(k?.sky) ? k.sky.toLowerCase() : d.sky, arc:ok(k?.arc) ? k.arc.toLowerCase() : d.arc, arcLeft:ok(k?.arcLeft) ? k.arcLeft.toLowerCase() : d.arcLeft, arcRight:ok(k?.arcRight) ? k.arcRight.toLowerCase() : d.arcRight };
+}
 function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 
 class RhythmEngine{
@@ -32,7 +40,7 @@ class RhythmEngine{
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.active = false; this.keyHeld = new Set(); this.pointerLane = -1; this.pointerSky = false;
     this.pauseSince = 0; this.pauseDuration = 0; this.raf = 0; this.fx = []; this.theme = THEME;
-    this.settings = { ...DEFAULTS }; this.elapsed = 0; this.approach = 2.1; this.beatSec = .5; this.energy = .5;
+    this.settings = { ...DEFAULTS }; this.keys = normKeys(null); this.elapsed = 0; this.approach = 2.1; this.beatSec = .5; this.energy = .5;
     this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null;
     let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     this.stars = Array.from({ length:90 }, () => [r(), r() * .29, .6 + r() * 1.4, r() * 6.28]);
@@ -40,12 +48,13 @@ class RhythmEngine{
     this.onKeyDown = e => {
       if (!this.active || this.pauseSince) return;
       const key = e.key.toLowerCase();
-      if (['d', 'f', 'j', 'k', 'a', ' ', 'arrowleft', 'arrowright'].includes(key)) e.preventDefault();
+      const K = this.keys, bound = [...K.lanes, K.sky, K.arc, K.arcLeft, K.arcRight];
+      if (bound.includes(key)) e.preventDefault();
       if (this.keyHeld.has(key)) return;
       this.keyHeld.add(key);
-      const lane = LANE_KEYS.indexOf(key);
-      if (lane >= 0) this.press('ground', lane); else if (key === ' ') this.press('sky'); else if (key === 'a') this.grabArc();
-      else if (key === 'arrowleft' || key === 'arrowright') this.cursorSrc = 'key';
+      const lane = K.lanes.indexOf(key);
+      if (lane >= 0) this.press('ground', lane); else if (key === K.sky) this.press('sky'); else if (key === K.arc) this.grabArc();
+      else if (key === K.arcLeft || key === K.arcRight) this.cursorSrc = 'key';
     };
     this.onKeyUp = e => { this.keyHeld.delete(e.key.toLowerCase()); };
     this.onPointerDown = e => {
@@ -69,7 +78,7 @@ class RhythmEngine{
     root.addEventListener('resize', () => this.resize());
     this.resize();
   }
-  configure(settings){ this.settings = { ...DEFAULTS, ...settings }; }
+  configure(settings){ this.settings = { ...DEFAULTS, ...settings }; this.keys = normKeys(settings && settings.keys); }
   resize(){
     const r = this.canvas.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
@@ -103,6 +112,7 @@ class RhythmEngine{
     this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false;
     this.actx = null; this.song = null; this.latency = 0;
     const A = root.ShioAudio, ctx = A && A.gameCtx ? A.gameCtx() : null;
+    if (A && A.prepare){ try { await Promise.race([A.prepare(stage), new Promise(r => setTimeout(r, 5000))]); } catch {} if (!this.active) return; }   // 正式乐曲文件（最多等 5 秒，否则用合成）
     if (ctx){
       try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 500))]); } catch {}
       if (ctx.state === 'running'){
@@ -131,9 +141,9 @@ class RhythmEngine{
 
   // ---------- 输入与判定 ----------
   get pad(){ return root.ShioInput?.held || null; }
-  laneHeld(l){ return this.keyHeld.has(LANE_KEYS[l]) || this.pointerLane === l || !!this.pad?.lanes?.[l]; }
-  get arcHeld(){ return this.keyHeld.has('a') || this.pointerSky || !!this.pad?.arc; }
-  get skyHeld(){ return this.keyHeld.has(' ') || !!this.pad?.sky; }
+  laneHeld(l){ return this.keyHeld.has(this.keys.lanes[l]) || this.pointerLane === l || !!this.pad?.lanes?.[l]; }
+  get arcHeld(){ return this.keyHeld.has(this.keys.arc) || this.pointerSky || !!this.pad?.arc; }
+  get skyHeld(){ return this.keyHeld.has(this.keys.sky) || !!this.pad?.sky; }
   /** 屏幕横坐标（判定线处）→ arc 坐标 */
   screenToArc(px){ return clamp((px - this.width / 2) / (this.width * .15 * ARC_W), -1.2, 1.2); }
   /** 正在判定或即将开始（0.3 秒内）的音弧 */
@@ -145,7 +155,7 @@ class RhythmEngine{
     if (this.settings.autoplay || this.settings.arcAssist){ if (n) this.cursorX = T.arcXAt(n, t); return; }
     if (this.pointerSky && this.pointerX != null){ this.cursorX = this.pointerX; return; }
     if (pad?.arc){ this.cursorX = pad.stickX; this.cursorSrc = 'pad'; return; }
-    const dir = (this.keyHeld.has('arrowright') ? 1 : 0) - (this.keyHeld.has('arrowleft') ? 1 : 0);
+    const dir = (this.keyHeld.has(this.keys.arcRight) ? 1 : 0) - (this.keyHeld.has(this.keys.arcLeft) ? 1 : 0);
     if (dir) this.cursorX = clamp(this.cursorX + dir * ARC_KEY_SPEED * dt, -1.2, 1.2);
   }
   /** 当前时刻对应的乐段强度 */
@@ -344,9 +354,10 @@ class RhythmEngine{
 
     // 按键提示
     c.fillStyle = 'rgba(255,255,255,.7)'; c.textAlign = 'center'; c.font = `600 ${Math.max(11, Math.round(H * .02))}px system-ui`;
-    for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.6); c.fillText(LANE_KEYS[i].toUpperCase(), p[0], p[1] + H * .012); }
+    for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.6); c.fillText(keyName(this.keys.lanes[i]), p[0], p[1] + H * .012); }
     c.font = `500 ${Math.max(10, Math.round(H * .015))}px system-ui`; c.fillStyle = 'rgba(255,200,230,.75)'; c.textAlign = 'left';
-    c.fillText(this.settings.arcAssist ? '空格 · 天空音符　　按住 A · 音弧（辅助）' : '空格 · 天空音符　　按住 A + ← → · 音弧', s1[0] + W * .012, s1[1] + 4);
+    const K = this.keys, sk = keyName(K.sky), ak = keyName(K.arc), tr = root.ShioI18n ? root.ShioI18n.t : (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+    c.fillText(this.settings.arcAssist ? tr('{sky} · 天空音符　　按住 {arc} · 音弧（辅助）', { sky:sk, arc:ak }) : tr('{sky} · 天空音符　　按住 {arc} + {l} {r} · 音弧', { sky:sk, arc:ak, l:keyName(K.arcLeft), r:keyName(K.arcRight) }), s1[0] + W * .012, s1[1] + 4);
   }
 
   finish(){
@@ -364,6 +375,6 @@ class RhythmEngine{
     this.stop(); this.onComplete?.(result);
   }
 }
-RhythmEngine.LEAD = LEAD; RhythmEngine.WINDOWS = WIN;
+RhythmEngine.LEAD = LEAD; RhythmEngine.WINDOWS = WIN; RhythmEngine.DEFAULT_KEYS = DEFAULT_KEYS; RhythmEngine.keyName = keyName; RhythmEngine.normKeys = normKeys;
 root.RhythmEngine = RhythmEngine;
 })(window);

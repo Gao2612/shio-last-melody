@@ -1,23 +1,47 @@
 /*
- * 《汐声》AudioSystem · V0.3
- * - 两个 AudioContext：game（演奏用，暂停时整体 suspend，作为判定的主时钟）与 ui（界面音效 / 试听 / 环境音）。
- * - 乐曲、试听、音效、环境音全部由 WebAudio 即时合成，是【临时音频】，没有任何外部素材。
- * - 乐曲调度：用 setInterval 只做「提前排程」，每个音符都以 AudioContext.currentTime 为准写入；判定不依赖 setInterval。
- * - 拍 → 时刻经由 ShioTiming.TimingMap（BPM 变化、谱面 Offset），与判定使用同一张时间表。
- * - BGM（标题 / 剧情）：按进度变化的合成循环，走 ui 上下文；bgm(id) 切换时交叉淡入淡出。
+ * 《汐声》AudioSystem · V0.5
+ *
+ * 上下文：game（演奏用，暂停时整体 suspend，作为判定的主时钟）与 ui（界面音效 / 试听 / BGM / 环境音 / 语音）。
+ * 音量总线：每个上下文都有 master → { music, bgm, sfx, voice } 五级；设置页的五个滑杆直接对应。环境音走 bgm 总线。
+ *
+ * 正式音频（ENGINE-003）：只加载素材清单（assets/manifest.js）里登记过的文件，所以缺素材时不会出现 404。
+ *   assets/music/{stageId}.ogg|m4a|mp3|wav   乐曲。第 0 拍在文件中的时刻 = 谱面的 offsetMs
+ *   assets/bgm/{id}.*                          BGM（循环），id 见 BGM_IDS
+ *   assets/sfx/{name}.*                        音效：ui_ok ui_back ui_page ui_warn ui_rank ui_move hit_tap hit_sky hit_hold amb_sea amb_rain
+ *   assets/voice/{id}.*                        语音（剧情事件的 voice 字段）
+ * 没有文件时一律回退到即时合成的【临时音频】。
+ *
+ * 排程：合成乐曲用 setInterval 只做「提前排程」，每个音符都以 AudioContext.currentTime 为准写入；
+ *       文件乐曲用 AudioBufferSourceNode.start(when, offset)，与判定共用同一张 TimingMap。
  */
 (function(root){
 'use strict';
 const AC = root.AudioContext || root.webkitAudioContext;
-let ui = null, game = null, volume = .8, noiseBuf = new WeakMap();
+const BUSES = ['music', 'bgm', 'sfx', 'voice'];
+let ui = null, game = null, noiseBuf = new WeakMap();
+const vol = { master:.8, music:1, bgm:.7, sfx:.8, voice:1 };
+const buses = new WeakMap();   // ctx → { master, music, bgm, sfx, voice }
 const semi = (n) => 220 * Math.pow(2, n / 12);
+const clamp01 = (v, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : d; };
+
 function getCtx(which){
   if (!AC) return null;
   try {
-    if (which === 'game'){ game = game || new AC({ latencyHint:'interactive' }); return game; }
-    ui = ui || new AC(); if (ui.state === 'suspended') ui.resume().catch(() => {}); return ui;
+    if (which === 'game'){ if (!game){ game = new AC({ latencyHint:'interactive' }); wire(game); } return game; }
+    if (!ui){ ui = new AC(); wire(ui); }
+    if (ui.state === 'suspended') ui.resume().catch(() => {});
+    return ui;
   } catch { return null; }
 }
+function wire(ctx){
+  const m = ctx.createGain(); m.gain.value = vol.master; m.connect(ctx.destination);
+  const b = { master:m };
+  for (const k of BUSES){ const g = ctx.createGain(); g.gain.value = vol[k]; g.connect(m); b[k] = g; }
+  buses.set(ctx, b);
+}
+const bus = (ctx, k) => (buses.get(ctx) || {})[k] || ctx.destination;
+const audible = (k) => vol.master > 0 && vol[k] > 0;
+
 function noise(ctx){
   let b = noiseBuf.get(ctx);
   if (!b){ b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noiseBuf.set(ctx, b); }
@@ -35,22 +59,46 @@ function hiss(ctx, dest, t, dur, amp, freq = 7000){
   g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + .02);
 }
+function fadeOut(gainNode, ctx, fade){
+  const now = ctx.currentTime;
+  try { gainNode.gain.cancelScheduledValues(now); gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, .0001), now); gainNode.gain.exponentialRampToValueAtTime(.0001, now + fade); } catch {}
+  setTimeout(() => { try { gainNode.disconnect(); } catch {} }, fade * 1000 + 400);
+}
 
-/** 一首歌的合成器：start(起始音频时刻, 起始拍) 之后按音频时钟排程。 */
-class Song {
+// ---------------------------------------------------------------- 正式音频文件
+const EXT = ['ogg', 'm4a', 'mp3', 'wav'];
+const manifest = () => new Set(Array.isArray(root.SHIO_ASSET_MANIFEST) ? root.SHIO_ASSET_MANIFEST : []);
+function fileFor(dir, id){ if (!id) return null; const m = manifest(); for (const e of EXT){ const p = `assets/${dir}/${id}.${e}`; if (m.has(p)) return p; } return null; }
+const loading = new Map(), ready = new Map();   // path → Promise / AudioBuffer|null
+function load(path){
+  if (!path) return Promise.resolve(null);
+  if (!loading.has(path)) loading.set(path, (async () => {
+    try {
+      const ctx = getCtx('ui') || getCtx('game'); if (!ctx || typeof fetch !== 'function') throw new Error('no audio');
+      const r = await fetch(path); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+      ready.set(path, buf); return buf;
+    } catch (e){ ready.set(path, null); console.warn(`[audio] 无法载入 ${path}，改用合成音频：${e.message || e}`); return null; }
+  })());
+  return loading.get(path);
+}
+const overrides = new Map();   // 编辑器载入的本地乐曲：stageId → AudioBuffer
+const buffer = (dir, id) => { if (dir === 'music' && overrides.has(id)) return overrides.get(id); const p = fileFor(dir, id); return p ? ready.get(p) || null : null; };
+
+/** 合成乐曲：start(when, fromBeat)，when = 第 fromBeat 拍响起的音频时刻 */
+class SynthSong {
   constructor(ctx, stage, opts = {}){
-    this.ctx = ctx; this.stage = stage; this.loop = opts.loop || null; this.timer = 0;
+    this.ctx = ctx; this.stage = stage; this.loop = opts.loop || null; this.timer = 0; this.kind = 'synth';
     this.tm = root.ShioTiming ? root.ShioTiming.TimingMap.of(stage) : null;
     this.beatSec = 60 / stage.bpm;
-    this.out = ctx.createGain(); this.out.gain.value = 0; this.out.connect(ctx.destination);
-    this.level = (opts.level ?? 1) * volume;
+    this.out = ctx.createGain(); this.out.gain.value = 0; this.out.connect(bus(ctx, 'music'));
+    this.level = opts.level ?? 1;
   }
   start(t0, fromBeat = 0, fadeIn = .02){
     this.t0 = t0; this.next = fromBeat; this.offset = fromBeat;
     this.out.gain.cancelScheduledValues(0); this.out.gain.setValueAtTime(.0001, this.ctx.currentTime); this.out.gain.exponentialRampToValueAtTime(Math.max(this.level, .0002), Math.max(t0, this.ctx.currentTime) + fadeIn);
     this.pump(); this.timer = setInterval(() => this.pump(), 25);
   }
-  /** 第 n 个被排程的拍 → 音频时刻 */
   timeOf(k){ return this.tm ? this.t0 + this.tm.timeOf(k) - this.tm.timeOf(this.offset) : this.t0 + (k - this.offset) * this.beatSec; }
   pump(){
     const ctx = this.ctx; if (ctx.state !== 'running') return;
@@ -66,24 +114,36 @@ class Song {
     const bar = Math.floor(b / 4) % 4, inBar = b % 4, root = [0, -4, 3, -2][bar] + key, third = bar === 0 ? 3 : 4;
     if (inBar === 0) [0, third, 7, 12].forEach((n, i) => tone(ctx, d, t, semi(root + n), bs * 4.1, .028 - i * .003, 'triangle', .35));
     if (inBar % 2 === 0) tone(ctx, d, t, semi(root - 24), bs * 1.6, .11, 'triangle', .01);
-    const m = s.melody[b % s.melody.length] + key + 12;
+    const m = (s.melody || [0])[b % (s.melody || [0]).length] + key + 12;
     tone(ctx, d, t, semi(m), bs * .95, b % 4 === 0 ? .09 : .06, 'sine', .012);
     tone(ctx, d, t + bs * .5, semi(m + (b % 2 ? 7 : 12)), bs * .4, .018, 'sine', .01);
     if (lvl >= 2){ if (inBar % 2 === 0) tone(ctx, d, t, 130, .16, .2, 'sine', .004, 42); hiss(ctx, d, t + bs * .5, .05, .03); }
     if (lvl >= 3){ hiss(ctx, d, t, .04, .018); if (inBar % 2 === 1){ hiss(ctx, d, t, .12, .07, 1800); tone(ctx, d, t, 190, .1, .05, 'triangle', .003, 120); } }
     if (lvl >= 4) hiss(ctx, d, t + bs * .25, .03, .012);
   }
-  stop(fade = .25){
-    clearInterval(this.timer); const now = this.ctx.currentTime;
-    try { this.out.gain.cancelScheduledValues(now); this.out.gain.setValueAtTime(Math.max(this.out.gain.value, .0001), now); this.out.gain.exponentialRampToValueAtTime(.0001, now + fade); } catch {}
-    setTimeout(() => { try { this.out.disconnect(); } catch {} }, fade * 1000 + 400);
-  }
+  stop(fade = .25){ clearInterval(this.timer); fadeOut(this.out, this.ctx, fade); }
 }
 
-/**
- * BGM：慢速分解和弦 + 长音铺底，按 id 改变调式、速度与音色。全部是临时合成音乐（ASSET_TODO E2）。
- * 正式 BGM 到位后，在这里改为播放 assets/bgm/{id}.ogg 即可，调用方不需要改动。
- */
+/** 文件乐曲：同样的 start(when, fromBeat) 接口。文件中的时刻 = TimingMap.timeOf(拍)（含 offsetMs） */
+class FileSong {
+  constructor(ctx, stage, buf, opts = {}){
+    this.ctx = ctx; this.stage = stage; this.buf = buf; this.kind = 'file'; this.loop = opts.loop || null;
+    this.tm = root.ShioTiming.TimingMap.of(stage);
+    this.out = ctx.createGain(); this.out.gain.value = 0; this.out.connect(bus(ctx, 'music')); this.level = opts.level ?? 1;
+  }
+  start(when, fromBeat = 0, fadeIn = .02){
+    const ctx = this.ctx, src = this.src = ctx.createBufferSource(); src.buffer = this.buf; src.connect(this.out);
+    let pos = this.tm.timeOf(fromBeat), at = Math.max(when, ctx.currentTime);
+    if (pos < 0){ at += -pos; pos = 0; }   // 第 fromBeat 拍在文件开头之前（负 Offset）
+    if (this.loop){ src.loop = true; src.loopStart = Math.max(0, this.tm.timeOf(this.loop[0])); src.loopEnd = Math.min(this.buf.duration, this.tm.timeOf(this.loop[1])); }
+    this.out.gain.setValueAtTime(.0001, ctx.currentTime); this.out.gain.exponentialRampToValueAtTime(Math.max(this.level, .0002), at + fadeIn);
+    src.start(at, Math.min(pos, Math.max(0, this.buf.duration - .01)));
+  }
+  stop(fade = .25){ fadeOut(this.out, this.ctx, fade); const s = this.src; setTimeout(() => { try { s && s.stop(); } catch {} }, fade * 1000 + 300); }
+}
+
+// ---------------------------------------------------------------- BGM
+/** 合成 BGM：慢速分解和弦 + 长音铺底（临时音乐，ASSET_TODO E2）。有 assets/bgm/{id}.* 时改为播放文件。 */
 const BGM = {
   morning:{ bpm:76, key:0,  prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]], lead:[12,16,19,16], wave:'triangle', lvl:.9 },
   daily:  { bpm:84, key:2,  prog:[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]], lead:[16,14,12,19], wave:'triangle', lvl:.9 },
@@ -95,13 +155,15 @@ const BGM = {
 };
 class Bgm {
   constructor(ctx, id){
-    this.ctx = ctx; this.id = id; this.p = BGM[id]; this.k = 0; this.timer = 0;
-    this.out = ctx.createGain(); this.out.gain.value = .0001; this.out.connect(ctx.destination);
+    this.ctx = ctx; this.id = id; this.p = BGM[id]; this.k = 0; this.timer = 0; this.started = false;
+    this.out = ctx.createGain(); this.out.gain.value = .0001; this.out.connect(bus(ctx, 'bgm'));
   }
   start(){
-    const ctx = this.ctx, now = ctx.currentTime; this.t = now + .15;
-    this.out.gain.setValueAtTime(.0001, now); this.out.gain.exponentialRampToValueAtTime(Math.max(.0002, .55 * volume * this.p.lvl), now + 2.5);
-    this.pump(); this.timer = setInterval(() => this.pump(), 60);
+    if (this.started) return; this.started = true;
+    const ctx = this.ctx, now = ctx.currentTime, buf = buffer('bgm', this.id);
+    this.out.gain.setValueAtTime(.0001, now); this.out.gain.exponentialRampToValueAtTime(buf ? 1 : .55 * this.p.lvl, now + 2.5);
+    if (buf){ const s = this.src = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(this.out); s.start(now + .05); return; }
+    this.t = now + .15; this.pump(); this.timer = setInterval(() => this.pump(), 60);
   }
   pump(){
     const ctx = this.ctx; if (ctx.state !== 'running') return;
@@ -115,20 +177,50 @@ class Bgm {
       this.t += bs; this.k++;
     }
   }
-  stop(fade = 1.2){
-    clearInterval(this.timer); const now = this.ctx.currentTime;
-    try { this.out.gain.cancelScheduledValues(now); this.out.gain.setValueAtTime(Math.max(this.out.gain.value, .0001), now); this.out.gain.exponentialRampToValueAtTime(.0001, now + fade); } catch {}
-    setTimeout(() => { try { this.out.disconnect(); } catch {} }, fade * 1000 + 400);
-  }
+  stop(fade = 1.2){ clearInterval(this.timer); fadeOut(this.out, this.ctx, fade); const s = this.src; if (s) setTimeout(() => { try { s.stop(); } catch {} }, fade * 1000 + 300); }
 }
 
-let preview = null, amb = null, ambId = null, bgm = null, bgmId = null;
+/** 播放一个已载入的音效文件；没有文件返回 false（调用方回退到合成） */
+function playFile(ctx, dir, id, busName, t, gain = 1){
+  const buf = buffer(dir, id); if (!buf) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = gain; s.connect(g); g.connect(bus(ctx, busName)); s.start(t ?? ctx.currentTime);
+  return true;
+}
+function hitSound(ctx, t, kind){
+  const d = bus(ctx, 'sfx'), name = kind === 'sky' ? 'hit_sky' : kind === 'arc' || kind === 'hold' ? 'hit_hold' : 'hit_tap';
+  if (playFile(ctx, 'sfx', name, 'sfx', t)) return;
+  if (kind === 'sky') tone(ctx, d, t, 1760, .07, .05, 'triangle', .002);
+  else if (kind === 'arc' || kind === 'hold') tone(ctx, d, t, 990, .16, .04, 'sine', .004, 1480);
+  else { tone(ctx, d, t, 1180, .05, .06, 'triangle', .002); hiss(ctx, d, t, .025, .03, 5000); }
+}
+
+let preview = null, amb = null, ambId = null, bgm = null, bgmId = null, voice = null;
+const SFX_FILES = ['ui_ok', 'ui_back', 'ui_page', 'ui_warn', 'ui_rank', 'ui_move', 'hit_tap', 'hit_sky', 'hit_hold', 'amb_sea', 'amb_rain'];
 const api = {
-  get volume(){ return volume; },
-  setVolume(v){ volume = Math.max(0, Math.min(1, Number(v) || 0)); if (amb) amb.gain.gain.setTargetAtTime(.05 * volume, amb.ctx.currentTime, .2); if (bgm) bgm.out.gain.setTargetAtTime(Math.max(.0001, .55 * volume * bgm.p.lvl), bgm.ctx.currentTime, .2); },
-  BGM_IDS:Object.keys(BGM),
+  BUSES:['master', ...BUSES], BGM_IDS:Object.keys(BGM), SFX_FILES,
+  get volume(){ return vol.master; },
+  get volumes(){ return { ...vol }; },
+  /** 兼容 V0.4：只设总音量 */
+  setVolume(v){ api.setVolumes({ master:v }); },
+  /** { master, music, bgm, sfx, voice }，各 0..1 */
+  setVolumes(v = {}){
+    for (const k of api.BUSES) if (k in v) vol[k] = clamp01(v[k], vol[k]);
+    for (const ctx of [ui, game]){ const b = ctx && buses.get(ctx); if (!b) continue; for (const k of api.BUSES) b[k].gain.setTargetAtTime(vol[k], ctx.currentTime, .05); }
+  },
   get bgmId(){ return bgmId; },
-  /** BGM：id ∈ BGM_IDS，或 null 停止。相同 id 不会重新开始。试听时会被暂时压低。 */
+  /** 这一首用的是正式音频文件还是合成音频 */
+  musicSource(stageId){ return overrides.has(stageId) ? 'local' : fileFor('music', stageId) ? 'file' : 'synth'; },
+  /** 预载：乐曲 / BGM / 全部音效。游戏在进入选曲、标题时调用；失败时自动回退合成，不抛异常 */
+  prepare(stage){ const id = stage && stage.id; return overrides.has(id) ? Promise.resolve(overrides.get(id)) : load(fileFor('music', id)); },
+  prepareBgm(id){ return load(fileFor('bgm', id)); },
+  prepareSfx(){ return Promise.all(SFX_FILES.map(n => load(fileFor('sfx', n)))); },
+  /** 编辑器：取得乐曲的 AudioBuffer（没有文件时 null） */
+  async musicBuffer(stage){ return api.prepare(stage); },
+  /** 编辑器：用本地文件（ArrayBuffer）临时替换某首歌的乐曲，回放与试玩都会使用它；null 取消 */
+  async overrideMusic(stageId, arrayBuffer){
+    if (!arrayBuffer){ overrides.delete(stageId); return null; }
+    const ctx = getCtx('ui') || getCtx('game'); const buf = await ctx.decodeAudioData(arrayBuffer); overrides.set(stageId, buf); return buf;
+  },
   bgm(id){
     if (id && !BGM[id]) id = null;
     if (id === bgmId) return; bgmId = id;
@@ -136,59 +228,74 @@ const api = {
     const ctx = getCtx('ui'); if (!id || !ctx) return;
     const b = new Bgm(ctx, id); bgm = b;
     const go = () => { if (bgm === b) b.start(); };
-    if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
+    api.prepareBgm(id).then(() => { if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {}); });
   },
   gameCtx(){ return getCtx('game'); },
   /** 用户的第一次点击 / 按键时调用，解锁浏览器的自动播放限制 */
-  unlock(){ const c = getCtx('ui'); if (c && bgm && !bgm.timer) c.resume().then(() => { if (bgm && !bgm.timer) bgm.start(); }).catch(() => {}); },
-  createSong(stage){ const ctx = getCtx('game'); return ctx ? new Song(ctx, stage) : null; },
+  unlock(){ const c = getCtx('ui'); api.prepareSfx(); if (c && bgm && !bgm.started) c.resume().then(() => { if (bgm && !bgm.started) bgm.start(); }).catch(() => {}); },
+  /** 演奏用乐曲：已预载的正式文件优先，否则合成 */
+  createSong(stage){
+    const ctx = getCtx('game'); if (!ctx) return null;
+    const buf = buffer('music', stage.id);
+    return buf ? new FileSong(ctx, stage, buf) : new SynthSong(ctx, stage);
+  },
   sfx(kind){
-    const ctx = getCtx('ui'); if (!ctx || ctx.state !== 'running' || volume <= 0) return;
-    const t = ctx.currentTime, d = ctx.destination, v = volume;
-    if (kind === 'ok'){ tone(ctx, d, t, 660, .12, .05 * v, 'sine', .005, 990); tone(ctx, d, t + .06, 1320, .14, .025 * v); }
-    else if (kind === 'back') tone(ctx, d, t, 520, .11, .04 * v, 'sine', .005, 380);
-    else if (kind === 'page'){ hiss(ctx, d, t, .09, .03 * v, 2500); tone(ctx, d, t, 880, .08, .02 * v); }
-    else if (kind === 'warn'){ tone(ctx, d, t, 220, .3, .06 * v, 'triangle'); tone(ctx, d, t + .02, 233, .3, .05 * v, 'triangle'); }
-    else if (kind === 'rank'){ [0, 4, 7, 12].forEach((n, i) => tone(ctx, d, t + i * .07, semi(n + 12), .5, .05 * v, 'triangle')); }
-    else tone(ctx, d, t, 1320, .035, .018 * v);
+    const ctx = getCtx('ui'); if (!ctx || ctx.state !== 'running' || !audible('sfx')) return;
+    if (playFile(ctx, 'sfx', `ui_${kind}`, 'sfx')) return;
+    const t = ctx.currentTime, d = bus(ctx, 'sfx');
+    if (kind === 'ok'){ tone(ctx, d, t, 660, .12, .05, 'sine', .005, 990); tone(ctx, d, t + .06, 1320, .14, .025); }
+    else if (kind === 'back') tone(ctx, d, t, 520, .11, .04, 'sine', .005, 380);
+    else if (kind === 'page'){ hiss(ctx, d, t, .09, .03, 2500); tone(ctx, d, t, 880, .08, .02); }
+    else if (kind === 'warn'){ tone(ctx, d, t, 220, .3, .06, 'triangle'); tone(ctx, d, t + .02, 233, .3, .05, 'triangle'); }
+    else if (kind === 'rank'){ [0, 4, 7, 12].forEach((n, i) => tone(ctx, d, t + i * .07, semi(n + 12), .5, .05, 'triangle')); }
+    else tone(ctx, d, t, 1320, .035, .018);
   },
   /** 演奏中的打击音（走 game 上下文，立即发声） */
-  hit(kind){
-    const ctx = game; if (!ctx || ctx.state !== 'running' || volume <= 0) return;
-    const t = ctx.currentTime, d = ctx.destination, v = volume;
-    if (kind === 'sky') tone(ctx, d, t, 1760, .07, .05 * v, 'triangle', .002);
-    else if (kind === 'arc' || kind === 'hold') tone(ctx, d, t, 990, .16, .04 * v, 'sine', .004, 1480);
-    else { tone(ctx, d, t, 1180, .05, .06 * v, 'triangle', .002); hiss(ctx, d, t, .025, .03 * v, 5000); }
-  },
+  hit(kind){ const ctx = game; if (!ctx || ctx.state !== 'running' || !audible('sfx')) return; hitSound(ctx, ctx.currentTime, kind); },
   /** 在指定音频时刻发出打击音（谱面编辑器的回放用） */
-  hitAt(ctx, t, kind){
-    const d = ctx.destination, v = volume; if (v <= 0) return;
-    if (kind === 'sky') tone(ctx, d, t, 1760, .07, .05 * v, 'triangle', .002);
-    else if (kind === 'arc' || kind === 'hold') tone(ctx, d, t, 990, .16, .04 * v, 'sine', .004, 1480);
-    else { tone(ctx, d, t, 1180, .05, .06 * v, 'triangle', .002); hiss(ctx, d, t, .025, .03 * v, 5000); }
-  },
-  click(ctx, t, accent){ tone(ctx, ctx.destination, t, accent ? 1500 : 1000, .05, .2 * volume, 'square', .001); },
+  hitAt(ctx, t, kind){ if (audible('sfx')) hitSound(ctx, t, kind); },
+  click(ctx, t, accent){ tone(ctx, bus(ctx, 'sfx'), t, accent ? 1500 : 1000, .05, .2, 'square', .001); },
   /** 试听：切歌时旧的淡出、新的淡入，不会叠在一起 */
   preview(stage){
     if (preview){ preview.stop(.3); preview = null; }
-    const ctx = getCtx('ui'); if (!stage || !ctx || volume <= 0) return;
-    const s = new Song(ctx, stage, { loop:[8, Math.min(24, stage.beats - 4)], level:.8 });
-    preview = s;
-    const go = () => { if (preview === s) s.start(ctx.currentTime + .12, 8, .6); };
-    if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
+    const ctx = getCtx('ui'); if (!stage || !ctx || !audible('music')) return;
+    const token = {}; preview = token;
+    api.prepare(stage).then(buf => {
+      if (preview !== token) return;
+      const loop = [8, Math.min(24, stage.beats - 4)];
+      const s = buf ? new FileSong(ctx, stage, buf, { loop, level:.8 }) : new SynthSong(ctx, stage, { loop, level:.8 });
+      preview = s;
+      const go = () => { if (preview === s) s.start(ctx.currentTime + .12, 8, .6); };
+      if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
+    });
   },
-  /** 环境音：'sea' | 'rain' | null */
+  /** 环境音：'sea' | 'rain' | null（有 assets/sfx/amb_{id}.* 时播放文件） */
   ambience(id){
     if (id === ambId) return; ambId = id;
     if (amb){ const a = amb; a.gain.gain.setTargetAtTime(.0001, a.ctx.currentTime, .3); setTimeout(() => { try { a.src.stop(); } catch {} }, 1500); amb = null; }
     const ctx = getCtx('ui'); if (!id || !ctx) return;
-    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), gain = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    const gain = ctx.createGain(); gain.gain.value = .0001; gain.connect(bus(ctx, 'bgm'));
+    const buf = buffer('sfx', `amb_${id}`);
+    if (buf){ const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain); src.start(); gain.gain.setTargetAtTime(.8, ctx.currentTime, .8); amb = { ctx, src, gain }; return; }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     src.buffer = noise(ctx); src.loop = true; f.type = id === 'rain' ? 'bandpass' : 'lowpass'; f.frequency.value = id === 'rain' ? 5200 : 520; f.Q.value = id === 'rain' ? .4 : .7;
-    gain.gain.value = .0001; gain.gain.setTargetAtTime((id === 'rain' ? .035 : .05) * volume, ctx.currentTime, .8);
-    lfo.frequency.value = id === 'rain' ? .31 : .12; lg.gain.value = id === 'rain' ? .006 : .03 * volume; lfo.connect(lg); lg.connect(gain.gain);
-    src.connect(f); f.connect(gain); gain.connect(ctx.destination); src.start(); lfo.start();
+    gain.gain.setTargetAtTime(id === 'rain' ? .035 : .05, ctx.currentTime, .8);
+    lfo.frequency.value = id === 'rain' ? .31 : .12; lg.gain.value = id === 'rain' ? .006 : .03; lfo.connect(lg); lg.connect(gain.gain);
+    src.connect(f); f.connect(gain); src.start(); lfo.start();
     amb = { ctx, src, gain };
-  }
+  },
+  /** 语音：assets/voice/{id}.*。新的一句会打断上一句；id 为 null 时停止。返回是否有文件 */
+  voice(id){
+    if (voice){ const v = voice; voice = null; fadeOut(v.g, v.ctx, .08); setTimeout(() => { try { v.s.stop(); } catch {} }, 200); }
+    const ctx = getCtx('ui'), p = fileFor('voice', id); if (!ctx || !p) return false;
+    load(p).then(buf => {
+      if (!buf) return;
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.connect(g); g.connect(bus(ctx, 'voice')); s.start();
+      voice = { s, g, ctx }; s.onended = () => { if (voice && voice.s === s) voice = null; };
+    });
+    return true;
+  },
+  hasVoice(id){ return !!fileFor('voice', id); }
 };
 root.ShioAudio = api;
 })(typeof window !== 'undefined' ? window : globalThis);

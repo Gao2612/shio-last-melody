@@ -6,8 +6,18 @@
 | 文件 / ファイル | 作者 / 作者 | 授权范围 / 許諾範囲 | 日期 / 日付 | 备注 / 備考 |
 |---|---|---|---|---|
 | （例）assets/cg/cg_prologue_meet.webp | 姓名・联系方式 | 可商用 / 可修改 / 非独占 / 署名 | 2026-12-01 | 源文件位置 |
+| assets/fonts/noto-serif-sc-*.woff2 | Google / Adobe（Noto Serif CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1：可商用、可嵌入、可再发布；不得单独出售字体 | 2026-11-19 | 许可证全文 assets/fonts/OFL-noto-serif-sc.txt |
+| assets/fonts/noto-sans-sc-*.woff2 | Google / Adobe（Noto Sans CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1 | 2026-11-19 | assets/fonts/OFL-noto-sans-sc.txt |
 
 ## 临时素材 / 仮素材
 
 仓库内现有的立绘 Rig、背景、封面（`src/character.js`、`src/assets.js`）与全部声音（`src/audio.js`）都是本项目代码即时绘制 / 合成的，不含任何第三方素材，随项目代码一同授权。它们是临时素材，不是正式素材。
 开发指示书附带的参考图（选曲界面、立体轨道）只用于参考构图与演出方向，没有被复制或放入仓库。
+
+## 程序库 / ライブラリ
+
+| 库 | 版本 | 许可证 | 用途 |
+|---|---|---|---|
+| Electron | 33.2.1 | MIT（含 Chromium 等，见发行包内 LICENSES.chromium.html） | 桌面版运行时 |
+| steamworks.js | 0.4.0 | MIT（内含 Valve Steamworks SDK 的动态库，按 Steamworks SDK 协议随游戏发布） | Steam 接入 |
+| electron-builder | 25.1.8 | MIT | 打包（只在构建时使用，不随游戏发布） |

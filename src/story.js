@@ -1,8 +1,17 @@
 /*
- * 《汐声》StoryEngine · V0.2
+ * 《汐声》StoryEngine · V0.5
  * 逐条执行 data.js 的剧情事件。文本 / 演技 / 镜头 / 音响是独立的事件通道，本引擎只负责时序，
- * 具体怎么画由传入的 fx（舞台接口）决定：fx.scene / sprite / cam / fade / shake / cg / amb / bgm / talk。
- * 「已读快进」只跳过读过的文本，遇到未读文本自动停止；演奏事件（play）永远不会被跳过。
+ * 具体怎么画由传入的 fx（舞台接口）决定：fx.scene / sprite / cam / fade / shake / cg / amb / bgm / voice / talk。
+ * 「已读快进」只跳过读过的文本，遇到未读文本或选项自动停止；演奏事件（play）永远不会被跳过。
+ *
+ * V0.5 追加（语法见 docs/STORY_SCRIPT.md）：
+ *   {t:'label', id}                         跳转目标
+ *   {t:'jump', to}                          无条件跳转
+ *   {t:'set', flag, value?, add?}           剧情变量（例如好感度）
+ *   {t:'if', flag, op?, value, goto}        条件跳转；op ∈ >= > <= < == !=（默认 >=）
+ *   {t:'choice', options:[{ text, goto?, set?:{flag:增量} }]}   选项
+ *   say / narr 的 voice 字段                 语音文件 id（assets/voice/{id}.*）
+ * 剧情变量只影响剧情演出与对白，【不会】传给 rules.js：周目、加速与结局判定只由 RunState 决定（有测试）。
  */
 (function(root){
 'use strict';
@@ -10,16 +19,26 @@ class StoryEngine {
   constructor(o){
     this.o = o; this.log = []; this.auto = false; this.skip = false; this.hidden = false;
     this.stage = null; this.index = 0; this.i = 0; this.line = null; this.typing = false; this.timers = { type:0, auto:0, wait:0, card:0 }; this.active = false;
+    this.choosing = false; this.replay = false; this.labels = {};
   }
+  get flags(){ return this.replay ? (this.replayFlags ||= {}) : this.o.flags(); }
+  jumpTo(label){ const k = this.labels[label]; if (k == null) throw new Error(`剧情脚本跳转到不存在的标签「${label}」（${this.stage.id}）`); this.i = k; }
+  test(ev){
+    const v = Number(this.flags[ev.flag] || 0), w = Number(ev.value || 0);
+    switch (ev.op || '>='){ case '>': return v > w; case '<=': return v <= w; case '<': return v < w; case '==': return v === w; case '!=': return v !== w; default: return v >= w; }
+  }
+  setFlag(flag, { value, add } = {}){ const f = this.flags; f[flag] = value != null ? value : Number(f[flag] || 0) + Number(add || 0); if (!this.replay) this.o.saveFlags?.(); }
   clearTimers(){ clearInterval(this.timers.type); clearTimeout(this.timers.auto); clearTimeout(this.timers.wait); clearTimeout(this.timers.card); this.typing = false; }
   stop(){ this.clearTimers(); this.active = false; this.o.fx.talk(false); this.setAuto(false); this.setSkip(false); this.setHidden(false); }
   setAuto(on){ this.auto = !!on; this.o.els.btnAuto.classList.toggle('on', this.auto); clearTimeout(this.timers.auto); if (this.auto && !this.typing && this.line) this.schedule(); }
   setSkip(on){ this.skip = !!on; this.o.els.btnSkip.classList.toggle('on', this.skip); if (this.skip && !this.typing && this.line) this.schedule(); }
   setHidden(on){ this.hidden = !!on; this.o.els.root.classList.toggle('ui-hidden', this.hidden); }
 
-  start(stage, index){
+  /** opts.replay：档案中的剧情回放（不写已读、不改剧情变量，遇到 play 时结束） */
+  start(stage, index, opts = {}){
     const e = this.o.els; this.stop();
-    Object.assign(this, { stage, index, i:0, line:null, active:true });
+    Object.assign(this, { stage, index, i:0, line:null, active:true, choosing:false, replay:!!opts.replay, replayFlags:opts.replay ? {} : null, labels:{} });
+    stage.story.forEach((ev, k) => { if (ev.t === 'label') this.labels[ev.id] = k; });
     e.text.textContent = ''; e.name.textContent = ''; e.dialog.classList.remove('done', 'narr'); e.dialog.classList.add('idle');
     this.o.fx.sprite(null); this.o.fx.cg(null); this.o.fx.cam({ zoom:1, x:0, y:0, ms:0 }); this.o.fx.fade('clear', 0);
     e.card.classList.add('show');
@@ -42,17 +61,39 @@ class StoryEngine {
         case 'char': fx.sprite({ expr:ev.expr, pose:ev.pose, outfit:ev.outfit }, ev.at); break;
         case 'hide': fx.sprite(null); break;
         case 'wait': if (!fast){ this.timers.wait = setTimeout(() => this.step(), ev.ms || 400); return; } break;
+        case 'label': break;
+        case 'jump': this.jumpTo(ev.to); break;
+        case 'set': this.setFlag(ev.flag, ev); break;
+        case 'if': if (this.test(ev)) this.jumpTo(ev.goto); break;
+        case 'choice': this.choose(ev, `${s.id}:${idx}`); return;
         case 'say': case 'narr': this.show(ev, `${s.id}:${idx}`); return;
-        case 'play': this.line = null; this.active = false; fx.talk(false); this.o.onPlay(this.index); return;
+        case 'play': this.line = null; this.active = false; fx.talk(false); fx.voice?.(null); if (this.replay) this.o.onReplayEnd?.(this.index); else this.o.onPlay(this.index); return;
       }
     }
   }
-  textOf(ev){ return ev.t === 'narr' ? ev.text : `「${ev.text}」`; }
+  /** 选项：停止自动 / 快进，等玩家选择。选择结果写入文本记录 */
+  choose(ev, key){
+    this.clearTimers(); this.line = null; this.choosing = true;
+    if (this.skip){ this.setSkip(false); this.o.toast('遇到选项，已停止快进'); }
+    this.o.fx.talk(false);
+    const opts = (ev.options || []).filter(o => !o.if || this.test(o.if));
+    this.o.choice(opts.map(o => o.text), (k) => {
+      if (!this.active || !this.choosing) return;
+      const o = opts[k]; this.choosing = false;
+      this.log.push({ who:null, text:`▸ ${o.text}`, choice:true }); if (this.log.length > 300) this.log.shift();
+      if (!this.replay) this.o.read.add(`${key}:${k}`), this.o.saveRead();
+      for (const [f, d] of Object.entries(o.set || {})) this.setFlag(f, { add:d });
+      if (o.goto) this.jumpTo(o.goto);
+      this.step();
+    });
+  }
+  textOf(ev){ const tx = root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text; return ev.t === 'narr' ? tx : (root.ShioI18n && !root.ShioI18n.lang.startsWith('zh') && root.ShioI18n.lang !== 'ja' ? `“${tx}”` : `「${tx}」`); }
   show(ev, key){
     const e = this.o.els, narr = ev.t === 'narr', who = ev.who === '@player' ? this.o.playerName() : ev.who, wasRead = this.o.read.has(key);
     this.line = { ev, key, wasRead, shio:ev.who === '汐' };
-    this.o.read.add(key); this.o.saveRead();
-    this.log.push({ who:narr ? null : who, text:ev.text }); if (this.log.length > 300) this.log.shift();
+    if (!this.replay){ this.o.read.add(key); this.o.saveRead(); }
+    this.o.fx.voice?.(ev.voice || null);
+    this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text }); if (this.log.length > 300) this.log.shift();
     e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr);
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');
     this.clearTimers();
@@ -70,7 +111,7 @@ class StoryEngine {
   }
   /** 点击 / Enter：正在打字 → 显示全文；已显示 → 下一句 */
   advance(){
-    if (!this.active || this.o.els.card.classList.contains('show')) return;
+    if (!this.active || this.choosing || this.o.els.card.classList.contains('show')) return;
     if (this.hidden){ this.setHidden(false); return; }
     if (this.typing){ this.o.els.text.textContent = this.textOf(this.line.ev); this.done(); return; }
     this.step();

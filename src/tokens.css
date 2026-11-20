@@ -40,3 +40,13 @@
   /* 焦点 */
   --focus:2px solid var(--c-sea);
 }
+
+/* V0.5 多语言：日文、繁体中文使用各自的字形（嵌入字体只有简体，所以这两种语言先用系统字体；见 docs/I18N.md） */
+:root:lang(ja){
+  --f-display:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;
+  --f-ui:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;
+}
+:root:lang(zh-TW){
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;
+  --f-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}

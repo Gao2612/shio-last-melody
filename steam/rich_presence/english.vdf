@@ -1,0 +1,12 @@
+"lang"
+{
+	"Language"	"english"
+	"Tokens"
+	{
+		"#Status_Menu"		"In the main menu"
+		"#Status_Story"		"Reading the story: %song%"
+		"#Status_Select"	"Choosing a song"
+		"#Status_Playing"	"Playing \"%song%\""
+		"#Status_Ending"	"Watching an ending"
+	}
+}

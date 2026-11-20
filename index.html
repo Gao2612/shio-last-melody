@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f1a" />
   <title>汐声 · SHIO / LAST MELODY</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
   <link rel="stylesheet" href="src/tokens.css" />
   <link rel="stylesheet" href="src/styles.css" />
   <script src="assets/manifest.js" defer></script>
+  <script src="src/i18n.js" defer></script>
+  <script src="src/lang/zh-TW.js" defer></script>
+  <script src="src/lang/ja.js" defer></script>
+  <script src="src/lang/en.js" defer></script>
   <script src="src/rules.js" defer></script>
   <script src="src/save.js" defer></script>
+  <script src="src/achievements.js" defer></script>
   <script src="assets/charts.js" defer></script>
   <script src="src/data.js" defer></script>
   <script src="src/character.js" defer></script>
@@ -25,7 +31,7 @@
 <div id="stage" class="stage" data-screen="boot">
 
   <!-- 场景层：背景(镜头) → CG → 立绘 → 遮罩 → 暗转 -->
-  <div class="scene" aria-hidden="true">
+  <div class="scene" aria-hidden="true" data-no-i18n>
     <div class="cam" id="cam"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
     <div class="cg" id="cg"></div>
     <div class="sprite" id="sprite"></div>
@@ -35,7 +41,7 @@
 
   <!-- 标题 -->
   <section class="screen" data-screen="title" aria-label="标题">
-    <div class="title-head"><h1 class="logo">汐声</h1><div class="logo-latin">Shio, the last melody</div></div>
+    <div class="title-head"><h1 class="logo" data-no-i18n>汐声</h1><div class="logo-latin">Shio, the last melody</div></div>
     <nav class="menu" id="titleMenu" aria-label="主菜单"></nav>
     <div class="title-days"><div class="title-status" id="titleStatus"></div><div class="tide" id="titleTide"></div></div>
     <div class="title-foot"><span>本作所有人物、城市与疾病均为虚构。　<span id="buildTag"></span></span>
@@ -56,9 +62,10 @@
     </header>
     <div class="tide story-tide ui" id="storyTide"></div>
     <div class="place ui" id="storyPlace"></div>
+    <div class="choices ui" id="choices" role="menu" aria-label="选项" hidden></div>
     <div class="dialog ui" id="dialog" role="button" tabindex="0" aria-label="继续">
       <div class="dlg-name" id="dlgName"></div>
-      <p class="dlg-text" id="dlgText" aria-live="polite"></p>
+      <p class="dlg-text" id="dlgText" aria-live="polite" data-no-i18n></p>
       <span class="dlg-next" aria-hidden="true"></span>
     </div>
     <div class="chapter-card" id="chapterCard" aria-hidden="true">
@@ -145,8 +152,9 @@
 
   <!-- 排行榜 -->
   <section class="screen page" data-screen="rank" aria-label="排行榜">
-    <header class="ps-head"><h2>排行榜</h2><span class="local-tag">本地记录</span><button class="tool" data-back>返回</button></header>
+    <header class="ps-head"><h2>排行榜</h2><span class="local-tag" id="rankLocalTag">本地记录</span><button class="tool" data-back>返回</button></header>
     <div class="rank-tools">
+      <div class="seg" id="rankSource" hidden><button data-v="local">本地</button><button data-v="online">联网</button></div>
       <div class="seg" id="rankKind" role="tablist"><button data-v="total">总通关时长</button><button data-v="stage">单关时长</button><button data-v="score">演奏得分</button></div>
       <select id="rankStage" aria-label="选择关卡"></select>
       <div class="seg" id="rankMode"><button data-v="all">全部</button><button data-v="full">完整演奏</button><button data-v="accel">加速</button><button data-v="best">自己最佳</button></div>
@@ -164,22 +172,44 @@
   <!-- 设置 -->
   <section class="screen page" data-screen="settings" aria-label="设置">
     <header class="ps-head"><h2>设置</h2><button class="tool" data-back>返回</button></header>
+    <div class="set-tabs" role="tablist" aria-label="设置分类">
+      <button type="button" role="tab" data-tab="game" class="on">游戏</button>
+      <button type="button" role="tab" data-tab="sound">声音</button>
+      <button type="button" role="tab" data-tab="keys">按键</button>
+      <button type="button" role="tab" data-tab="display">显示与辅助</button>
+    </div>
     <form class="settings" id="settingsForm">
-      <label><span>你的名字<small>剧情中主人公的名字</small></span><input type="text" name="playerName" maxlength="12" autocomplete="off" /></label>
-      <label><span>音符速度<small>音符从远处到判定线的时间，越短越快</small></span><input type="range" name="approach" min="1.2" max="3.2" step="0.1" /><output data-for="approach"></output></label>
-      <label><span>判定偏移<small>正值让判定更晚。可以用右侧的校准自动测量</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
-      <label><span>音量</span><input type="range" name="volume" min="0" max="1" step="0.05" /><output data-for="volume"></output></label>
-      <label><span>文字速度<small>每秒显示的字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
-      <label><span>自动播放间隔<small>秒</small></span><input type="range" name="autoDelay" min="0.6" max="4" step="0.2" /><output data-for="autoDelay"></output></label>
-      <label class="check" hidden><input type="checkbox" id="optFullscreen" /><span>全屏<small>也可以按 F11 或 Alt+Enter 切换</small></span></label>
-      <label class="check"><input type="checkbox" name="arcAssist" /><span>音弧辅助<small>音弧光标自动跟随缎带，只需按住 A（或推摇杆、按住天空区域）。属于无障碍设置，不算加速</small></span></label>
-      <label class="check"><input type="checkbox" name="reduceEffects" /><span>低演出模式<small>关闭发光、粒子、星空、雨和烟花等动画，适合性能较低的设备或对闪烁敏感的玩家</small></span></label>
+      <div class="set-panel on" data-tab="game" role="tabpanel">
+        <label><span>语言 / Language<small>切换后会重新载入（进度已自动保存）</small></span><select name="lang" id="optLang" data-no-i18n></select></label>
+        <label><span>你的名字<small>剧情中主人公的名字</small></span><input type="text" name="playerName" maxlength="12" autocomplete="off" /></label>
+        <label><span>音符速度<small>音符从远处到判定线的时间，越短越快</small></span><input type="range" name="approach" min="1.2" max="3.2" step="0.1" /><output data-for="approach"></output></label>
+        <label><span>判定偏移<small>正值让判定更晚。可以用右侧的校准自动测量</small></span><input type="range" name="offsetMs" min="-150" max="150" step="5" /><output data-for="offsetMs"></output></label>
+        <label><span>文字速度<small>每秒显示的字数，0 为立即显示</small></span><input type="range" name="textSpeed" min="0" max="80" step="5" /><output data-for="textSpeed"></output></label>
+        <label><span>自动播放间隔<small>秒</small></span><input type="range" name="autoDelay" min="0.6" max="4" step="0.2" /><output data-for="autoDelay"></output></label>
+      </div>
+      <div class="set-panel" data-tab="sound" role="tabpanel">
+        <label><span>总音量</span><input type="range" name="volume" min="0" max="1" step="0.05" /><output data-for="volume"></output></label>
+        <label><span>乐曲<small>演奏与选曲试听</small></span><input type="range" name="volMusic" min="0" max="1" step="0.05" /><output data-for="volMusic"></output></label>
+        <label><span>BGM 与环境音<small>标题、剧情的背景音乐，海浪和雨声</small></span><input type="range" name="volBgm" min="0" max="1" step="0.05" /><output data-for="volBgm"></output></label>
+        <label><span>音效<small>界面音效与打击音</small></span><input type="range" name="volSfx" min="0" max="1" step="0.05" /><output data-for="volSfx"></output></label>
+        <label><span>语音</span><input type="range" name="volVoice" min="0" max="1" step="0.05" /><output data-for="volVoice"></output></label>
+      </div>
+      <div class="set-panel" data-tab="keys" role="tabpanel">
+        <div class="keybinds" id="keybinds"></div>
+        <p class="fineprint">点击一项后按下新的键。已被其他操作使用的键会互换。Esc、P、Enter、Tab、F11、F12 为保留键。</p>
+        <p class="fineprint">手柄：十字键 / 摇杆选择，A 确认，B 返回。演奏时 ← ↓ A B（或 LT LB RB RT）为四条轨道，X / Y 为天空音符，推摇杆控制音弧，Start 暂停。在 Steam 中可以用 Steam 输入自由改键。</p>
+      </div>
+      <div class="set-panel" data-tab="display" role="tabpanel">
+        <label class="check" hidden><input type="checkbox" id="optFullscreen" /><span>全屏<small>也可以按 F11 或 Alt+Enter 切换</small></span></label>
+        <label class="check"><input type="checkbox" name="arcAssist" /><span>音弧辅助<small>音弧光标自动跟随缎带，只需按住音弧键（或推摇杆、按住天空区域）。属于无障碍设置，不算加速</small></span></label>
+        <label class="check"><input type="checkbox" name="reduceEffects" /><span>低演出模式<small>关闭发光、粒子、星空、雨和烟花等动画，适合性能较低的设备或对闪烁敏感的玩家</small></span></label>
+      </div>
       <div class="settings-side">
         <button type="button" class="btn" id="btnCalibrate">延迟校准</button>
         <button type="button" class="btn" id="btnEditor">谱面编辑器（开发用）</button>
+        <button type="button" class="btn text" id="btnLogs" hidden>打开日志文件夹</button>
         <button type="button" class="btn text danger-text" id="btnWipe">删除全部存档</button>
         <p class="fineprint">这些设置、难度选择和校准都不算「加速」，不会影响结局。</p>
-        <p class="fineprint">手柄：十字键 / 摇杆选择，A 确认，B 返回。演奏时 ← ↓ A B（或 LT LB RB RT）为四条轨道，X / Y 为天空音符，推摇杆控制音弧，Start 暂停。</p>
       </div>
     </form>
   </section>

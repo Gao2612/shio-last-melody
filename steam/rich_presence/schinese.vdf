@@ -1,0 +1,12 @@
+"lang"
+{
+	"Language"	"schinese"
+	"Tokens"
+	{
+		"#Status_Menu"		"在标题画面"
+		"#Status_Story"		"在读剧情：%song%"
+		"#Status_Select"	"在选曲"
+		"#Status_Playing"	"正在演奏《%song%》"
+		"#Status_Ending"	"在结局画面"
+	}
+}

@@ -1,0 +1,8 @@
+{
+  "appId": 480,
+  "enabled": true,
+  "overlay": true,
+  "requireSteam": false,
+  "_comment": "480 = Valve 的测试 App（Spacewar）。上架前改成《汐声》的 App ID，并把 requireSteam 设为 true。见 docs/STEAM.md。leaderboardUrl：联网排行榜服务端地址（https://…），null = 只有本地榜",
+  "leaderboardUrl": null
+}

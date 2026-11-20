@@ -11,8 +11,8 @@
  * - 开发版（未打包）另有：谱面编辑器窗口（npm run editor 或游戏设置里的按钮），可直接读写 content/charts/ 并重新构建谱面。
  */
 'use strict';
-const { app, BrowserWindow, ipcMain, session, Menu, dialog } = require('electron');
-const path = require('node:path'), fs = require('node:fs');
+const { app, BrowserWindow, ipcMain, session, Menu, dialog, protocol, net, crashReporter, shell } = require('electron');
+const path = require('node:path'), fs = require('node:fs'), { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, '..');
 const DEV = !app.isPackaged;
@@ -21,8 +21,32 @@ const VERSION = require(path.join(ROOT, 'package.json')).version;
 app.setName('ShioLastMelody');
 app.setPath('userData', path.join(app.getPath('appData'), 'ShioLastMelody'));
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');   // 标题 BGM 不需要先点击
+const log = require('./log.cjs'); log.open(app.getPath('userData'));
+crashReporter.start({ uploadToServer:false });   // 只在本地保存崩溃转储
+log.write('app', `启动 ${VERSION} ${process.platform}-${process.arch} electron ${process.versions.electron}${DEV ? '（开发版）' : ''}`);
+process.on('uncaughtException', e => { log.write('main', '未捕获的异常', e); });
+process.on('unhandledRejection', e => { log.write('main', '未处理的 Promise 拒绝', e); });
+
+// ---------------------------------------------------------------- Steam（必须在 ready 之前）
+const steam = require('./steam.cjs');
+const ACH = require(path.join(ROOT, 'src/achievements.js'));
+if (steam.init({ app, root:ROOT, isPackaged:!DEV, log:log.write, ids:ACH.IDS }) === 'restart'){ app.quit(); process.exit(0); }
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 if (!app.requestSingleInstanceLock()){ app.quit(); process.exit(0); }
+
+// ---------------------------------------------------------------- app:// 协议
+// 游戏从 app://shio/ 加载，而不是 file://：这样可以用 fetch 读取音频文件（file:// 下浏览器禁止），
+// 同时只开放游戏目录里的文件（拒绝路径穿越与 desktop/ 目录）。
+protocol.registerSchemesAsPrivileged([{ scheme:'app', privileges:{ standard:true, secure:true, supportFetchAPI:true, stream:true, codeCache:true } }]);
+const APP_URL = 'app://shio/';
+function serveApp(req){
+  const u = new URL(req.url);
+  if (u.host !== 'shio') return new Response('Not found', { status:404 });
+  const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+  const p = path.normalize(path.join(ROOT, rel || 'index.html'));
+  if (!p.startsWith(ROOT + path.sep) || /^(desktop|node_modules|tools|tests)([\\/]|$)/.test(path.relative(ROOT, p))) return new Response('Forbidden', { status:403 });
+  return net.fetch(pathToFileURL(p).toString());
+}
 
 // ---------------------------------------------------------------- 存档文件
 const SAVE_DIR = path.join(app.getPath('userData'), 'save');
@@ -44,10 +68,11 @@ ipcMain.on('store:del', (e, k) => { if (typeof k === 'string'){ delete store[k];
 
 // ---------------------------------------------------------------- 窗口
 const winState = readJSON(WIN) || {};
+if (winState.fullscreen == null && steam.info.deck) winState.fullscreen = true;   // Steam Deck 默认全屏
 let game = null, editor = null;
 const webPreferences = (extra) => ({
   preload:path.join(__dirname, 'preload.cjs'), contextIsolation:true, sandbox:true, nodeIntegration:false,
-  backgroundThrottling:false, spellcheck:false, additionalArguments:[`--shio-version=${VERSION}`, `--shio-dev=${DEV ? 1 : 0}`, ...extra]
+  backgroundThrottling:false, spellcheck:false, additionalArguments:[`--shio-version=${VERSION}`, `--shio-dev=${DEV ? 1 : 0}`, `--shio-steam-lang=${steam.info.language || ''}`, ...extra]
 });
 function createGame(){
   const b = winState.bounds || {};
@@ -55,8 +80,9 @@ function createGame(){
     fullscreen:!!winState.fullscreen, backgroundColor:'#0b0f1a', title:'汐声 SHIO · Last Melody', show:false, autoHideMenuBar:true,
     webPreferences:webPreferences(['--shio-window=game']) });
   game.removeMenu();
-  game.loadFile(path.join(ROOT, 'index.html'));
+  game.loadURL(`${APP_URL}index.html`);
   game.once('ready-to-show', () => game.show());
+  game.webContents.on('unresponsive', () => log.write('app', '游戏窗口无响应'));
   game.webContents.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
     if (input.key === 'F11' || (input.alt && input.key === 'Enter')){ e.preventDefault(); setFullscreen(!game.isFullScreen()); }
@@ -72,12 +98,43 @@ function createEditor(){
   if (editor && !editor.isDestroyed()){ editor.focus(); return; }
   editor = new BrowserWindow({ width:1680, height:1000, minWidth:1280, minHeight:720, backgroundColor:'#0b0f18', title:'汐声 · 谱面编辑器', autoHideMenuBar:true, webPreferences:webPreferences(['--shio-window=editor']) });
   editor.removeMenu();
-  editor.loadFile(path.join(ROOT, 'editor.html'));
+  editor.loadURL(`${APP_URL}editor.html`);
   editor.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F12') editor.webContents.toggleDevTools(); });
   editor.on('closed', () => { editor = null; });
 }
 
 ipcMain.handle('app:quit', () => app.quit());
+ipcMain.on('log:write', (e, scope, text) => log.write(`page:${String(scope).slice(0, 16)}`, String(text).slice(0, 8000)));
+ipcMain.handle('log:open', () => shell.openPath(log.dir));
+steam.register(ipcMain);
+
+// ---------------------------------------------------------------- 联网排行榜（只在主进程里发请求，游戏页面本身仍然断网）
+const BOARD = (() => { try { const u = JSON.parse(fs.readFileSync(path.join(ROOT, 'steam/steam.json'), 'utf8')).leaderboardUrl; return u && /^https:\/\//.test(u) || (DEV && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u || '')) ? new URL(u) : null; } catch { return null; } })();
+let onlineSession = null;
+async function boardFetch(pathname, init){
+  if (!BOARD) return { ok:false, code:'DISABLED' };
+  onlineSession ||= session.fromPartition('shio-online', { cache:false });
+  try {
+    const r = await onlineSession.fetch(new URL(pathname, BOARD).toString(), { ...init, signal:AbortSignal.timeout(8000) });
+    const j = await r.json().catch(() => ({ ok:false, code:'BAD_RESPONSE' }));
+    if (!r.ok) log.write('board', `${pathname} → ${r.status} ${j.code || ''}`);
+    return j;
+  } catch (e){ log.write('board', `${pathname} 失败：${e.message}`); return { ok:false, code:'NETWORK' }; }
+}
+ipcMain.handle('board:info', () => ({ enabled:!!BOARD, steam:steam.info.available }));
+ipcMain.handle('board:submit', async (e, entry) => {
+  if (!BOARD) return { ok:false, code:'DISABLED' };
+  const ticket = await steam.webTicket('shio-leaderboard');
+  if (!ticket && !DEV) return { ok:false, code:'NO_STEAM' };
+  const headers = { 'content-type':'application/json' }; if (ticket) headers['x-steam-ticket'] = ticket; else headers['x-dev-user'] = 'dev-local';
+  return boardFetch('/v1/submit', { method:'POST', headers, body:JSON.stringify({ ...entry, name:steam.info.name || entry.name, version:VERSION }) });
+});
+ipcMain.handle('board:fetch', (e, q) => {
+  const p = new URLSearchParams({ board:String(q.board || 'total'), category:String(q.category || 'all'), metric:String(q.metric || 'time'), limit:'50' });
+  return boardFetch(`/v1/board?${p}`, { method:'GET' });
+});
+app.on('render-process-gone', (e, wc, d) => log.write('crash', `渲染进程结束：${d.reason}（${d.exitCode}）`));
+app.on('child-process-gone', (e, d) => log.write('crash', `子进程结束：${d.type} ${d.reason}`));
 ipcMain.handle('win:setFullscreen', (e, on) => setFullscreen(on));
 ipcMain.handle('win:isFullscreen', () => !!game && game.isFullScreen());
 ipcMain.handle('editor:open', () => createEditor());
@@ -102,12 +159,13 @@ if (DEV){
 
 // ---------------------------------------------------------------- 安全
 app.on('web-contents-created', (e, contents) => {
-  contents.on('will-navigate', (ev, url) => { if (!url.startsWith('file://')) ev.preventDefault(); });
+  contents.on('will-navigate', (ev, url) => { if (!url.startsWith(APP_URL)) ev.preventDefault(); });
   contents.setWindowOpenHandler(() => ({ action:'deny' }));
   contents.on('will-attach-webview', ev => ev.preventDefault());
 });
 
 app.whenReady().then(() => {
+  protocol.handle('app', serveApp);
   session.defaultSession.webRequest.onBeforeRequest({ urls:['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) => cb({ cancel:!(DEV && d.url.startsWith('devtools')) }));
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(false));
   if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role:'appMenu' }, { role:'editMenu' }, { role:'windowMenu' }]));

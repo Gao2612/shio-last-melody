@@ -112,3 +112,17 @@ test('手柄：界面中转换为方向键 / Enter / Escape，按住方向自动
 });
 
 function near(a, b){ assert.ok(Math.abs(a - b) < 1e-6, `${a} ≉ ${b}`); }
+
+test('V0.5 改键：自定义按键用于判定、长按与音弧；非法配置回退到默认', () => {
+  const { w, listeners } = sandbox(), eng = engineWith({ keys:{ lanes:['q', 'w', 'o', 'p'], sky:'b', arc:'s', arcLeft:'z', arcRight:'x' } }, w);
+  const presses = []; eng.press = (k, l) => presses.push([k, l]); eng.grabArc = () => presses.push(['grab']);
+  const down = (key) => listeners.keydown.forEach(f => f({ key, preventDefault(){} }));
+  for (const k of ['Q', 'p', 'b', 's', 'd']) down(k);
+  assert.equal(JSON.stringify(presses), JSON.stringify([['ground', 0], ['ground', 3], ['sky', null], ['grab']]));   // 'd' 不再是轨道键
+  assert.equal(eng.laneHeld(0), true); assert.equal(eng.arcHeld, true); assert.equal(eng.skyHeld, true);
+  eng.keyHeld.add('x'); const before = eng.cursorX; eng.chart = []; eng.updateCursor(1, .1); assert.ok(eng.cursorX > before, '自定义的音弧 → 键');
+  const N = w.RhythmEngine.normKeys;
+  assert.equal(JSON.stringify(N({ lanes:['a'] }).lanes), JSON.stringify(['d', 'f', 'j', 'k']));
+  assert.equal(N(null).sky, ' ');
+  assert.equal(w.RhythmEngine.keyName(' '), '空格'); assert.equal(w.RhythmEngine.keyName('arrowleft'), '←');
+});

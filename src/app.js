@@ -10,13 +10,22 @@ const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const DEV_AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；浏览器开发版为 null
 
 // ---------- 持久化状态 ----------
-let { run, fastLog, rank, settings, seen, read, best, progress } = S.load();
+let { run, fastLog, rank, settings, seen, read, best, progress, achv, storyFlags, cgSeen } = S.load();
+const I18N = window.ShioI18n, t = I18N.t;
+I18N.use(I18N.pick(settings.lang));   // 之后定义的常量与渲染都使用这个语言；切换语言时重新载入页面
 let storageWarned = false;
-function save(){ if (!S.saveRun(run, fastLog, rank) && !storageWarned){ storageWarned = true; toast('无法写入存档：浏览器禁止了本地存储，进度不会被保存'); } }
+function save(){ if (!S.saveRun(run, fastLog, rank) && !storageWarned){ storageWarned = true; toast('无法写入存档：浏览器禁止了本地存储，进度不会被保存'); } checkAchievements(); }
+// ---------- 成就（由存档状态推导；只读，不影响周目与结局） ----------
+const ACH = window.ShioAchievements;
+function checkAchievements(silent){
+  const fresh = ACH.diff({ progress, seen, best }, achv);
+  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); if (!silent) setTimeout(() => toast(t('成就解锁：{list}', { list:fresh.map(a => t(a.name)).join(t('、')) })), 900); }
+  if (fresh.length || silent) DESK?.steam?.unlock(achv);   // 启动时把本地记录同步到 Steam（离线时解锁的也会补上）
+}
 function bumpProgress(){ if (run.currentStage > progress.maxStage){ progress.maxStage = run.currentStage; S.saveProgress(progress); } }
 
 // ---------- 会话状态 ----------
@@ -40,13 +49,20 @@ const freePlayable = (i) => known(i);
 const chartOf = (i, diff) => D.chartFor(i, diff);   // 官方谱面来自 assets/charts.js（谱面编辑器 → tools/build-charts.cjs）
 let toastTimer = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
-function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); Au.setVolume(settings.volume); }
+function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); Au.setVolumes({ master:settings.volume, music:settings.volMusic, bgm:settings.volBgm, sfx:settings.volSfx, voice:settings.volVoice }); }
 function tide(el, day, label){
   const x = Math.max(0, Math.min(1, (day - 1) / 119)) * 100;
   el.innerHTML = `<div class="tide-ticks"></div><i class="tide-fill" style="width:${x}%"></i><b class="tide-now ${x < 8 ? 'l' : x > 92 ? 'r' : ''}" style="left:${x}%">${label ? `<span>${esc(label)}</span>` : ''}</b>`;
 }
+// Steam Rich Presence：好友列表中显示「在标题画面 / 在读剧情 / 正在演奏《…》」。文案在 steam/rich_presence/*.vdf
+const PRESENCE = { title:'Menu', chapter:'Menu', rank:'Menu', archive:'Menu', settings:'Menu', story:'Story', select:'Select', play:'Playing', result:'Playing', ending:'Ending' };
+function presence(name){
+  const st = DESK?.steam; if (!st) return;
+  const s = name === 'play' || name === 'result' ? stages[play?.index ?? sel.index] : name === 'story' ? stages[story.index ?? run.currentStage] : null;
+  st.presence('song', s ? s.title : ''); st.presence('steam_display', `#Status_${PRESENCE[name] || 'Menu'}`);
+}
 function show(name){
-  screen = name; stageEl.dataset.screen = name;
+  screen = name; stageEl.dataset.screen = name; presence(name);
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
   if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');
 }
@@ -82,8 +98,9 @@ const fx = {
     el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
   },
   talk(on){ window.ShioCharacter.setTalking($('sprite'), on); },
-  cg(id){ const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
+  cg(id){ if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
+  voice(id){ Au.voice(id); },
   bgm(id){ Au.bgm(id); }
 };
 stageEl.addEventListener('pointermove', (() => { let raf = 0, x = 0, y = 0; return e => { const r = stageEl.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - .5; y = (e.clientY - r.top) / r.height - .5; if (!raf) raf = requestAnimationFrame(() => { raf = 0; stageEl.style.setProperty('--px', x.toFixed(3)); stageEl.style.setProperty('--py', y.toFixed(3)); }); }; })());
@@ -141,7 +158,7 @@ function renderTitle(){
   const st = $('titleStatus');
   if (after === 'HAPPY'){ st.textContent = '距离下一次相遇：明天。'; tide($('titleTide'), 120); }
   else if (after === 'BAD'){ st.textContent = '她的耳机还在。'; tide($('titleTide'), 120); }
-  else { const s = stages[cs]; st.innerHTML = `留给汐的时间，还有<b>${daysLeft(s)}</b>天`; tide($('titleTide'), s.day, `第 ${s.day} 天`); }
+  else { const s = stages[cs]; st.innerHTML = t('留给汐的时间，还有<b>{n}</b>天', { n:daysLeft(s) }); tide($('titleTide'), s.day, `第 ${s.day} 天`); }
   $('buildTag').textContent = `Ver ${VERSION}${DESK ? (DESK.isDev ? ' · 开发版' : '') : ' · 浏览器开发版'}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
   show('title');
   setTimeout(() => (menu.querySelector(fresh && !run.completed ? 'button' : 'button:nth-child(2):not(:disabled)') || menu.querySelector('button')).focus(), 60);
@@ -154,7 +171,7 @@ function continueRun(){
 }
 function confirmNewRun(){
   modal({ title:'开始新的周目？', body:'<p>当前周目的进度会被覆盖，加速记录会清零。</p><p>已经抵达过的结局、排行榜和个人最佳都会保留。</p>',
-    actions:[{ text:'取消', action:closeModal }, { text:'开始新的周目', kind:'primary', action:() => { closeModal(); engine.stop(); run = R.resetForNewRun(); retryCount = 0; story.log = []; save(); startStory(0); } }] });
+    actions:[{ text:'取消', action:closeModal }, { text:'开始新的周目', kind:'primary', action:() => { closeModal(); engine.stop(); run = R.resetForNewRun(); storyFlags = {}; S.saveStoryFlags(run.runId, storyFlags); retryCount = 0; story.log = []; save(); startStory(0); } }] });
 }
 
 // =====================================================================
@@ -162,15 +179,41 @@ function confirmNewRun(){
 // =====================================================================
 const story = new window.StoryEngine({
   els:{ root:stageEl, dialog:$('dialog'), name:$('dlgName'), text:$('dlgText'), card:$('chapterCard'), btnAuto:$('btnAuto'), btnSkip:$('btnSkipRead') },
-  fx, settings:() => settings, playerName, read, saveRead:() => S.saveRead(read), toast, onPlay:(i) => openSelect('story', i, 'story')
+  fx, settings:() => settings, playerName, read, saveRead:() => S.saveRead(read), toast, onPlay:(i) => openSelect('story', i, 'story'),
+  flags:() => storyFlags, saveFlags:() => S.saveStoryFlags(run.runId, storyFlags),
+  choice:showChoices, onReplayEnd:() => { Au.voice(null); openPage('archive'); toast('回放结束'); }
+});
+/** 剧情选项：按钮列表，键盘 ↑ ↓ / 手柄十字键移动，Enter / A 确认 */
+function showChoices(options, done){
+  const box = $('choices'); box.replaceChildren(); box.hidden = false; $('dialog').classList.add('idle');
+  options.forEach((text, k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = text;
+    b.onclick = (e) => { e.stopPropagation(); box.hidden = true; box.replaceChildren(); Au.sfx('ok'); done(k); };
+    box.append(b);
+  });
+  setTimeout(() => box.querySelector('button')?.focus(), 30);
+}
+$('choices').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault(); e.stopPropagation();
+  const items = [...$('choices').querySelectorAll('button')], at = items.indexOf(document.activeElement);
+  items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); Au.sfx('move');
 });
 function startStory(i){
   closeModal(); Au.preview(null); Au.bgm(null);   // 剧情的 BGM 由脚本的 {t:'bgm'} 事件决定
   const s = stages[i];
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
-  $('ccDay').textContent = `第${hanNum(s.day)}天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
-  fx.scene(s.scene); show('story'); story.start(s, i);
+  $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i);
+}
+/** 档案 → 剧情回放：不影响周目、已读记录与剧情变量 */
+function replayStory(i){
+  const s = stages[i];
+  $('storyChapter').textContent = `${s.chapter}　回放`; $('storyDay').textContent = `第 ${s.day} 天`;
+  tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
+  $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  Au.bgm(null); $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i, { replay:true });
 }
 function showLog(){
   const box = document.createElement('div'); box.className = 'log';
@@ -199,7 +242,7 @@ function openSelect(mode, index, from){
   stages.forEach((s, i) => {
     const c = document.createElement('button'); c.className = 'card'; c.setAttribute('role', 'option'); c.dataset.i = i;
     const state = cardState(i);
-    c.innerHTML = `<span class="jk">${A.jacketMarkup(s, i, !known(i))}</span>${state ? `<span class="card-state ${state[0]}">${state[1]}</span>` : ''}`;
+    c.innerHTML = `<span class="jk" data-no-i18n>${A.jacketMarkup(s, i, !known(i))}</span>${state ? `<span class="card-state ${state[0]}">${state[1]}</span>` : ''}`;
     c.setAttribute('aria-label', known(i) ? s.title : '尚未抵达的曲目');
     c.onclick = () => { if (i === sel.index) startFromSelect(); else pick(i); };
     deck.append(c);
@@ -298,7 +341,7 @@ function startPlay(p){
   $('phTitle').textContent = s.title; $('phChapter').textContent = `${d.label} ${D.level(p.index, p.diff)}${p.mode === 'free' ? '　自由演奏' : `　${s.chapter}`}`;
   $('phMode').hidden = !p.accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
-  engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, autoplay:DEV_AUTOPLAY });
+  engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
   engine.onAutoPause = () => pauseMenu();
   let lastScore = -1, lastCombo = -1;
   requestAnimationFrame(() => {
@@ -318,7 +361,7 @@ function startPlay(p){
 }
 function recordBest(result){
   if (DEV_AUTOPLAY || play.accel) return null;
-  const r = S.recordBest(best, stages[play.index].id, play.diff, result); S.saveBest(best); return r;
+  const r = S.recordBest(best, stages[play.index].id, play.diff, result); S.saveBest(best); checkAchievements(); return r;
 }
 function onPlayComplete(result){
   const p = play;
@@ -354,7 +397,10 @@ function finishStage(result, ctx){
     modal({ title:'结算被拒绝', body:`<p>${esc(err.message || err)}</p>`, actions:[{ text:'知道了', kind:'primary', action:closeModal }] });
     return;
   }
-  S.rankStage(rank, run, index, entry, fastBefore, ctx.played); S.rankTotal(rank, run);
+  const rs = S.rankStage(rank, run, index, entry, fastBefore, ctx.played), rt = S.rankTotal(rank, run);
+  // 联网榜：本地榜接受的成绩才提交（规则相同：自定义谱面 / 自动演奏不提交）。失败不影响游戏
+  if (DESK?.board && rs) DESK.board.submit({ kind:'stage', runId:run.runId, stageId:stages[index].id, timeMs:entry.durationMs, score:ctx.played ? entry.score : null, mode:entry.mode, difficulty:ctx.diff, chartHash:D.officialHash(index, ctx.diff), name:playerName() }).catch(() => {});
+  if (DESK?.board && rt) DESK.board.submit({ kind:'total', runId:run.runId, timeMs:run.totalEffectiveMs, fastUsed:run.fastUsed, fastStages:[...run.fastStages], ending:run.ending, name:playerName() }).catch(() => {});
   if (run.completed){ seen[run.ending === 'HAPPY' ? 'happy' : 'bad']++; seen.last = run.ending; S.saveSeen(seen); }
   retryCount = 0; bumpProgress(); save();
   showResult({ stageIndex:index, entry, result, newBest:ctx.newBest });
@@ -452,7 +498,7 @@ function renderChapter(pickIndex){
     const k = known(i), done = i < run.currentStage, now = i === run.currentStage && !run.completed, accel = run.fastStages.includes(i) && done;
     const b = document.createElement('button'); b.className = `node${i === chSel ? ' on' : ''}${done ? ' done' : now ? ' now' : ''}${k ? '' : ' locked'}`;
     b.style.left = `${(s.day - 1) / 119 * 100}%`; b.style.setProperty('--n', i);
-    b.innerHTML = `<span class="jk">${A.jacketMarkup(s, i, !k)}</span><span class="node-day">第 ${s.day} 天</span><span class="node-ch">${esc(s.chapter)}</span>${done ? `<span class="node-mark${accel ? ' accel' : ''}">${accel ? '加速' : '已演奏'}</span>` : now ? '<span class="node-mark now">现在</span>' : ''}`;
+    b.innerHTML = `<span class="jk" data-no-i18n>${A.jacketMarkup(s, i, !k)}</span><span class="node-day">第 ${s.day} 天</span><span class="node-ch">${esc(s.chapter)}</span>${done ? `<span class="node-mark${accel ? ' accel' : ''}">${accel ? '加速' : '已演奏'}</span>` : now ? '<span class="node-mark now">现在</span>' : ''}`;
     b.setAttribute('aria-label', `${s.chapter}，第 ${s.day} 天${k ? '，' + s.title : ''}`);
     b.onclick = () => { Au.sfx('page'); renderChapter(i); };
     tl.append(b);
@@ -471,8 +517,13 @@ function renderChapter(pickIndex){
   if (freePlayable(chSel) && progress.maxStage >= 1) mk('自由演奏', now ? '' : 'primary', () => openSelect('free', chSel, 'chapter'));
 }
 
-const rankState = { kind:'total', stage:0, mode:'all' };
+const rankState = { kind:'total', stage:0, mode:'all', online:false };
+let boardInfo = null;
+DESK?.board?.info().then(i => { boardInfo = i; $('rankSource').hidden = !i.enabled; }).catch(() => {});
 function renderRank(){
+  document.querySelectorAll('#rankSource button').forEach(b => b.classList.toggle('on', b.dataset.v === (rankState.online ? 'online' : 'local')));
+  $('rankLocalTag').textContent = rankState.online ? '联网排行榜' : '本地记录';
+  if (rankState.online) return renderOnlineRank();
   const selEl = $('rankStage');
   if (!selEl.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; selEl.append(o); });
   [...selEl.options].forEach((o, i) => { o.textContent = known(i) ? `${stages[i].chapter}　${stages[i].title}` : `${stages[i].chapter}　？？？`; });
@@ -492,29 +543,88 @@ function renderRank(){
   }).join('')}</tbody></table>`;
 }
 
+/** 联网榜：数据来自服务端（桌面版主进程代为请求） */
+let onlineToken = 0;
+function renderOnlineRank(){
+  const selEl = $('rankStage'), kind = rankState.kind, wrap = $('rankTable'), token = ++onlineToken;
+  if (!selEl.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${s.chapter}　${s.title}`; selEl.append(o); });
+  selEl.hidden = kind === 'total'; selEl.value = rankState.stage;
+  document.querySelectorAll('#rankKind button').forEach(b => b.classList.toggle('on', b.dataset.v === kind));
+  document.querySelectorAll('#rankMode button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.mode));
+  wrap.innerHTML = '<div class="empty">正在读取……</div>';
+  const board = kind === 'total' ? 'total' : `stage:${stages[rankState.stage].id}`, category = rankState.mode === 'best' ? 'all' : rankState.mode;
+  DESK.board.fetch({ board, category, metric:kind === 'score' ? 'score' : 'time' }).then(r => {
+    if (token !== onlineToken || screen !== 'rank') return;
+    if (!r || !r.ok){ wrap.innerHTML = `<div class="empty">${r && r.code === 'NETWORK' ? '无法连接排行榜服务器。' : '联网排行榜暂时不可用。'}</div>`; return; }
+    if (!r.rows.length){ wrap.innerHTML = '<div class="empty">还没有记录。</div>'; return; }
+    const head = kind === 'score' ? '<th>#</th><th>玩家</th><th>得分</th><th>方式</th>' : '<th>#</th><th>玩家</th><th>有效用时</th><th>方式</th>';
+    wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${r.rows.map(x => `<tr><td class="num">${x.rank}</td><td>${esc(x.name)}</td><td class="num">${kind === 'score' ? score7(x.score) : fmt(x.timeMs)}</td><td>${x.mode === 'ACCELERATED' ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>'}</td></tr>`).join('')}</tbody></table>`;
+  });
+}
 function renderArchive(){
   const ends = [];   // 只列出已经抵达过的结局，不预告还没见过的
   if (seen.happy) ends.push(`<li><b>${esc(D.endings.HAPPY.title)}</b><span>Happy End　抵达 ${seen.happy} 次</span></li>`);
   if (seen.bad) ends.push(`<li><b>${esc(D.endings.BAD.title)}</b><span>Bad End　抵达 ${seen.bad} 次</span></li>`);
   const songs = stages.map((s, i) => !known(i) ? '' : `<tr><td>${esc(s.title)}</td>${D.DIFFICULTIES.map(d => { const pb = best[`${s.id}:${d.id}`]; return `<td class="num">${pb ? `${score7(pb.score)} <small>${gradeOf(pb.score)}${pb.fullCombo ? ' FC' : ''}</small>` : '—'}</td>`; }).join('')}</tr>`).join('');
-  $('archiveBody').innerHTML = `<section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
+  const achRows = ACH.LIST.map(a => { const on = achv.includes(a.id); return `<li class="${on ? 'on' : ''}"><b>${on || !a.hidden ? esc(a.name) : '？？？'}</b><span>${on || !a.hidden ? esc(a.desc) : '隐藏成就'}</span></li>`; }).join('');
+  const replays = stages.map((s, i) => i < Math.max(progress.maxStage, run.currentStage + (run.completed ? 1 : 0)) || (i === 0 && read.size) ? `<button class="btn text" data-replay="${i}">${esc(s.chapter)}　${esc(s.title)}</button>` : '').join('');
+  const cgs = [...cgSeen].map(id => { const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(id)}</figcaption></figure>`; }).join('');
+  $('archiveBody').innerHTML = `<section><h3>回想</h3><div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>${cgs ? `<div class="cg-grid">${cgs}</div>` : '<p class="empty">还没有看过的 CG。</p>'}</section><section><h3>成就 <small>${achv.length} / ${ACH.LIST.length}</small></h3><ul class="achv">${achRows}</ul></section><section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
     <section><h3>曲目记录</h3>${songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'}</section>
     <section><h3>足迹</h3><ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul></section>`;
 }
+$('archiveBody').addEventListener('click', e => { const b = e.target.closest('[data-replay]'); if (b) replayStory(Number(b.dataset.replay)); });
 
 function renderSettings(){
   const f = $('settingsForm');
   if (DESK) DESK.isFullscreen().then(v => { $('optFullscreen').checked = !!v; });
-  for (const el of f.elements){ if (!el.name) continue; if (el.type === 'checkbox') el.checked = !!settings[el.name]; else el.value = settings[el.name]; }
-  updateOutputs();
+  const ls = $('optLang'); if (!ls.options.length) for (const [k, v] of Object.entries(I18N.LANGS)){ const o = document.createElement('option'); o.value = k; o.textContent = v; ls.append(o); }
+  for (const el of f.elements){ if (!el.name) continue; if (el.type === 'checkbox') el.checked = !!settings[el.name]; else el.value = settings[el.name] ?? ''; }
+  ls.value = I18N.lang;
+  updateOutputs(); renderKeybinds();
 }
+// ---------- 设置分页 ----------
+function setTab(name){
+  document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.set-panel').forEach(p => p.classList.toggle('on', p.dataset.tab === name));
+}
+document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+// ---------- 改键 ----------
+const KEY_ACTIONS = [['lane0', '轨道 1'], ['lane1', '轨道 2'], ['lane2', '轨道 3'], ['lane3', '轨道 4'], ['sky', '天空音符'], ['arc', '音弧（按住）'], ['arcLeft', '音弧光标 ←'], ['arcRight', '音弧光标 →']];
+const RESERVED_KEYS = ['escape', 'p', 'enter', 'tab', 'f11', 'f12', 'meta', 'contextmenu'];
+const curKeys = () => window.RhythmEngine.normKeys(settings.keys);
+const keyOf = (K, act) => act.startsWith('lane') ? K.lanes[+act.slice(4)] : K[act];
+function setKeyOf(K, act, key){ if (act.startsWith('lane')) K.lanes[+act.slice(4)] = key; else K[act] = key; }
+let keyWait = null;
+function renderKeybinds(){
+  const box = $('keybinds'), K = curKeys(), name = window.RhythmEngine.keyName; box.replaceChildren();
+  for (const [act, label] of KEY_ACTIONS){
+    const row = document.createElement('div'); row.className = 'kb-row';
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; b.textContent = keyWait === act ? '请按键…' : name(keyOf(K, act)); b.classList.toggle('wait', keyWait === act);
+    b.onclick = () => { keyWait = keyWait === act ? null : act; renderKeybinds(); };
+    row.innerHTML = `<span>${label}</span>`; row.append(b); box.append(row);
+  }
+  const r = document.createElement('button'); r.type = 'button'; r.className = 'btn text kb-reset'; r.textContent = '恢复默认按键';
+  r.onclick = () => { settings.keys = null; keyWait = null; S.saveSettings(settings); renderKeybinds(); toast('已恢复默认按键'); }; box.append(r);
+}
+window.addEventListener('keydown', e => {
+  if (!keyWait || screen !== 'settings') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const k = e.key.toLowerCase();
+  if (k === 'escape'){ keyWait = null; renderKeybinds(); return; }
+  if (RESERVED_KEYS.includes(k)){ toast(`${window.RhythmEngine.keyName(k)} 是保留键`); return; }
+  const K = curKeys(), old = keyOf(K, keyWait), other = KEY_ACTIONS.map(a => a[0]).find(a => a !== keyWait && keyOf(K, a) === k);
+  setKeyOf(K, keyWait, k); if (other) setKeyOf(K, other, old);   // 冲突时互换
+  settings.keys = K; S.saveSettings(settings); Au.sfx('ok'); keyWait = null; renderKeybinds();
+}, true);
 function updateOutputs(){
   $('settingsForm').querySelectorAll('output').forEach(o => { const v = settings[o.dataset.for], k = o.dataset.for;
-    o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : k === 'volume' ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : (Number(v) === 0 ? '立即' : v); });
+    o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : /^vol/.test(k) ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : (Number(v) === 0 ? '立即' : v); });
 }
 $('settingsForm').addEventListener('submit', e => e.preventDefault());
 $('settingsForm').addEventListener('input', e => {
   const el = e.target; if (!el.name) return;
+  if (el.name === 'lang'){ settings.lang = el.value; S.saveSettings(settings); save(); try { sessionStorage.setItem('shio.reopen', 'settings'); } catch {} location.reload(); return; }
   settings[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value.slice(0, 12);
   S.saveSettings(settings); applySettings(); updateOutputs();
 });
@@ -523,10 +633,11 @@ $('settingsForm').addEventListener('input', e => {
 function calibrate(){
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ toast('这个浏览器不支持音频校准'); return; }
   const ctx = new AC(), beat = .6, N = 12, lat = ctx.outputLatency || ctx.baseLatency || 0, taps = [];
-  const body = document.createElement('div'); body.innerHTML = '<p>听到节拍后，跟着每一下按 <kbd>空格</kbd>。前四下用来适应，不计入结果。</p><p class="calib" id="calibState">准备……</p>';
+  const body = document.createElement('div'); body.innerHTML = '<p>听到节拍后，跟着每一下按 <kbd>空格</kbd>（或任意演奏键）。前四下用来适应，不计入结果。</p><p class="calib" id="calibState">准备……</p>';
   let t0 = 0, done = false;
   const finish = () => { done = true; window.removeEventListener('keydown', onKey, true); ctx.close().catch(() => {}); };
-  const onKey = (e) => { if (e.key !== ' ' || done) return; e.preventDefault(); e.stopPropagation(); const t = ctx.currentTime - lat - t0, k = Math.round(t / beat); if (k >= 4 && k < N) taps.push(t - k * beat); body.querySelector('#calibState').textContent = `已记录 ${taps.length} / ${N - 4}`; };
+  const K = curKeys(), calibKeys = new Set([' ', K.sky, ...K.lanes]);
+  const onKey = (e) => { if (!calibKeys.has(e.key.toLowerCase()) || done) return; e.preventDefault(); e.stopPropagation(); const t = ctx.currentTime - lat - t0, k = Math.round(t / beat); if (k >= 4 && k < N) taps.push(t - k * beat); body.querySelector('#calibState').textContent = `已记录 ${taps.length} / ${N - 4}`; };
   modal({ title:'延迟校准', body, closeable:false, actions:[{ text:'取消', action:() => { finish(); closeModal(); } }] });
   ctx.resume().then(() => {
     t0 = ctx.currentTime + .8; for (let i = 0; i < N; i++) Au.click(ctx, t0 + i * beat, i % 4 === 0);
@@ -535,7 +646,7 @@ function calibrate(){
       if (done) return; finish();
       if (taps.length < 4){ modal({ title:'延迟校准', body:'<p>按键次数太少，没有得到结果。</p>', actions:[{ text:'关闭', kind:'primary', action:closeModal }] }); return; }
       const mean = taps.reduce((a, b) => a + b, 0) / taps.length, ms = Math.max(-150, Math.min(150, Math.round(mean * 1000 / 5) * 5));
-      modal({ title:'延迟校准', body:`<p>你的按键平均比节拍${ms >= 0 ? '晚' : '早'} <strong>${Math.abs(ms)} ms</strong>。</p><p>要把「判定偏移」设为 ${ms > 0 ? '+' : ''}${ms} ms 吗？</p>`, actions:[{ text:'不用了', action:closeModal }, { text:'应用', kind:'primary', action:() => { settings.offsetMs = ms; S.saveSettings(settings); renderSettings(); closeModal(); toast('判定偏移已更新'); } }] });
+      modal({ title:'延迟校准', body:`<p>${t(ms >= 0 ? '你的按键平均比节拍晚 <strong>{ms} ms</strong>。' : '你的按键平均比节拍早 <strong>{ms} ms</strong>。', { ms:Math.abs(ms) })}</p><p>${t('要把「判定偏移」设为 {ms} ms 吗？', { ms:`${ms > 0 ? '+' : ''}${ms}` })}</p>`, actions:[{ text:'不用了', action:closeModal }, { text:'应用', kind:'primary', action:() => { settings.offsetMs = ms; S.saveSettings(settings); renderSettings(); closeModal(); toast('判定偏移已更新'); } }] });
     }, (.8 + N * beat + .4) * 1000);
   });
 }
@@ -572,6 +683,7 @@ if (DESK){
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
 $('rankKind').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.kind = v; renderRank(); } };
 $('rankMode').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.mode = v; renderRank(); } };
+$('rankSource').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.online = v === 'online'; renderRank(); } };
 $('rankStage').onchange = e => { rankState.stage = Number(e.target.value); renderRank(); };
 $('modalLayer').addEventListener('pointerdown', e => { if (e.target === $('modalLayer') && modalCloseable) closeModal(); });
 stageEl.addEventListener('contextmenu', e => { if (screen === 'story'){ e.preventDefault(); story.setHidden(!story.hidden); } });
@@ -613,11 +725,22 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { if (e.key === 'Control' && screen === 'story') story.setSkip(false); });
 
 // ---------- 启动 ----------
-window.addEventListener('error', e => { console.error(e.error || e.message); toast('发生了一个错误。进度已自动保存，可以回到标题后继续。'); });
-window.addEventListener('unhandledrejection', e => { console.error(e.reason); });
+window.addEventListener('error', e => { console.error(e.error || e.message); DESK?.log?.('error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}\n${e.error && e.error.stack || ''}`); toast('发生了一个错误。进度已自动保存，可以回到标题后继续。'); });
+window.addEventListener('unhandledrejection', e => { console.error(e.reason); DESK?.log?.('rejection', String(e.reason && e.reason.stack || e.reason)); });
 window.addEventListener('beforeunload', () => { if (screen === 'play' && engine.active && play?.mode === 'story'){ R.addAttemptTime(run, engine.abort()); save(); } });
-applySettings(); bumpProgress(); save();
+applySettings(); bumpProgress(); save(); checkAchievements(true);
+I18N.observe(stageEl); document.title = t('汐声 · SHIO / LAST MELODY');
 renderTitle();
+try { if (sessionStorage.getItem('shio.reopen') === 'settings'){ sessionStorage.removeItem('shio.reopen'); openPage('settings'); } } catch {}
+// Steam Deck：屏幕键盘输入名字、打上 .deck 标记（样式可据此放大触控目标）
+let steamInfo = null;
+DESK?.steam?.info().then(i => { steamInfo = i; if (i && i.deck) stageEl.classList.add('deck'); }).catch(() => {});
+document.querySelector('input[name="playerName"]')?.addEventListener('focus', async e => {
+  if (!steamInfo?.deck) return;
+  const v = await DESK.steam.textInput('你的名字', e.target.value, 12);
+  if (v != null){ e.target.value = v.slice(0, 12); e.target.dispatchEvent(new Event('input', { bubbles:true })); }
+});
+if (DESK?.openLogFolder){ $('btnLogs').hidden = false; $('btnLogs').onclick = () => DESK.openLogFolder(); }
 if (window.ShioInput) window.ShioInput.isPlaying = () => screen === 'play' && engine.active && !engine.paused && !modalOpen();
 window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get clock(){ return engine.clockSource; }, get engine(){ return engine; } };   // 只读调试句柄（E2E 测试用）
 })();

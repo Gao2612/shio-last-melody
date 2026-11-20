@@ -1,0 +1,72 @@
+# 上传到 Steam（SteamPipe）。只能手动运行（Actions → Steam deploy → Run workflow）。
+# 需要在仓库 Settings → Secrets and variables → Actions 中设置：
+#   Variables：STEAM_APP_ID、STEAM_DEPOT_WINDOWS、STEAM_DEPOT_MAC、STEAM_DEPOT_LINUX
+#   Secrets：  STEAM_USERNAME（专用的构建账号）、STEAM_CONFIG_VDF（该账号登录后 config/config.vdf 的 base64，用于跳过两步验证）
+# 详见 docs/STEAM.md。上传后在 Steamworks 后台把构建设为某个分支的「当前构建」才会对玩家生效（这里只设到 inputs.branch）。
+name: Steam deploy
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 上传后设为哪个分支的当前构建（留空 = 只上传，不设置）
+        default: beta
+        required: false
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win --dir
+            out: win-unpacked
+          - os: macos-latest
+            args: --mac --dir --universal
+            out: mac-universal
+          - os: ubuntu-latest
+            args: --linux --dir
+            out: linux-unpacked
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: node tools/build-charts.cjs --check
+      - name: steam.json 改为正式 App ID，并要求从 Steam 启动
+        shell: bash
+        run: node -e "const f='steam/steam.json',j=require('./'+f);j.appId=Number(process.env.APP);j.requireSteam=true;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+        env: { APP: '${{ vars.STEAM_APP_ID }}' }
+      - name: 打包（有证书时签名 / 公证）
+        shell: bash
+        run: |
+          EXTRA=""
+          if [ -z "$CSC_LINK" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; echo "没有签名证书：构建未签名的版本"; fi
+          if [ "$RUNNER_OS" = "macOS" ] && [ -n "$CSC_LINK" ] && [ -n "$APPLE_ID" ]; then EXTRA="-c.mac.notarize=true"; echo "签名并公证"; fi
+          npx electron-builder ${{ matrix.args }} --publish never $EXTRA
+        env:
+          CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'depot-${{ matrix.out }}', path: 'release/${{ matrix.out }}', if-no-files-found: error }
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: release, pattern: 'depot-*' }
+      - name: 整理目录
+        run: for d in release/depot-*; do mv "$d" "release/${d#release/depot-}"; done; ls release
+      - name: 填入 App / Depot ID
+        run: |
+          sed -i "s/APP_ID/${{ vars.STEAM_APP_ID }}/; s/DEPOT_ID_WINDOWS/${{ vars.STEAM_DEPOT_WINDOWS }}/; s/DEPOT_ID_MAC/${{ vars.STEAM_DEPOT_MAC }}/; s/DEPOT_ID_LINUX/${{ vars.STEAM_DEPOT_LINUX }}/" steam/build/*.vdf
+          sed -i "s/\"SetLive\"\t\"\"/\"SetLive\"\t\"${{ inputs.branch }}\"/; s/\"Desc\"\t\t\"Shio Last Melody build\"/\"Desc\"\t\t\"${GITHUB_SHA::7}\"/" steam/build/app_build.vdf
+      - uses: CyberAndrii/setup-steamcmd@v1
+      - name: 上传
+        run: |
+          mkdir -p ~/Steam/config && echo "${{ secrets.STEAM_CONFIG_VDF }}" | base64 -d > ~/Steam/config/config.vdf
+          steamcmd +login "${{ secrets.STEAM_USERNAME }}" +run_app_build "$PWD/steam/build/app_build.vdf" +quit

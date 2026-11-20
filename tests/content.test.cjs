@@ -24,7 +24,7 @@ test('剧情引用的场景、服装、姿势、表情都在素材清单中', ()
     assert.ok(A.SCENES[s.scene], `${s.id} scene ${s.scene}`);
     for (const e of s.story){
       if (e.t === 'bg') assert.ok(A.SCENES[e.id], `${s.id} bg ${e.id}`);
-      assert.ok(['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play'].includes(e.t), `${s.id} 未知事件 ${e.t}`);
+      assert.ok(['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play', 'label', 'jump', 'set', 'if', 'choice'].includes(e.t), `${s.id} 未知事件 ${e.t}`);
       if (e.t === 'bgm') assert.ok(e.id === null || globalThis.ShioAudio.BGM_IDS.includes(e.id), `${s.id} bgm ${e.id}`);
       if (e.t === 'char'){
         assert.ok(A.EXPRESSIONS.includes(e.expr), `${s.id} expr ${e.expr}`);
@@ -74,6 +74,17 @@ test('V0.3：音弧期间只在左手轨道（D / F）放音符，键盘可以�
       if (n.type !== 'tap' && n.type !== 'hold') continue;
       const during = arcs.some(a => n.beat >= a.beat && n.beat <= a.endBeat + .5);
       if (during) assert.ok(n.lane <= 1, `${stages[i].id}/${d} beat ${n.beat} lane ${n.lane}`);
+    }
+  }
+});
+
+test('V0.5：剧情脚本的跳转目标都存在，选项至少有一个', () => {
+  for (const s of stages){
+    const labels = new Set(s.story.filter(e => e.t === 'label').map(e => e.id));
+    for (const e of s.story){
+      if (e.t === 'jump') assert.ok(labels.has(e.to), `${s.id} jump ${e.to}`);
+      if (e.t === 'if') assert.ok(labels.has(e.goto), `${s.id} if ${e.goto}`);
+      if (e.t === 'choice'){ assert.ok(e.options && e.options.length, `${s.id} choice`); for (const o of e.options) if (o.goto) assert.ok(labels.has(o.goto), `${s.id} choice goto ${o.goto}`); }
     }
   }
 });

@@ -7,7 +7,7 @@
 (function(root){
 'use strict';
 const R = root.ShioRules;
-const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1' };
+const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1', achv:'shio.achievements.v1', flags:'shio.storyflags.v1', cg:'shio.cg.v1' };
 let writable = true;
 // 桌面版：存档是用户数据目录下的 JSON 文件（主进程原子写入并保留一份备份，见 desktop/main.cjs）。
 // 浏览器开发版：localStorage。两者接口相同；桌面版第一次启动时会把 localStorage 里的旧存档迁移过去。
@@ -30,7 +30,7 @@ const store = {
   del(k){ try { if (cache){ delete cache[k]; desk.del(k); } else root.localStorage.removeItem(k); } catch {} }
 };
 const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
-const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, textSpeed:40, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal' };
+const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, volMusic:1, volBgm:.7, volSfx:.8, volVoice:1, textSpeed:40, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal', keys:null, lang:null };
 
 function load(){
   const fastLog = obj(store.get(K.fast, {}), {});
@@ -42,8 +42,12 @@ function load(){
   const read = new Set(Array.isArray(store.get(K.read, [])) ? store.get(K.read, []) : []);
   const best = obj(store.get(K.best, {}), {});
   const progress = { maxStage:0, ...obj(store.get(K.progress, {}), {}) };
+  const achv = Array.isArray(store.get(K.achv, [])) ? store.get(K.achv, []).filter(x => typeof x === 'string') : [];
   progress.maxStage = Math.max(progress.maxStage | 0, run.currentStage, (seen.happy || seen.bad) ? R.REQUIRED_CHAPTERS : 0);
-  return { run, fastLog, rank, settings, seen, read, best, progress };
+  const fl = obj(store.get(K.flags, {}), {});
+  const storyFlags = fl.runId === run.runId ? obj(fl.flags, {}) : {};   // 剧情变量属于当前周目；新周目自动清空
+  const cgSeen = new Set(Array.isArray(store.get(K.cg, [])) ? store.get(K.cg, []).filter(x => typeof x === 'string') : []);
+  return { run, fastLog, rank, settings, seen, read, best, progress, achv, storyFlags, cgSeen };
 }
 
 const api = {
@@ -56,6 +60,9 @@ const api = {
   saveRead(set){ store.set(K.read, [...set].slice(-4000)); },
   saveBest(b){ store.set(K.best, b); },
   saveProgress(p){ store.set(K.progress, p); },
+  saveAchievements(list){ store.set(K.achv, list); },
+  saveStoryFlags(runId, flags){ store.set(K.flags, { runId, flags }); },
+  saveCgSeen(set){ store.set(K.cg, [...set]); },
   wipe(){ Object.values(K).forEach(store.del); },
 
   // ---------- 个人最佳（按 曲目 × 难度） ----------

@@ -133,6 +133,9 @@
     return o ? (o.placeholder ? 'placeholder' : 'official') : 'generated';
   }
 
+  /** 官方谱面文件的指纹（音符 + 时间轴）；没有谱面文件时为 null（联网榜只接受官方谱面） */
+  function officialHash(index, diff = 'normal'){ const o = OFFICIAL && OFFICIAL.charts && OFFICIAL.charts[`${stages[index].id}/${diff}`]; return o ? o.chartHash : null; }
+
   /** 占位谱面生成器（V0.1–V0.3）。content/charts/ 的初始文件由它生成（tools/build-charts.cjs --seed）。 */
   function generatedChart(index, diff = 'normal'){
     const s = stages[index], notes = [], hard = diff === 'hard', easy = diff === 'easy', busy = {};
@@ -160,5 +163,5 @@
   }
   const level = (index, diff) => stages[index].difficulty * 2 + (DIFFICULTIES.find(d => d.id === diff) || DIFFICULTIES[1]).plus;
 
-  root.ShioData = { stages, endings, reactions, DIFFICULTIES, chartFor, chartSource, generatedChart, level };
+  root.ShioData = { stages, endings, reactions, DIFFICULTIES, chartFor, chartSource, officialHash, generatedChart, level };
 })(typeof window !== 'undefined' ? window : globalThis);
