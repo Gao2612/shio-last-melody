@@ -52,17 +52,18 @@
   <!-- 剧情 -->
   <section class="screen" data-screen="story" aria-label="剧情">
     <header class="hud-top ui">
-      <div class="hud-where"><b id="storyChapter"></b><span id="storyDay"></span></div>
+      <div class="hud-where">
+        <div class="hw-line"><b id="storyChapter"></b><span class="hw-place" id="storyPlace"></span></div>
+        <div class="hw-days"><span id="storyDay"></span><div class="tide story-tide" id="storyTide"></div><span class="hw-left" id="storyLeft"></span></div>
+      </div>
       <div class="hud-actions">
-        <button class="tool" id="btnLog" title="文本记录（L）">记录</button>
-        <button class="tool" id="btnAuto" title="自动播放（A）">自动</button>
-        <button class="tool" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（按住 Ctrl）">已读快进</button>
-        <button class="tool" id="btnHide" title="隐藏界面（H / 右键）">隐藏</button>
-        <button class="tool" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
+        <button class="hud-btn" id="btnLog" title="文本记录（L）">记录</button>
+        <button class="hud-btn" id="btnAuto" title="自动播放（A）">自动</button>
+        <button class="hud-btn" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（按住 Ctrl）">已读快进</button>
+        <button class="hud-btn" id="btnHide" title="隐藏界面（H / 右键）">隐藏</button>
+        <button class="hud-btn" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
       </div>
     </header>
-    <div class="tide story-tide ui" id="storyTide"></div>
-    <div class="place ui" id="storyPlace"></div>
     <div class="choices ui" id="choices" role="menu" aria-label="选项" hidden></div>
     <div class="dialog ui" id="dialog" role="button" tabindex="0" aria-label="继续">
       <div class="dlg-name" id="dlgName"></div>
@@ -76,7 +77,7 @@
 
   <!-- 选曲 -->
   <section class="screen" data-screen="select" aria-label="选曲">
-    <header class="sel-top"><div class="sel-mode" id="selMode"></div><button class="tool" id="selBack">返回</button></header>
+    <header class="sel-top"><div class="sel-mode" id="selMode"></div><button class="hud-btn" id="selBack" title="返回（Esc）">返回</button></header>
     <div class="deck" id="deck" role="listbox" aria-label="曲目"></div>
     <button class="deck-nav prev" id="deckPrev" aria-label="上一首">‹</button>
     <button class="deck-nav next" id="deckNext" aria-label="下一首">›</button>
@@ -84,6 +85,7 @@
       <div class="sel-no" id="selNo"></div>
       <h1 id="selTitle"></h1>
       <div class="sel-artist" id="selArtist"></div>
+      <p class="sel-blurb" id="selBlurb"></p>
       <dl class="meta" id="selMeta"></dl>
       <div class="diffs" id="selDiffs" role="radiogroup" aria-label="难度"></div>
       <div class="sel-best" id="selBest"></div>
@@ -98,9 +100,10 @@
     <canvas id="rhythmCanvas" aria-label="立体轨道：D F J K 地面音符与长按，空格天空音符，按住 A 音弧" tabindex="0"></canvas>
     <div class="ph-progress"><i id="phProgress"></i></div>
     <header class="play-hud">
+      <div class="ph-jk" id="phJacket" data-no-i18n lang="zh-CN" aria-hidden="true"></div>
       <div class="ph-song"><b id="phTitle"></b><small id="phChapter"></small><span class="tag" id="phMode" hidden>加速，不设成绩要求</span></div>
       <div class="ph-right"><div class="ph-score" id="phScore">0000000</div><small id="phRemain"></small></div>
-      <button class="tool" id="btnPause" aria-label="暂停">暂停</button>
+      <button class="ph-pause" id="btnPause" aria-label="暂停" title="暂停（Esc）"><i></i><i></i></button>
     </header>
     <div class="ph-combo"><b id="phCombo"></b><span id="phJudge"></span></div>
     <div class="ph-count" id="phCount" aria-hidden="true"></div>
@@ -109,23 +112,37 @@
   <!-- 结算 -->
   <section class="screen" data-screen="result" aria-label="结算">
     <div class="res">
-      <div class="eyebrow" id="resEyebrow"></div>
-      <h1 id="resTitle"></h1>
-      <div class="res-mode" id="resMode"></div>
-      <div class="res-main">
+      <header class="res-head">
+        <div class="res-tags"><span class="res-chapter" id="resEyebrow"></span><span class="res-status" id="resStatus"></span></div>
+        <h1 id="resTitle"></h1>
+        <div class="res-mode" id="resMode"></div>
+      </header>
+      <!-- 正常 / 失败：评级与得分 -->
+      <div class="res-main" id="resMain">
         <div class="grade" id="resGrade" aria-label="评级"></div>
-        <div class="res-score"><small>演奏得分</small><b id="resScore">0</b><span id="resAcc"></span><em id="resNew" hidden>新纪录</em></div>
+        <div class="res-score">
+          <small>演奏得分</small><b id="resScore">0</b>
+          <div class="res-badges"><span class="res-acc" id="resAcc"></span><span class="chip fc" id="resFC" hidden></span><em class="chip new" id="resNew" hidden>新纪录</em></div>
+          <div class="res-best" id="resBest" hidden></div>
+        </div>
       </div>
       <ul class="res-judges seq" id="resJudges"></ul>
-      <div class="res-stats seq">
+      <div class="res-stats seq" id="resStats">
         <div><small>最大连击</small><b id="resCombo">0</b></div>
         <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
         <div><small>重试</small><b id="resRetry">0</b></div>
-        <div><small>平均偏移</small><b id="resOffset">—</b></div>
+        <div class="res-offset"><small>平均偏移</small><b id="resOffset">—</b><span class="fl" id="resFL"></span></div>
+      </div>
+      <!-- 失败：离通关线还差多少 -->
+      <div class="res-need seq" id="resNeed" hidden><div class="need-bar"><i id="resNeedFill"></i><span class="need-line"></span></div><p id="resNeedText"></p></div>
+      <!-- 加速跳过：没有演奏，不留下得分 -->
+      <div class="res-skip seq" id="resSkip" hidden>
+        <b>SKIPPED</b><i class="silence" aria-hidden="true"></i>
+        <p>这一首没有演奏，不会留下演奏得分。</p>
+        <p class="note">本周目已使用加速</p>
       </div>
       <div class="res-foot seq">
-        <div class="rp-label"><span>主线进度</span><b id="resProgressText"></b></div>
-        <div class="bar"><i id="resProgress"></i></div>
+        <div class="rp" id="resRoute"></div>
         <div class="res-actions" id="resActions"></div>
       </div>
     </div>
@@ -224,6 +241,7 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="achv-pop" id="achvPop" role="status" aria-live="polite"></div>
 </div>
 <noscript>《汐声》需要启用 JavaScript 才能运行。</noscript>
 </body>

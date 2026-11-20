@@ -15,6 +15,9 @@
   --c-gold:#ffdf9e;         /* 记录、评级 */
   --c-rose:#ec7d94;         /* 只用于「加速」及其后果 */
   --c-danger:#d9566f;
+  /* 难度色（选曲、演奏、结算共用） */
+  --d-easy:#86d9b9; --d-normal:#8fd0ef; --d-hard:#c4a6ff;
+  /* 曲目强调色：由 app.js 按 stage.color 写入 --acc；没有时用海色 */
   /* 章节色调：前半 空色 / 海色 / 粉 / 夕阳金，中盘 青灰 / 雨紫，终盘 深海蓝 / 留白 */
   --tone-early:#f2b59b; --tone-mid:#8a8fc0; --tone-late:#1d2f5a;
   /* 遮罩 */

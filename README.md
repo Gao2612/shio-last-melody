@@ -82,6 +82,7 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 - `docs/ART_ASSETS.md`：女主角「汐」的立绘、表情、姿势、动画、CG、背景规格与文件命名（日中双语）。
 - `docs/ASSET_GUIDE.md` / `docs/ASSET_TODO.md`：素材接入方法与缺口清单。
 - `docs/DESIGN_TOKENS.md`：设计令牌。
+- `docs/UI_DESIGN.md`：局内 UI（剧情、选曲、演奏、暂停、结算）的设计语言。
 - `docs/RANKING.md`：计时、得分、本地榜规则与联网榜设计。
 - `docs/screenshots/`：各版本的实机截图。
 - `docs/devlog/`：每轮开发的变更说明（CORE-001、UI-001、UI-002、UI-003、V0.2、V0.3 …）。
@@ -92,7 +93,7 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 node --test tests/*.test.cjs
 ```
 
-80 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档、改键、成就、剧情分支、联网榜校验与服务端。
+81 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档、内容数据一致性、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档、改键、成就、剧情分支、联网榜校验与服务端。
 
 ## 现状与注意
 

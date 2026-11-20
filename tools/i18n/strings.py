@@ -381,6 +381,18 @@ S = [
 ('判定偏移已更新', 'Judgment offset updated', '判定オフセットを更新しました'),
 ('这个浏览器不支持音频校准', 'This browser does not support audio calibration', 'このブラウザはオーディオの遅延調整に対応していません'),
 ('谱面已更新：之后开始的演奏会使用新谱面（时间轴改动需重启游戏）', 'Charts updated: songs started from now on use the new chart (timing changes need a restart)', '譜面を更新しました：これから始める演奏から新しい譜面になります（タイミングの変更は再起動が必要）'),
+# ---------------- V0.8 局内 UI
+('暂停（Esc）', 'Pause (Esc)', 'ポーズ（Esc）'),
+('返回（Esc）', 'Back (Esc)', '戻る（Esc）'),
+('暂停期间不计时。', 'The timer stops while paused.', 'ポーズ中は時間が計測されません。'),
+('这一首没有演奏，不会留下演奏得分。', 'This song was not played, so it has no score.', 'この曲は演奏していないので、スコアは残りません。'),
+('本周目已使用加速', 'Acceleration used in this playthrough', 'この周回では加速を使いました'),
+('个人最佳', 'Personal best', '自己ベスト'),
+('未通关', 'Not cleared', '未クリア'),
+('成就解锁', 'Achievement unlocked', '実績解除'),
+('轻松', 'Relaxed', 'かんたん'),
+('标准', 'Standard', 'ふつう'),
+('挑战', 'Challenge', 'むずかしい'),
 ]
 
 # 繁体中文：OpenCC 之后再人工修正的词

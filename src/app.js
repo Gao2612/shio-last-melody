@@ -20,10 +20,22 @@ I18N.use(I18N.pick(settings.lang));   // 之后定义的常量与渲染都使用
 let storageWarned = false;
 function save(){ if (!S.saveRun(run, fastLog, rank) && !storageWarned){ storageWarned = true; toast('无法写入存档：浏览器禁止了本地存储，进度不会被保存'); } checkAchievements(); }
 // ---------- 成就（由存档状态推导；只读，不影响周目与结局） ----------
+// 成就横幅：右下角滑入，一次一个（多个时排队）
+const achvQueue = []; let achvBusy = false;
+const ACHV_ICON = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/><path d="M20 10.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L20 24.3l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg>';
+function popAchievements(list){ achvQueue.push(...list); if (!achvBusy) nextAchievement(); }
+function nextAchievement(){
+  const a = achvQueue.shift(), el = $('achvPop');
+  if (!a){ achvBusy = false; return; }
+  achvBusy = true;
+  el.innerHTML = `<i class="achv-ico" aria-hidden="true">${ACHV_ICON}</i><div><small>${esc(t('成就解锁'))}</small><b>${esc(t(a.name))}</b></div>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); Au.sfx('ok');
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextAchievement, 500); }, settings.reduceEffects ? 2600 : 3800);
+}
 const ACH = window.ShioAchievements;
 function checkAchievements(silent){
   const fresh = ACH.diff({ progress, seen, best }, achv);
-  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); if (!silent) setTimeout(() => toast(t('成就解锁：{list}', { list:fresh.map(a => t(a.name)).join(t('、')) })), 900); }
+  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); if (!silent) setTimeout(() => popAchievements(fresh), 900); }
   if (fresh.length || silent) DESK?.steam?.unlock(achv);   // 启动时把本地记录同步到 Steam（离线时解锁的也会补上）
 }
 function bumpProgress(){ if (run.currentStage > progress.maxStage){ progress.maxStage = run.currentStage; S.saveProgress(progress); } }
@@ -117,12 +129,12 @@ window.addEventListener('pointerdown', unlockAudio, { once:true }); window.addEv
 
 // ---------- 弹层 ----------
 let modalCloseable = true, modalReturnFocus = null;
-function modal({ title = '', body = '', actions = [], wide = false, closeable = true }){
+function modal({ title = '', body = '', actions = [], wide = false, closeable = true, cls = '' }){
   $('modalTitle').textContent = title;
   const b = $('modalBody'); b.replaceChildren(); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body);
   const zone = $('modalActions'); zone.replaceChildren();
   actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn); });
-  document.querySelector('.modal').classList.toggle('wide', wide);
+  document.querySelector('.modal').className = `modal${wide ? ' wide' : ''}${cls ? ` ${cls}` : ''}`;
   modalCloseable = closeable; if ($('modalLayer').hidden) modalReturnFocus = document.activeElement; $('modalLayer').hidden = false;
   setTimeout(() => (zone.querySelector('.primary, .danger') || zone.querySelector('button'))?.focus(), 30);
 }
@@ -197,6 +209,7 @@ function showChoices(options, done){
   setTimeout(() => box.querySelector('button')?.focus(), 30);
 }
 $('choices').addEventListener('keydown', e => {
+  if (/^[1-9]$/.test(e.key)){ const b = $('choices').querySelectorAll('button')[+e.key - 1]; if (b){ e.preventDefault(); e.stopPropagation(); b.focus(); b.click(); } return; }   // 数字键直接选
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault(); e.stopPropagation();
   const items = [...$('choices').querySelectorAll('button')], at = items.indexOf(document.activeElement);
@@ -206,7 +219,7 @@ function startStory(i){
   closeModal(); Au.preview(null); Au.bgm(null);   // 剧情的 BGM 由脚本的 {t:'bgm'} 事件决定
   const s = stages[i];
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
-  tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
+  tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
   $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
   $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i);
 }
@@ -214,7 +227,7 @@ function startStory(i){
 function replayStory(i){
   const s = stages[i];
   $('storyChapter').textContent = `${s.chapter}　回放`; $('storyDay').textContent = `第 ${s.day} 天`;
-  tide($('storyTide'), s.day, `还剩 ${daysLeft(s)} 天`); $('storyPlace').textContent = s.place.replace(/ · /g, '　');
+  tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
   $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
   Au.bgm(null); $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i, { replay:true });
 }
@@ -222,12 +235,12 @@ function showLog(){
   const box = document.createElement('div'); box.className = 'log';
   if (!story.log.length) box.innerHTML = '<p>还没有文本记录。</p>';
   story.log.forEach(l => { const d = document.createElement('div'); if (l.who){ const b = document.createElement('b'); b.textContent = l.who; const t = document.createElement('span'); t.textContent = l.text; d.append(b, t); } else { const n = document.createElement('span'); n.className = 'n'; n.textContent = l.text; d.append(n); } box.append(d); });
-  modal({ title:'文本记录', body:box, actions:[{ text:'关闭', kind:'primary', action:closeModal }] });
+  modal({ title:'文本记录', body:box, wide:true, cls:'log-modal', actions:[{ text:'关闭', kind:'primary', action:closeModal }] });
   setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
 }
 function storyMenu(){
   story.setAuto(false); story.setSkip(false);
-  modal({ title:'菜单', body:`<p>进度在每一关结算后自动保存（上次保存：${esc(new Date(run.lastSavedAt).toLocaleString())}）。回到标题后，可以从这一章的开头继续。</p><p class="fineprint">本作只有一个自动存档：加速的选择一旦确认就不能撤销，所以没有可以回到更早时间点的手动读档。</p>`, actions:[
+  modal({ title:'菜单', body:`<p>进度在每一关结算后自动保存（上次保存：${esc(new Date(run.lastSavedAt).toLocaleString(I18N.lang, { dateStyle:'medium', timeStyle:'short' }))}）。回到标题后，可以从这一章的开头继续。</p><p class="fineprint">本作只有一个自动存档：加速的选择一旦确认就不能撤销，所以没有可以回到更早时间点的手动读档。</p>`, actions:[
     { text:'回到标题', action:() => { closeModal(); renderTitle(); } },
     { text:'设置', action:() => { closeModal(); openPage('settings', 'story'); } },
     { text:'继续', kind:'primary', action:closeModal } ] });
@@ -268,21 +281,25 @@ function pick(i, silent){
   $('deckPrev').disabled = i === 0; $('deckNext').disabled = i === stages.length - 1;
   const s = stages[i], k = known(i);
   if (k) fx.scene(s.scene);
+  accent(k ? s : null);
   if (changed){ if (!silent) Au.sfx('page'); Au.preview(k ? s : null); }
   renderSelInfo();
 }
+/** 曲目强调色（stage.color）：选曲、演奏、结算的细节色 */
+function accent(s){ if (s) stageEl.style.setProperty('--acc', s.color); else stageEl.style.removeProperty('--acc'); }
 function renderSelInfo(){
   const i = sel.index, s = stages[i], k = known(i), playable = canPlay(i), confirmed = sel.mode === 'story' && R.isStageAccelerated(run, i) && i === run.currentStage, final = i === R.FINALE_INDEX;
   $('selNo').textContent = `${String(i + 1).padStart(2, '0')} / ${String(stages.length).padStart(2, '0')}`;
   $('selTitle').textContent = k ? s.title : '？？？';
   $('selArtist').textContent = k ? `${s.artist}　${s.chapter}` : '继续故事后解锁';
+  $('selBlurb').textContent = k ? s.blurb : '';
   const chart = k ? chartOf(i, sel.diff) : [];
   const tm = window.ShioTiming.TimingMap.of(s), bpms = tm.segments.map(g => g.bpm), bpmText = tm.hasChanges ? `${Math.min(...bpms)}–${Math.max(...bpms)}` : s.bpm;
   $('selMeta').innerHTML = k ? `<div><dt>BPM</dt><dd>${bpmText}</dd></div><div><dt>长度</dt><dd>${fmt((tm.timeOf(s.beats) + 1) * 1000)}</dd></div><div><dt>音符</dt><dd>${chart.length}</dd></div><div><dt>等级</dt><dd>${D.level(i, sel.diff)}</dd></div>` : '';
   const diffs = $('selDiffs'); diffs.replaceChildren();
-  if (k) D.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.className = `diff ${d.id}${d.id === sel.diff ? ' on' : ''}`; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', d.id === sel.diff); b.innerHTML = `<b>${d.label}</b><small>${d.zh} ${D.level(i, d.id)}</small>`; b.onclick = () => setDiff(d.id); diffs.append(b); });
+  if (k) D.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.className = `diff ${d.id}${d.id === sel.diff ? ' on' : ''}`; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', d.id === sel.diff); b.innerHTML = `<b>${d.label}</b><small>${d.zh}</small><i>${D.level(i, d.id)}</i>`; b.onclick = () => setDiff(d.id); diffs.append(b); });
   const pb = best[`${s.id}:${sel.diff}`];
-  $('selBest').innerHTML = !k ? '' : pb ? `<span>最高得分</span><b>${score7(pb.score)}</b><span>${gradeOf(pb.score)}　${(pb.accuracy * 100).toFixed(1)}%${pb.fullCombo ? '　Full Combo' : ''}</span>` : '<span>最高得分</span><b class="none">—</b><span>还没有演奏记录</span>';
+  $('selBest').innerHTML = !k ? '' : pb ? `<span>最高得分</span><b>${score7(pb.score)}</b><em class="g g-${gradeOf(pb.score)}">${gradeOf(pb.score)}</em><span>${(pb.accuracy * 100).toFixed(1)}%${pb.fullCombo ? `　<i class="fc">${pb.score >= 1000000 ? 'ALL PURE' : 'FULL COMBO'}</i>` : ''}</span>` : '<span>最高得分</span><b class="none">—</b><span>还没有演奏记录</span>';
   let notice = '';
   if (sel.mode === 'story'){
     if (confirmed) notice = '本周目已在这一首确认加速。<b>最后一首歌仍需完整演奏</b>，但不再设置成绩门槛。';
@@ -313,7 +330,7 @@ function askAccelerate(){
   const i = sel.index, final = i === R.FINALE_INDEX;
   if (sel.mode !== 'story' || !canPlay(i)) return;
   Au.sfx('warn');
-  modal({ title:'确认使用加速？',
+  modal({ title:'确认使用加速？', cls:'accel-modal',
     body:`<p>这个选择会被<strong>永久记录在当前周目中</strong>，并可能改变故事的最终结局。确认后，本周目内无法撤销。</p>${final ? '<p class="warn">最后一首歌仍需完整演奏，只是不再设置成绩门槛。</p>' : '<p class="warn">这一首的演奏将被跳过，不会获得演奏得分。</p>'}<p class="fineprint">降低难度、调整音符速度、延迟校准、低演出模式和已读快进都不算加速。</p>`,
     actions:[{ text:'取消', action:closeModal }, { text:'确认加速', kind:'danger', action:() => {
       closeModal();
@@ -341,7 +358,8 @@ function startPlay(p){
   play = { ...p, chart:chartOf(p.index, p.diff) };
   if (p.mode === 'story' && DEV_AUTOPLAY && !run.modifiedChart){ run.modifiedChart = true; save(); }
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
-  $('phTitle').textContent = s.title; $('phChapter').textContent = `${d.label} ${D.level(p.index, p.diff)}${p.mode === 'free' ? '　自由演奏' : `　${s.chapter}`}`;
+  $('phTitle').textContent = s.title; $('phChapter').innerHTML = `<span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span><span>${esc(p.mode === 'free' ? '自由演奏' : s.chapter)}</span>`;
+  $('phJacket').innerHTML = A.jacketMarkup(s, p.index, false); accent(s);
   $('phMode').hidden = !p.accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
@@ -362,8 +380,11 @@ function startPlay(p){
     });
   });
 }
+let prevBest = null;   // 本次演奏之前的个人最佳（结算显示差值用）
 function recordBest(result){
+  prevBest = null;
   if (DEV_AUTOPLAY || play.accel) return null;
+  prevBest = best[`${stages[play.index].id}:${play.diff}`]?.score ?? null;
   const r = S.recordBest(best, stages[play.index].id, play.diff, result); S.saveBest(best); checkAchievements(); return r;
 }
 function onPlayComplete(result){
@@ -378,8 +399,9 @@ function pauseMenu(){
   clearInterval(resumeTimer); engine.pause(); $('phCount').textContent = '';
   const p = play;
   const leave = (fn) => { closeModal(); const ms = engine.abort(); if (p.mode === 'story'){ R.addAttemptTime(run, ms); retryCount++; save(); } fn(); };
-  modal({ title:'暂停', closeable:false,
-    body:`<p>《${esc(stages[p.index].title)}》　暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}`,
+  const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
+  modal({ title:'暂停', closeable:false, cls:'pause-modal',
+    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}`,
     actions:[{ text:'返回选曲', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
 }
 function resumePlay(){
@@ -411,23 +433,46 @@ function finishStage(result, ctx){
 function showResult({ free = false, fail = false, stageIndex, entry, result, newBest }){
   const s = stages[stageIndex], accel = !free && !fail && entry.mode === 'ACCELERATED', skipped = accel && stageIndex !== R.FINALE_INDEX;
   const sc = result.score || 0, grade = fail || skipped ? '' : gradeOf(sc), low = settings.reduceEffects;
-  fx.scene(s.scene);
-  $('resEyebrow').textContent = `${free ? '自由演奏' : s.chapter}　${fail ? '还差一点' : skipped ? '已跳过' : '演奏完成'}`;
+  const diff = D.DIFFICULTIES.find(d => d.id === (play?.diff || 'normal')) || D.DIFFICULTIES[1];
+  fx.scene(s.scene); accent(s);
+  const root = document.querySelector('[data-screen="result"]');
+  root.dataset.kind = skipped ? 'skip' : fail ? 'fail' : 'clear';
+  // 页眉：章节 / 状态 / 曲名 / 难度
+  $('resEyebrow').textContent = free ? '自由演奏' : s.chapter;
+  const st = $('resStatus'); st.textContent = fail ? '还差一点' : skipped ? '已跳过' : '演奏完成'; st.className = `res-status ${fail ? 'fail' : accel ? 'accel' : 'clear'}`;
   $('resTitle').textContent = s.title;
-  const mode = $('resMode'); mode.className = `res-mode ${accel ? 'accel' : ''}`;
-  mode.textContent = fail ? `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%` : accel ? (skipped ? '加速，跳过了演奏' : '加速，不设成绩要求') : `${(D.DIFFICULTIES.find(d => d.id === (play?.diff || 'normal')) || {}).label || ''}　完整演奏`;
-  const g = $('resGrade'); g.textContent = grade;
+  const dBadge = `<span class="res-diff d-${diff.id}">${esc(diff.label)} ${D.level(stageIndex, diff.id)}</span>`;
+  $('resMode').innerHTML = skipped ? '<span class="accel">加速，跳过了演奏</span>' : accel ? `${dBadge}<span class="accel">加速，不设成绩要求</span>` : fail ? `${dBadge}<span>未通关</span>` : `${dBadge}<span>完整演奏</span>`;
+  // 评级与得分（跳过演奏时整块隐藏）
+  $('resMain').hidden = skipped; $('resJudges').hidden = skipped; $('resStats').hidden = skipped; $('resSkip').hidden = !skipped;
+  const g = $('resGrade'); g.textContent = grade; g.dataset.g = grade;
   $('resNew').hidden = !newBest; $('resNew').textContent = newBest === 'first' ? '首次记录' : '新纪录';
-  $('resAcc').textContent = skipped ? '这一首没有演奏' : `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%${result.fullCombo ? '　Full Combo' : ''}`;
-  const c = result.counts || { pure:0, far:0, good:0, lost:0 };
-  $('resJudges').innerHTML = skipped ? '' : [['Pure', c.pure], ['Far', c.far], ['Good', c.good], ['Lost', c.lost]].map(([n, v]) => `<li style="--w:${Math.round(v / Math.max(1, result.total || 1) * 100)}%"><span>${n}</span><i></i><b>${v}</b></li>`).join('');
-  $('resCombo').textContent = skipped ? '—' : (result.maxCombo || 0);
+  $('resAcc').textContent = `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%`;
+  // 与之前的个人最佳比较（首次记录、失败、跳过时不显示）
+  const pbEl = $('resBest'), showPb = !skipped && !fail && newBest !== undefined && prevBest != null;
+  pbEl.hidden = !showPb;
+  if (showPb){ const d = sc - prevBest; pbEl.innerHTML = `<span>${esc(t('个人最佳'))}</span><b>${score7(Math.max(sc, prevBest))}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toLocaleString('en-US')}</em>`; }
+  const fc = $('resFC'); fc.hidden = fail || !result.fullCombo; fc.textContent = sc >= 1000000 ? 'ALL PURE' : 'FULL COMBO'; fc.classList.toggle('ap', sc >= 1000000);
+  const c = result.counts || { pure:0, far:0, good:0, lost:0 }, total = Math.max(1, result.total || 1);
+  $('resJudges').innerHTML = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]]
+    .map(([k, n, v]) => `<li class="j-${k}"><i style="--w:${Math.round(v / total * 100)}%"></i><span>${n}</span><b>${v}</b></li>`).join('');
+  $('resCombo').textContent = result.maxCombo || 0;
   $('resTime').textContent = fmt(free ? result.durationMs : fail ? run.pendingAttemptMs : entry.durationMs);
   $('resRetry').textContent = free ? '—' : fail ? retryCount : entry.retryCount;
-  const tm = result.timing; $('resOffset').textContent = skipped || !tm ? '—' : `${tm.meanMs > 0 ? '+' : ''}${tm.meanMs} ms`;
+  const tm = result.timing; $('resOffset').textContent = !tm ? '—' : `${tm.meanMs > 0 ? '+' : ''}${tm.meanMs} ms`;
+  $('resFL').innerHTML = tm ? `<span class="fast">FAST ${tm.early}</span><span class="late">LATE ${tm.late}</span>` : '';
   $('resOffset').title = tm ? `偏早 ${tm.early}　偏晚 ${tm.late}　时钟：${tm.clock === 'audio' ? '音频' : '系统'}` : '';
-  document.querySelector('.res-foot .rp-label').hidden = free; document.querySelector('.res-foot .bar').hidden = free;
-  const bar = $('resProgress'); bar.style.transition = 'none'; bar.style.width = `${fail ? pct() : Math.floor(stageIndex / stages.length * 100)}%`; $('resProgressText').textContent = `${pct()}%`;
+  // 失败：命中率与 50% 通关线
+  $('resNeed').hidden = !fail;
+  if (fail){ $('resNeedFill').style.width = `${Math.min(100, (result.accuracy || 0) * 100)}%`; $('resNeedText').textContent = `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%`; }
+  // 主线进度：五章节点（自由演奏不显示）
+  const route = $('resRoute'); route.hidden = free;
+  if (!free){
+    const before = fail ? pct() : Math.floor(stageIndex / stages.length * 100), after = pct();
+    route.innerHTML = `<div class="rp-head"><span>主线进度</span><b>${after}%</b></div><ol class="rp-nodes" style="--p0:${before}%;--p1:${after}%">${stages.map((x, i) => {
+      const r = run.results.find(e => e.stageIndex === i), cls = [r ? 'done' : '', r && r.mode === 'ACCELERATED' ? 'accel' : '', i === stageIndex && !fail ? 'just' : '', i === run.currentStage && !run.completed ? 'next' : ''].filter(Boolean).join(' ');
+      return `<li class="${cls}"><i></i><span>${esc(x.chapter)}</span></li>`; }).join('')}</ol>`;
+  }
   // 汐的一句话：只是演出，不读取也不改变周目状态
   const re = D.reactions[fail ? 'fail' : skipped ? 'skip' : grade] || D.reactions.B;
   fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`;
@@ -438,15 +483,14 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   else if (fail){ primary = mk('再试一次', 'primary', () => startPlay(play)); mk('返回选曲', 'text', () => openSelect('story', stageIndex)); }
   else if (run.completed) primary = mk('继续', 'primary', showEnding);
   else { primary = mk('继续故事', 'primary', () => startStory(run.currentStage)); mk('回到标题', 'text', renderTitle); }
-  // 顺序演出：评级 → 分数滚动 → 判定 → 统计 → 操作
-  const root = document.querySelector('[data-screen="result"]'); root.classList.remove('play-seq'); void root.offsetWidth; root.classList.add('play-seq');
+  // 顺序演出：评级 → 分数滚动 → 判定 → 统计 → 进度 → 操作
+  root.classList.remove('play-seq'); void root.offsetWidth; root.classList.add('play-seq');
   show('result');
   const scoreEl = $('resScore'), t0 = performance.now() + (low ? 0 : 700);
   if (skipped) scoreEl.textContent = '—';
   else if (low) scoreEl.textContent = score7(sc);
   else { scoreEl.textContent = score7(0); (function roll(){ const k = Math.max(0, Math.min(1, (performance.now() - t0) / 900)); scoreEl.textContent = score7(sc * (1 - Math.pow(1 - k, 3))); if (k < 1 && screen === 'result') requestAnimationFrame(roll); else scoreEl.textContent = score7(sc); })(); }
   if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 500);
-  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ''; bar.style.width = `${pct()}%`; }));
   setTimeout(() => primary.focus(), low ? 60 : 1900);
 }
 
