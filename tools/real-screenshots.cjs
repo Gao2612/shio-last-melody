@@ -1,0 +1,58 @@
+// 实机截图：驱动打包后的桌面版（先 npx electron-builder --linux dir），干净的用户目录，简体中文，演奏用自动演奏完成。
+// 用法（Linux，需要 Xvfb 与全局 playwright）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy | 1366 768 bad
+const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
+const [W, H, ROUTE] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4]];
+const ROOT = path.join(__dirname, '..'), EXE = path.join(ROOT, 'release/linux-unpacked/ShioLastMelody');
+const OUT = path.join(ROOT, 'docs/screenshots/v0.5/real'); fs.mkdirSync(OUT, { recursive:true });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shio-real-'));
+  const app = await _electron.launch({ executablePath:EXE, args:['--no-sandbox', '--lang=zh-CN'], env:{ ...process.env, HOME:home, XDG_CONFIG_HOME:path.join(home, '.config'), LANG:'zh_CN.UTF-8' } });
+  const w = await app.firstWindow(), errors = [];
+  w.on('pageerror', e => errors.push(String(e))); w.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await app.evaluate(({ BrowserWindow }, [a, b]) => { const bw = BrowserWindow.getAllWindows()[0]; bw.setMinimumSize(800, 600); bw.setContentSize(a, b); bw.center(); }, [W, H]);
+  await w.waitForFunction(() => window.__shio && window.__shio.screen === 'title', null, { timeout:20000 }); await sleep(1500);
+  const vp = await w.evaluate(() => [innerWidth, innerHeight]);
+  const tag = `${W}x${H}`, shot = async (n) => { await w.screenshot({ path:path.join(OUT, `${n}_${tag}.jpg`), quality:88 }); };
+  // 演奏用自动演奏完成（只改引擎设置；周目不会被标记成自定义谱面）
+  await w.evaluate(() => { const e = window.__shio.engine, c = e.configure.bind(e); e.configure = s => c({ ...s, autoplay:true }); });
+  const scr = () => w.evaluate(() => window.__shio.screen);
+  const menu = (t) => w.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
+  await shot('01_title');
+  await menu('New Game'); await sleep(2600); await shot('02_chapter_card'); await sleep(1200);
+  let line = 0, done = {}, accelAt = ROUTE === 'bad' ? 1 : -1, last = -1; const t0 = Date.now();
+  while (Date.now() - t0 < 420000){
+    const s = await scr(), cur = await w.evaluate(() => window.__shio.run.currentStage);
+    if (s === 'ending'){ await sleep(9500); await shot(`14_ending_${ROUTE}`); break; }
+    if (s === 'story'){
+      line++;
+      if (cur === 0 && line === 4 && !done.story){ done.story = 1; await sleep(1500); await shot('03_story'); }
+      if (cur === 2 && !done.rain){ done.rain = 1; await sleep(2500); await w.keyboard.press('Enter'); await sleep(1500); await shot('03b_story_rain'); }
+      if (cur === 0 && line === 6 && !done.log){ done.log = 1; await w.keyboard.press('l'); await sleep(500); await shot('03c_story_log'); await w.keyboard.press('Escape'); await sleep(300); }
+      await w.keyboard.press('Enter'); await sleep(260); continue;
+    }
+    if (s === 'select'){
+      await sleep(900);
+      if (cur !== last){ last = cur; if (cur === 0 || cur === 3) await shot(`04_select_${cur}`); }
+      if (cur === accelAt && !done.accel){ done.accel = 1; await w.click('#selAccel'); await sleep(500); await shot('05_accel_confirm'); await w.click('.modal-actions .btn.danger'); await sleep(500); continue; }
+      if (!(await w.isVisible('#selPlay'))){ await sleep(400); continue; }   // 加速后的过场：等它进入结算
+      await w.click('#selPlay'); await sleep(600); continue;
+    }
+    if (s === 'play'){
+      if ((cur === 3 || cur === 4) && !done[`play${cur}`]){ done[`play${cur}`] = 1; await sleep(cur === 3 ? 13000 : 9000); await shot(`06_play_${cur}`);
+        if (cur === 3){ await w.keyboard.press('Escape'); await sleep(500); await shot('07_pause'); await w.keyboard.press('Escape'); await sleep(2400); } }
+      await sleep(400); continue;
+    }
+    if (s === 'result'){ await sleep(2400); if (!done[`res${cur}`]){ done[`res${cur}`] = 1; if (cur === 1 || cur === 5 || (ROUTE === 'bad' && cur === 2)) await shot(`08_result_${cur}`); } await w.click('#resActions .btn.primary'); await sleep(600); continue; }
+    await sleep(300);
+  }
+  await w.click('#endActions .btn.text'); await sleep(1500); await shot(`15_title_after_${ROUTE}`);
+  for (const [m, n] of [['Chapter', '09_chapter'], ['Ranking', '10_ranking'], ['Archive', '11_archive'], ['Settings', '12_settings']]){
+    await menu(m); await sleep(700); await shot(n);
+    if (m === 'Settings') for (const tb of ['sound', 'keys', 'display']){ await w.click(`.set-tabs [data-tab="${tb}"]`); await sleep(250); await shot(`${n}_${tb}`); }
+    await w.keyboard.press('Escape'); await sleep(500);
+  }
+  await menu('Free Play'); await sleep(900); for (let i = 0; i < 2; i++){ await w.keyboard.press('ArrowRight'); await sleep(400); } await shot('13_free_play');
+  console.log(JSON.stringify({ tag, viewport:vp, route:ROUTE, ending:await w.evaluate(() => window.__shio.run.ending), fast:await w.evaluate(() => window.__shio.run.fastStages), errors }));
+  await app.close();
+})().catch(e => { console.error(e); process.exit(1); });
