@@ -18,8 +18,8 @@
 | I1 | 英文 / 日文母语校对、繁体校对 | 约 360 条 + 剧本 | — | `tools/i18n/strings.py`（docs/I18N.md） | ☐ |
 | I2 | Steam 成就图标 | 11 × 2 | 64×64 JPG（解锁 / 未解锁） | Steamworks 后台（docs/STEAM.md） | ☐ |
 | F1 | 正式谱面 | 5 首 × 3 难度 | JSON（tap / hold / sky / arc） | `src/data.js`（需 EDITOR-001） | ☐ |
-| G1 | Logo「汐声」 | 1 | SVG + 透明 PNG | 标题画面 | ☐ |
-| G3 | 应用图标 | 1 | 1024×1024 透明 PNG（打包时自动生成 ico / icns） | `build/icon.png`（目前为临时图标：耳机 + 波纹） | ☐ |
+| G1 | Logo「汐声」 | 1 | SVG + 透明 PNG | 标题画面 | PNG 已入库，SVG 与标题画面接入待完成 |
+| G3 | 应用图标 | 1 | 1024×1024 透明 PNG（打包时自动生成 ico / icns） | `build/icon.png` | ☑ 汐头像图标已入库 |
 | G2 | 字体授权 | — | 已嵌入 Noto Serif SC / Sans SC（OFL，可商用）。日文 / 繁体如需统一外观再加 JP / TC 字体 | `tools/build-fonts.cjs` | ☑ |
 | H1 | 剧本扩写 | 约 3 小时文本（说明书目标） | 事件脚本 | `src/data.js` | ☐ |
 

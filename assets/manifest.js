@@ -37,5 +37,6 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/jackets/jacket_finale.webp',
   'assets/jackets/jacket_prologue.webp',
   'assets/jackets/jacket_rain.webp',
-  'assets/jackets/jacket_summer.webp'
+  'assets/jackets/jacket_summer.webp',
+  'assets/logo/shio-logo.png'
 ];
