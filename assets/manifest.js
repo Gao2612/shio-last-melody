@@ -5,6 +5,14 @@
  * 例： 'assets/characters/shio/shio_casual_stand_smile.png', 'assets/bg/bg_station-dusk.webp'
  */
 window.SHIO_ASSET_MANIFEST = [
+  'assets/bg/bg_empty-room.webp',
+  'assets/bg/bg_hospital-rain.webp',
+  'assets/bg/bg_record-shop.webp',
+  'assets/bg/bg_seaside-spring.webp',
+  'assets/bg/bg_stage-finale.webp',
+  'assets/bg/bg_station-dusk.webp',
+  'assets/bg/bg_summer-night.webp',
+  'assets/bg/bg_title.webp',
   'assets/characters/shio/shio_casual_headphones_listening.png',
   'assets/characters/shio/shio_casual_headphones_sadsmile.png',
   'assets/characters/shio/shio_casual_lean_pout.png',

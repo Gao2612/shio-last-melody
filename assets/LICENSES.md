@@ -24,6 +24,15 @@
 | assets/characters/shio/shio_summer_lean_laugh.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_summer_stand_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 
+| assets/bg/bg_title.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_station-dusk.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_record-shop.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_hospital-rain.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_summer-night.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_stage-finale.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_seaside-spring.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_empty-room.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+
 ## 临时素材 / 仮素材
 
 仓库内现有的立绘 Rig、背景、封面（`src/character.js`、`src/assets.js`）与全部声音（`src/audio.js`）都是本项目代码即时绘制 / 合成的，不含任何第三方素材，随项目代码一同授权。它们是临时素材，不是正式素材。
