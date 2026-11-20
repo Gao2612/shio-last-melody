@@ -9,6 +9,20 @@
 | assets/fonts/noto-serif-sc-*.woff2 | Google / Adobe（Noto Serif CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1：可商用、可嵌入、可再发布；不得单独出售字体 | 2026-11-19 | 许可证全文 assets/fonts/OFL-noto-serif-sc.txt |
 | assets/fonts/noto-sans-sc-*.woff2 | Google / Adobe（Noto Sans CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1 | 2026-11-19 | assets/fonts/OFL-noto-sans-sc.txt |
 
+| assets/characters/shio/shio_casual_headphones_listening.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_headphones_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_lean_pout.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_neutral.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_sad.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_shy.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_spring_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_stage_stand_determined.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_stage_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_stage_stand_teary.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_summer_lean_laugh.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_summer_stand_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+
 ## 临时素材 / 仮素材
 
 仓库内现有的立绘 Rig、背景、封面（`src/character.js`、`src/assets.js`）与全部声音（`src/audio.js`）都是本项目代码即时绘制 / 合成的，不含任何第三方素材，随项目代码一同授权。它们是临时素材，不是正式素材。

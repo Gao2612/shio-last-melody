@@ -4,4 +4,18 @@
  * 把素材放进 assets/ 后，运行 `node tools/build-manifest.cjs` 自动更新，或手动把相对路径加进数组。
  * 例： 'assets/characters/shio/shio_casual_stand_smile.png', 'assets/bg/bg_station-dusk.webp'
  */
-window.SHIO_ASSET_MANIFEST = [];
+window.SHIO_ASSET_MANIFEST = [
+  'assets/characters/shio/shio_casual_headphones_listening.png',
+  'assets/characters/shio/shio_casual_headphones_sadsmile.png',
+  'assets/characters/shio/shio_casual_lean_pout.png',
+  'assets/characters/shio/shio_casual_stand_neutral.png',
+  'assets/characters/shio/shio_casual_stand_sad.png',
+  'assets/characters/shio/shio_casual_stand_shy.png',
+  'assets/characters/shio/shio_casual_stand_smile.png',
+  'assets/characters/shio/shio_spring_stand_smile.png',
+  'assets/characters/shio/shio_stage_stand_determined.png',
+  'assets/characters/shio/shio_stage_stand_smile.png',
+  'assets/characters/shio/shio_stage_stand_teary.png',
+  'assets/characters/shio/shio_summer_lean_laugh.png',
+  'assets/characters/shio/shio_summer_stand_sadsmile.png'
+];
