@@ -447,11 +447,14 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .rp-nodes li.done span,.rp-nodes li.next span{color:var(--c-fg-2)}
 .res-actions{margin-top:1.6em;display:flex;align-items:center;gap:2em}
 /* 汐的一句话：靠近她的头部，带指向她的尖角 */
-.res-voice{position:absolute;left:49.5%;top:23%;width:16.5%;padding:1.5em 1.4em 1.1em;isolation:isolate}
-.res-voice::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:.6em;background:radial-gradient(130% 120% at 25% 20%,color-mix(in srgb,var(--wash) 70%,rgb(14 16 26 / .92)),rgb(12 14 22 / .9));box-shadow:0 0 0 1px color-mix(in srgb,var(--tint) 22%,transparent),0 .6em 2em rgba(0,0,0,.35)}
-.res-voice::after{content:"";position:absolute;right:-.8em;top:1.4em;border:.45em solid transparent;border-left:.8em solid rgb(12 14 22 / .9)}
-.res-voice b{position:absolute;left:1.4em;top:-1.25em;font-family:var(--f-display);font-size:.92em;letter-spacing:.4em;color:var(--tint);text-shadow:0 0 .6em color-mix(in srgb,var(--tint) 60%,transparent)}
-.res-voice p{margin:0;font-family:var(--f-display);font-size:calc(1.12em * var(--text-scale,1));line-height:1.75;letter-spacing:.04em}
+/* 汐的一句话：没有面板，台词浮在她头部旁边；背后一团四边完全羽化的淡晕染保证可读，下方一小段潮线（代替指向她的尖角） */
+.res-voice{position:absolute;left:47.5%;top:20%;width:18.5%;padding:1.2em 1.4em 1.5em;isolation:isolate}
+.res-voice::before{content:"";position:absolute;inset:-2.2em -2.6em;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--wash) 82%,transparent) 0%,color-mix(in srgb,var(--wash) 62%,transparent) 45%,color-mix(in srgb,var(--wash) 25%,transparent) 75%,transparent 100%)}
+.res-voice::after{content:"";position:absolute;left:1.4em;width:6.5em;bottom:.35em;height:.5em;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.5em .5em repeat-x;mask:var(--wave) 0 50%/1.5em .5em repeat-x;opacity:.7;animation:tide-flow 3.2s linear infinite}
+.res-voice b{display:flex;align-items:center;gap:.6em;margin-bottom:.55em;font-family:var(--f-display);font-size:.96em;font-weight:600;letter-spacing:.5em;color:color-mix(in srgb,var(--tint) 75%,#fff);text-shadow:0 0 .6em color-mix(in srgb,var(--tint) 55%,transparent),0 1px 3px rgba(0,0,0,.6)}
+.res-voice b::before{content:"";width:.36em;height:.36em;border-radius:50%;background:var(--tint);box-shadow:0 0 .5em var(--tint)}
+.res-voice p{margin:0;font-family:var(--f-display);font-size:calc(1.18em * var(--text-scale,1));line-height:1.85;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 1.2em rgba(0,0,0,.45)}
+.stage.reduce-fx .res-voice::after{animation:none}
 /* 顺序演出 */
 @keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-6deg)}}
 .play-seq .grade{animation:stamp .45s var(--ease) both .45s}
@@ -679,3 +682,8 @@ html:lang(en) #titleMenu small{display:none}
 /* 英文下暂停标题只显示 PAUSE，不再重复一行 Pause */
 html:lang(en) .pause-modal h2{font-size:0;gap:0}
 html:lang(en) .pause-modal h2::before{font-size:6.6cqh}
+/* 宽字距只适合汉字：英文收窄，日文取中间值（按钮、汐的名字、结算状态） */
+html:lang(en) .btn,html:lang(en) .btn.primary,html:lang(en) .btn.big{letter-spacing:.06em}
+html:lang(en) .res-voice b,html:lang(en) .res-status{letter-spacing:.12em}
+html:lang(ja) .btn.primary,html:lang(ja) .btn.big{letter-spacing:.16em}
+html:lang(ja) .res-voice b{letter-spacing:.3em}
