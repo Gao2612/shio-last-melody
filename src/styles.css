@@ -212,17 +212,18 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 /* ---------- 剧情 ---------- */
 [data-screen="story"]{color:var(--c-fg);--on:var(--c-fg);--on2:var(--c-fg-2)}
 /* V0.8：上方只在左上角压暗（时间信息），下方是贴边的渐变带（对白）；不再用整块面板盖住画面 */
-[data-screen="story"]::before{content:"";position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(180deg,rgba(8,12,22,.62),rgba(8,12,22,.28) 55%,rgba(8,12,22,0));pointer-events:none;transition:opacity .3s}
+/* 明亮的场景（雨天医院的窗户、晴天的天空）里顶栏也要读得清：两个上角（顶栏文字所在处）像镜头暗角一样再压暗一些 */
+[data-screen="story"]::before{content:"";position:absolute;left:0;right:0;top:0;height:26%;background:radial-gradient(42% 115% at 14% 0%,rgba(8,12,22,.48),rgba(8,12,22,.2) 58%,rgba(8,12,22,0) 82%),radial-gradient(30% 90% at 86% 0%,rgba(8,12,22,.32),rgba(8,12,22,0) 78%),linear-gradient(180deg,rgba(8,12,22,.6),rgba(8,12,22,.26) 55%,rgba(8,12,22,0));pointer-events:none;transition:opacity .3s}
 .ui{transition:opacity .3s ease}
 .stage.ui-hidden [data-screen="story"] .ui,.stage.ui-hidden [data-screen="story"]::before{opacity:0;pointer-events:none}
-.hud-top{position:absolute;left:var(--safe-x);right:var(--safe-x);top:4.4%;display:flex;align-items:flex-start;z-index:var(--z-hud);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.hud-top{position:absolute;left:var(--safe-x);right:var(--safe-x);top:4.4%;display:flex;align-items:flex-start;z-index:var(--z-hud);text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 .9em rgba(6,9,14,.5)}
 .hud-where{display:flex;flex-direction:column;gap:.75em}
 .hw-line{display:flex;align-items:baseline;gap:1.1em}
 .hw-line b{font-family:var(--f-display);font-size:1.32em;font-weight:600;letter-spacing:.18em}
 .hw-place{font-size:var(--fs-small);letter-spacing:.14em;color:var(--c-fg-2)}
 .hw-days{display:flex;align-items:center;gap:.9em;font-size:var(--fs-small);letter-spacing:.1em;color:var(--c-fg-2)}
 .hw-days>span:first-child{color:var(--c-fg)}
-.hw-left{color:var(--tint)}
+.hw-left{color:color-mix(in srgb,var(--tint) 55%,#fff)}   /* 章节色调里有中间调（雨天的灰蓝），做小字时提亮，亮背景上也读得清 */
 .story-tide{width:17em;height:.8em;color:var(--c-fg)}
 .story-tide .tide-ticks{height:.34em;opacity:.38;background-size:calc((100% - 1px) / 23) 100%}
 .story-tide .tide-now{height:.85em;background:var(--tint);box-shadow:0 0 .4em var(--tint)}
@@ -230,11 +231,15 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .hud-actions{margin-left:auto;display:flex;align-items:center}
 .hud-btn{position:relative;padding:.35em 1em;font-size:var(--fs-small);letter-spacing:.16em;color:var(--c-fg-2);transition:color var(--t-fast)}
 .hud-btn+.hud-btn::before{content:"";position:absolute;left:0;top:.45em;bottom:.45em;width:1px;background:var(--c-line)}
-.hud-btn::after{content:"";position:absolute;left:1em;right:1em;bottom:0;height:2px;background:var(--tint);transform:scaleX(0);transition:transform .18s var(--ease)}
+/* 下划线与按钮同一套潮线；「自动」「已读快进」进行中时潮线缓缓流动，一眼看出模式还开着（低演出模式下静止） */
+.hud-btn::after{content:"";position:absolute;left:1em;right:1em;bottom:-.12em;height:.42em;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.2em .42em repeat-x;mask:var(--wave) 0 50%/1.2em .42em repeat-x;opacity:0;transform:scaleX(.55);transition:opacity var(--t-fast),transform .3s var(--spring)}
 .hud-btn:hover,.hud-btn:focus-visible{color:var(--c-fg);outline:none}
-.hud-btn:focus-visible::after{transform:scaleX(1)}
-.hud-btn.on{color:var(--tint)}
-.hud-btn.on::after{transform:scaleX(1)}
+.hud-btn:hover::after{opacity:.35;transform:none}
+.hud-btn:focus-visible::after{opacity:1;transform:none}
+.hud-btn.on{color:color-mix(in srgb,var(--tint) 55%,#fff)}
+.hud-btn.on::after{opacity:1;transform:none;animation:hud-flow 1.5s linear infinite}
+@keyframes hud-flow{to{-webkit-mask-position:1.2em 50%;mask-position:1.2em 50%}}
+.stage.reduce-fx .hud-btn.on::after{animation:none}
 /* 对白：画面下方 33% 的渐变带；文字放在中间 68% 宽的栏里 */
 .dialog{position:absolute;left:0;right:0;bottom:0;height:33%;padding:0 16%;cursor:pointer;z-index:var(--z-hud);isolation:isolate}
 .dialog::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,12,22,0) 0%,rgba(8,12,22,.66) 30%,rgba(8,12,22,.86) 62%,rgba(8,12,22,.92));pointer-events:none}
@@ -603,7 +608,7 @@ select option{background:#151d29;color:var(--c-fg)}
 /* 文本记录：宽弹层，名字一栏 + 台词一栏，旁白通栏 */
 .log-modal{height:82%;display:flex;flex-direction:column}
 .log-modal .modal-body{flex:1;min-height:0;display:flex}
-.log{flex:1;display:flex;flex-direction:column;gap:0;max-height:none;overflow:auto;padding-right:1em;font-family:var(--f-display);font-size:calc(1.08em * var(--text-scale,1));scrollbar-width:thin;scrollbar-color:rgba(143,208,239,.4) transparent}
+.log{flex:1;display:flex;flex-direction:column;gap:0;max-height:none;overflow:auto;padding-right:1em;font-family:var(--f-display);font-size:calc(1.08em * var(--text-scale,1));scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tint) 40%,transparent) transparent}
 .log div{display:grid;grid-template-columns:6em 1fr;gap:1.4em;padding:.75em 0;border-bottom:1px solid rgba(244,246,248,.08)}
 .log b{font-weight:600;color:var(--tint);text-align:right;letter-spacing:.14em}
 .log span{color:var(--c-fg);line-height:1.8}

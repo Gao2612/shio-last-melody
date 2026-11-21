@@ -43,6 +43,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => document.getElementById('btnStoryMenu').click()); await sleep(600); await shot('s4_menu'); await p.keyboard.press('Escape'); await sleep(400);
     await p.evaluate(() => window.__dev.toast('已读快进：只会跳过读过的文本')); await sleep(400); await shot('s5_toast');
     await p.evaluate(() => window.__dev.startStory(2)); await sleep(3800); await adv(2); await sleep(1500); await shot('s6_story_rain');
+    await p.evaluate(() => document.getElementById('btnAuto').click()); await sleep(700); await shot('s6b_story_auto'); await p.evaluate(() => document.getElementById('btnAuto').click()); await sleep(300);
     await p.evaluate(() => window.__dev.startStory(4)); await sleep(3800); await adv(3); await sleep(1500); await shot('s7_story_final');
   }
   if (want('btn')){
