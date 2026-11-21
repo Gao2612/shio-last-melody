@@ -35,7 +35,7 @@
 ### 2026-11-22 00:05 · 剧情画面
 
 - **参考**（只用了搜索结果的文字说明，没有打开截图页；没有网站被挡）：
-  - Disco Elysium：对白放在一栏里，新内容从下往上推；团队认为文字成栏最好读，背景垫底也帮助了可读性（无障碍评测提到）。<https://www.rockpapershotgun.com/disco-elysium-considered-twitter-its-competition-for-players-attention>、<https://caniplaythat.com/2021/03/31/disco-elysium-the-final-cut-can-i-play-that-accessibility-review/>
+  - Disco Elysium：对白放在一栏里，新内容从下往上推；团队认为文字成栏最好读，背景垫底也帮助了可读性（无障碍评测提到）。<https://gamermatters.com/disco-elysiums-text-box-design-is-inspired-by-how-we-use-computers-and-twitter/>、<https://caniplaythat.com/2021/03/31/disco-elysium-the-final-cut-can-i-play-that-accessibility-review/>
   - Oxenfree：选择对白要像一种能力，而不是在菜单里选一项；选项不按好坏对立来写。<https://www.thumbsticks.com/gdc-17-creating-narrative-gameplay-oxenfree/>
   - Kentucky Route Zero：选项偏「诗意的、表演性的」，而不是道德或策略上的选择。<https://www.pcgamer.com/kentucky-route-zero-interview-choice-and-introspection-in-the-magic-realist-adventure/>
   - 视觉小说玩家的反馈：自动播放比快进「安静」，更需要看得见的提示；快进结束时要提醒。<https://itch.io/blog/689356/polishing-your-release-the-little-features-that-could>
