@@ -283,7 +283,9 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .card.on:focus-visible{box-shadow:0 1.6em 4em rgba(0,0,0,.6),0 0 0 3px var(--tint)}
 .jk{display:block;width:100%;height:100%}
 .jk-svg,.jk-img{display:block;width:100%;height:100%;object-fit:cover}
-.card-state{position:absolute;left:0;bottom:0;padding:.3em 1em;font-size:var(--fs-small);letter-spacing:.14em;background:rgba(9,13,22,.78);color:var(--c-fg)}
+/* 状态标签只在当前与相邻的两张上显示：更远的卡被前一张挡住，标签只剩半截（--a = 与当前卡的距离） */
+.card-state{position:absolute;left:0;bottom:0;padding:.3em 1em;font-size:var(--fs-small);letter-spacing:.14em;background:rgba(9,13,22,.78);color:var(--c-fg);opacity:clamp(0,calc(2 - var(--a,0)),1);transition:opacity .3s}
+.card-state.accel{color:var(--c-rose)}   /* 加速只用玫红，与结算、排行榜一致 */
 .card-state.now{background:color-mix(in srgb,var(--tint) 85%,transparent);color:var(--c-ink);font-weight:600}
 .card-state.locked{color:var(--c-fg-3)}
 .deck-nav{position:absolute;top:44%;width:2.2em;height:3.4em;font-size:1.5em;color:var(--c-fg);opacity:.7;transition:opacity var(--t-fast)}

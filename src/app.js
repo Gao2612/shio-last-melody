@@ -311,7 +311,7 @@ function openSelect(mode, index, from){
 function cardState(i){
   if (!known(i)) return ['locked', '未抵达'];
   if (sel.mode === 'free') return null;
-  if (i < run.currentStage) return ['done', run.results[i]?.mode === 'ACCELERATED' ? '加速通过' : '已演奏'];
+  if (i < run.currentStage) return run.results[i]?.mode === 'ACCELERATED' ? ['accel', '加速通过'] : ['done', '已演奏'];
   if (i === run.currentStage && !run.completed) return ['now', '现在'];
   return ['locked', '未抵达'];
 }
