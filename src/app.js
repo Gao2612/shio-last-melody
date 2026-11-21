@@ -122,7 +122,21 @@ stageEl.addEventListener('pointermove', (() => { let raf = 0, x = 0, y = 0; retu
 
 // ---------- 界面音效 ----------
 let lastHover = null;
-stageEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && screen !== 'play' && !b.disabled) Au.sfx(b.matches('[data-back], #selBack') ? 'back' : 'ok'); });
+stageEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && screen !== 'play' && !b.disabled) Au.sfx(b.matches('[data-back], #selBack') ? 'back' : 'ok'); if (b && e.detail === 0) ripple(b); });   // detail 0：键盘 / 手柄触发，水波从中心散开
+// 输入方式：键盘 / 手柄操作时显示按钮的焦点光条，鼠标操作时不显示
+window.addEventListener('keydown', () => { stageEl.dataset.input = 'key'; }, true);
+const toMouse = () => { if (stageEl.dataset.input !== 'mouse') stageEl.dataset.input = 'mouse'; };
+window.addEventListener('pointerdown', toMouse, true); window.addEventListener('pointermove', toMouse, true);
+/** 按钮水波：从按下的位置散开到按钮外面（低演出模式不显示） */
+function ripple(b, x, y){
+  if (settings.reduceEffects || !b.matches('.btn:not(.text):not(:disabled)')) return;
+  const r = b.getBoundingClientRect(), i = document.createElement('i');
+  i.className = 'ripple'; i.setAttribute('aria-hidden', 'true');
+  i.style.setProperty('--rx', `${(x ?? r.left + r.width / 2) - r.left}px`); i.style.setProperty('--ry', `${(y ?? r.top + r.height / 2) - r.top}px`);
+  i.style.setProperty('--rd', `${Math.round(Math.max(r.width, r.height) * 1.3)}px`);
+  b.append(i); i.addEventListener('animationend', () => i.remove(), { once:true });
+}
+stageEl.addEventListener('pointerdown', e => { const b = e.target.closest('.btn'); if (b && e.button === 0) ripple(b, e.clientX, e.clientY); });
 stageEl.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b && b !== lastHover && screen !== 'play' && !b.disabled) Au.sfx('move'); lastHover = b; });
 const unlockAudio = () => Au.unlock();
 window.addEventListener('pointerdown', unlockAudio, { once:true }); window.addEventListener('keydown', unlockAudio, { once:true });
@@ -402,7 +416,7 @@ function pauseMenu(){
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
   modal({ title:'暂停', closeable:false, cls:'pause-modal',
     body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}`,
-    actions:[{ text:'返回选曲', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
+    actions:[{ text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
 }
 function resumePlay(){
   closeModal(); $('rhythmCanvas').focus();
@@ -477,7 +491,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const re = D.reactions[fail ? 'fail' : skipped ? 'skip' : grade] || D.reactions.B;
   fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`;
   const actions = $('resActions'); actions.replaceChildren();
-  const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
+  const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}${kind === 'primary' ? ' cta' : ''}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
   let primary;
   if (free){ primary = mk('再来一次', 'primary', () => startPlay(play)); mk('返回选曲', 'text', () => openSelect('free', stageIndex)); mk('回到标题', 'text', renderTitle); }
   else if (fail){ primary = mk('再试一次', 'primary', () => startPlay(play)); mk('返回选曲', 'text', () => openSelect('story', stageIndex)); }

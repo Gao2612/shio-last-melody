@@ -94,25 +94,80 @@ kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:
 .screen{position:absolute;inset:0;z-index:var(--z-screen);opacity:0;visibility:hidden;transition:opacity var(--t-mid) var(--ease),visibility 0s var(--t-mid)}
 .screen.active{opacity:1;visibility:visible;transition:opacity var(--t-mid) var(--ease)}
 
-/* ---------- 按钮 ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.8em;padding:.75em 1.8em;font-size:var(--fs-body);letter-spacing:.16em;color:var(--c-fg);background:rgba(244,246,248,.16);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));transition:background var(--t-fast),color var(--t-fast),transform .1s}
-.btn:hover:not(:disabled),.btn:focus-visible{background:rgba(244,246,248,.3);outline:none}
-.btn:active:not(:disabled){transform:translateY(1px)}
-.btn:disabled{opacity:.4}
-.btn.primary{background:var(--c-fg);color:var(--c-ink);font-weight:600}
-.btn.primary:hover:not(:disabled),.btn.primary:focus-visible{background:var(--c-sea)}
-.btn.big{font-family:var(--f-display);font-size:1.4em;padding:.75em 2.6em;letter-spacing:.42em}
-.btn.danger{background:var(--c-danger);color:#fff;font-weight:600}
-.btn.danger:hover:not(:disabled),.btn.danger:focus-visible{background:#e86f86}
-.btn.text,.link{clip-path:none;background:none;padding:.3em 0;letter-spacing:.1em;color:var(--c-fg-2);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.4em;transition:color var(--t-fast),text-decoration-color var(--t-fast)}
-.btn.text:hover:not(:disabled),.btn.text:focus-visible,.link:hover,.link:focus-visible{background:none;color:var(--c-fg);text-decoration-color:currentColor;outline:none}
-.danger-text{color:var(--c-rose)!important}
+/* ---------- 按钮（V0.8.1：会动的按钮） ----------
+   形状画在 ::before（切角），按钮本身不裁切，所以焦点光条（::after）、水波（.ripple）、呼吸光可以画到形状外面。
+   层级：主按钮（海色实心 + 箭头）＞ 次要按钮（半透明，悬停时潮水涨上来）＞ 文字按钮（前导短线）。
+   手感：悬停上浮、箭头前移、扫光；按下缩到 .96，松开回弹；从按下的位置散开一圈水波；每个动作都有音效（app.js）。 */
+@property --sx{syntax:'<percentage>';inherits:false;initial-value:-120%}
+@property --tide{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --ax{syntax:'<length>';inherits:false;initial-value:0px}
+.btn{--bg:rgba(244,246,248,.1);--fg:var(--c-fg);--hi:var(--c-sea);--tc:rgba(143,208,239,.24);--wl:rgba(244,246,248,.22);--sh:rgba(255,255,255,.16);--arrow:none;
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.7em;padding:.8em 1.9em;
+  font-size:var(--fs-body);letter-spacing:.1em;white-space:nowrap;color:var(--fg);transition:color .2s,transform .4s var(--spring),filter .3s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    var(--arrow) calc(1.15em + var(--ax)) 50%/.5em .76em no-repeat,
+    linear-gradient(105deg,transparent 30%,var(--sh) 50%,transparent 70%) var(--sx) 0/42% 100% no-repeat,
+    linear-gradient(var(--wl),var(--wl)) 0 calc(100% - var(--tide))/100% 1px no-repeat,
+    linear-gradient(var(--tc),var(--tc)) 0 100%/100% var(--tide) no-repeat,
+    var(--bg);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+  transition:--tide .45s var(--ease),--ax .35s var(--spring),--sx 0s}
+/* 键盘 / 手柄焦点：与悬停相同的状态 + 按钮下方一条光。鼠标移动后只看悬停，焦点样式不显示（见 app.js 的 data-input） */
+.btn::after{content:"";position:absolute;left:var(--cut);right:var(--cut);bottom:-.55em;height:2px;background:var(--hi);box-shadow:0 0 .6em var(--hi);opacity:0;transform:scaleX(.2);transition:transform .3s var(--ease),opacity .2s;pointer-events:none}
+.btn:focus-visible{outline:none}
+.btn:focus{outline:none}
+.stage:not([data-input="mouse"]) .btn:focus::after{opacity:1;transform:none}
+.btn:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn:focus{--wl:var(--hi)}
+.btn:hover:not(:disabled)::before,.stage:not([data-input="mouse"]) .btn:focus::before{--tide:100%;--sx:230%;--ax:.3em;transition:--tide .45s var(--ease),--ax .35s var(--spring),--sx .8s var(--ease)}
+.btn:hover:not(:disabled){transform:translateY(-.12em)}
+.btn:active:not(:disabled){transform:scale(.96);transition-duration:.08s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* 主按钮：常态就是海色，左侧箭头 */
+.btn.primary{--bg:linear-gradient(100deg,#b9e5f8,#8fd0ef 55%,#78c1e8);--fg:var(--c-ink);--tc:rgba(255,255,255,.2);--wl:transparent;--sh:rgba(255,255,255,.6);--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M1.6 1.4 6.2 6l-4.6 4.6' fill='none' stroke='%23121924' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");font-weight:600;padding:.8em 2em .8em 2.6em}
+.btn.primary:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn.primary:focus{--wl:transparent}
+/* 画面的主要动作（结算「继续」、选曲「演奏」）：很慢的呼吸光 */
+.btn.cta:not(:disabled){animation:cta-breathe 3.4s ease-in-out infinite}
+@keyframes cta-breathe{0%,100%{filter:drop-shadow(0 0 0 rgba(143,208,239,0))}50%{filter:drop-shadow(0 0 .65em rgba(143,208,239,.55))}}
+.btn.big{font-family:var(--f-display);font-size:1.4em;letter-spacing:.24em;padding:.72em 2.3em .72em 2.9em;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M1 1v10l8.5-5z' fill='%23121924'/%3E%3C/svg%3E")}
+.btn.big::before{background-size:.5em .62em,42% 100%,100% 1px,100% var(--tide),auto}
+/* 不可撤销（确认加速、删除存档）：玫红，没有箭头、没有呼吸光 */
+.btn.danger{--bg:linear-gradient(100deg,#f08ea2,#d9566f);--fg:#fff;--hi:var(--c-rose);--sh:rgba(255,255,255,.35);--tc:rgba(255,255,255,.16);--wl:rgba(255,255,255,.45);font-weight:600}
+.btn.danger:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn.danger:focus{--wl:transparent}
+/* 文字按钮：前面一条短线，悬停时伸长（与标题菜单相同） */
+.btn.text{--fg:var(--c-fg-2);padding:.45em .1em;gap:.65em}
+.btn.text::before{position:relative;inset:auto;z-index:0;flex:none;width:.7em;height:1px;background:currentColor;clip-path:none;opacity:.55;transition:width .35s var(--spring),opacity .2s}
+.btn.text::after{left:0;right:0;bottom:-.1em}
+.btn.text:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn.text:focus{--fg:var(--c-fg)}
+.btn.text:hover:not(:disabled)::before,.stage:not([data-input="mouse"]) .btn.text:focus::before{width:1.5em;opacity:1}
+.btn.text:hover:not(:disabled){transform:translateX(.12em)}
+.danger-text{--fg:var(--c-rose)!important;color:var(--c-rose)!important}
+/* 水波：从按下的位置散开到按钮外面 */
+.ripple{position:absolute;left:var(--rx);top:var(--ry);width:.6em;height:.6em;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--hi);pointer-events:none;animation:ripple-out .7s var(--ease) forwards}
+.btn.primary .ripple{border-color:#fff}
+@keyframes ripple-out{from{opacity:.95}to{width:var(--rd,6em);height:var(--rd,6em);opacity:0;border-width:1px}}
+/* 按钮组依次出现 */
+@keyframes btn-in{from{opacity:0;transform:translateY(.5em)}}
+.modal-actions .btn{animation:btn-in .4s var(--ease) backwards .12s}
+.modal-actions .btn:nth-child(2){animation-delay:.18s}.modal-actions .btn:nth-child(3){animation-delay:.24s}
+.modal-actions .btn.cta{animation:btn-in .4s var(--ease) backwards .12s,cta-breathe 3.4s ease-in-out infinite .6s}
+.stage.reduce-fx .btn,.stage.reduce-fx .btn::before,.stage.reduce-fx .btn::after{animation:none!important;transition-property:color,opacity!important}
+.stage.reduce-fx .btn::before{--sx:-120%!important}
+.stage.reduce-fx .ripple{display:none}
+/* 链接式按钮（选曲的「加速」） */
+.link{display:inline-block;padding:.3em 0;letter-spacing:.1em;color:var(--c-fg-2);transition:color .2s,transform .35s var(--spring)}
+.link:hover,.link:focus-visible{color:var(--c-fg);outline:none;transform:translateX(.15em)}
+.link:focus-visible{text-decoration:underline;text-underline-offset:.45em;text-decoration-thickness:1px}
 .link.accel{color:var(--c-rose);font-size:1.05em;text-align:left}
 .link.accel:hover,.link.accel:focus-visible{color:#ffa3b5}
 .link.accel small{display:block;margin-top:.2em;font-size:.72em;color:var(--c-fg-2);letter-spacing:.04em}
-.tool{padding:.42em 1.05em;font-size:var(--fs-small);letter-spacing:.14em;color:var(--c-fg);background:rgba(10,15,24,.5);clip-path:polygon(0 0,calc(100% - .5em) 0,100% .5em,100% 100%,.5em 100%,0 calc(100% - .5em));transition:background var(--t-fast),color var(--t-fast)}
-.tool:hover,.tool:focus-visible{background:rgba(10,15,24,.85);outline:none}
-.tool.on{background:var(--c-sea);color:var(--c-ink);font-weight:600}
+/* 返回：左箭头 + 文字，悬停时箭头后退 */
+.tool{display:inline-flex;align-items:center;gap:.6em;padding:.4em .3em;font-size:var(--fs-small);letter-spacing:.16em;color:var(--c-fg-2);transition:color .2s}
+.tool::before{content:"";width:.42em;height:.42em;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .35s var(--spring)}
+.tool:hover,.tool:focus-visible{color:var(--c-fg);outline:none}
+.tool:hover::before,.tool:focus-visible::before{transform:translateX(-.25em) rotate(45deg)}
+.tool:focus-visible{text-decoration:underline;text-underline-offset:.45em}
+.tool.on{color:var(--c-sea)}
 
 /* ---------- 日子刻度（1–120 天） ---------- */
 .tide{position:relative;height:1.1em;color:var(--on)}
@@ -393,10 +448,9 @@ kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:
 .end-stats small{display:block;opacity:.65;letter-spacing:.08em}
 .end-stats b{font-family:var(--f-num);font-weight:400;font-size:1.6em;font-variant-numeric:tabular-nums}
 .end-actions{margin-top:1.8em;display:flex;justify-content:center;align-items:center;gap:2.2em;opacity:0;animation:reveal 1s var(--ease) both}
-.ending-happy .btn.primary{background:var(--c-ink);color:var(--c-paper)}
-.ending-happy .btn.primary:hover,.ending-happy .btn.primary:focus-visible{background:var(--c-sea-deep)}
-.ending-happy .btn.text{color:var(--c-ink-2)}
-.ending-happy .btn.text:hover{color:var(--c-ink)}
+.ending-happy .btn.primary{--bg:var(--c-ink);--fg:var(--c-paper);--hi:var(--c-sea-deep);--tc:rgba(143,208,239,.28);--wl:rgba(244,246,248,.35);--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M1.6 1.4 6.2 6l-4.6 4.6' fill='none' stroke='%23f4f6f7' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ending-happy .btn.text{--fg:var(--c-ink-2)}
+.ending-happy .btn.text:hover,.ending-happy .btn.text:focus-visible{--fg:var(--c-ink)}
 
 /* ---------- 整页 ---------- */
 .page{padding:5.5% 7% 4%;display:flex;flex-direction:column;--on:var(--c-fg);--on2:var(--c-fg-2)}
@@ -459,6 +513,8 @@ td small{font-family:var(--f-ui);font-size:.72em;color:var(--c-gold);margin-left
 .settings label span{display:flex;flex-direction:column;font-size:.98em}
 .settings label small{font-size:.78em;color:var(--c-fg-3);margin-top:.2em}
 .settings input[type=text]{grid-column:2/4;padding:.45em .7em;border:1px solid var(--c-line);background:rgba(244,246,248,.08);color:var(--c-fg)}
+.settings select{grid-column:2/4;padding:.45em .7em;border:1px solid var(--c-line);background:#151d29;color:var(--c-fg);font-size:var(--fs-small)}
+select option{background:#151d29;color:var(--c-fg)}
 .settings input[type=range]{width:100%;accent-color:var(--c-sea)}
 .settings output{font-family:var(--f-num);font-variant-numeric:tabular-nums;color:var(--c-sea);text-align:right}
 .settings label.check{grid-template-columns:auto 1fr;justify-content:start}
@@ -486,8 +542,6 @@ td small{font-family:var(--f-ui);font-size:.72em;color:var(--c-gold);margin-left
 .pause-modal .pz-song b{font-family:var(--f-display);font-size:1.25em;font-weight:600;letter-spacing:.12em;color:var(--c-fg)}
 .pause-modal .modal-actions{justify-content:center;gap:1.2em;margin-top:1.8em}
 .pause-modal .modal-actions .btn{min-width:11em}
-.pause-modal .modal-actions .btn.text{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));padding:.75em 1.8em;background:rgba(244,246,248,.1);color:var(--c-fg);text-decoration:none}
-.pause-modal .modal-actions .btn.text:hover,.pause-modal .modal-actions .btn.text:focus-visible{background:rgba(244,246,248,.24)}
 @keyframes open{from{opacity:0;transform:scale(.96)}}
 .modal.wide{width:min(56em,90%)}
 .modal h2{margin:0 0 .7em;padding-left:.7em;border-left:.2em solid var(--c-sea);font-family:var(--f-display);font-size:1.6em;letter-spacing:.1em;font-weight:600;line-height:1.2}
@@ -563,7 +617,6 @@ td small{font-family:var(--f-ui);font-size:.72em;color:var(--c-gold);margin-left
 .cg-thumb figcaption{font-size:.75em;color:var(--c-fg-3);margin-top:.3em}
 /* 多语言：英文下标题菜单不再重复显示副标签；按钮文字不换行 */
 html:lang(en) #titleMenu small{display:none}
-.btn.big{white-space:nowrap}
 /* 封面、背景、Logo 保留中文原文（游戏世界内的文字），始终使用中文字形 */
 [lang="zh-CN"]{--f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 

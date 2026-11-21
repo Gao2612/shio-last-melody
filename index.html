@@ -77,7 +77,7 @@
 
   <!-- 选曲 -->
   <section class="screen" data-screen="select" aria-label="选曲">
-    <header class="sel-top"><div class="sel-mode" id="selMode"></div><button class="hud-btn" id="selBack" title="返回（Esc）">返回</button></header>
+    <header class="sel-top"><div class="sel-mode" id="selMode"></div><button class="tool" id="selBack" title="返回（Esc）">返回</button></header>
     <div class="deck" id="deck" role="listbox" aria-label="曲目"></div>
     <button class="deck-nav prev" id="deckPrev" aria-label="上一首">‹</button>
     <button class="deck-nav next" id="deckNext" aria-label="下一首">›</button>
@@ -90,7 +90,7 @@
       <div class="diffs" id="selDiffs" role="radiogroup" aria-label="难度"></div>
       <div class="sel-best" id="selBest"></div>
       <div class="sel-notice" id="selNotice"></div>
-      <div class="sel-actions"><button class="btn primary big" id="selPlay">演奏</button><button class="link accel" id="selAccel"></button></div>
+      <div class="sel-actions"><button class="btn primary big cta" id="selPlay">演奏</button><button class="link accel" id="selAccel"></button></div>
     </div>
     <div class="hints sel-hints"><kbd>←</kbd><kbd>→</kbd><span>选曲</span><kbd>↑</kbd><kbd>↓</kbd><span>难度</span><kbd>Enter</kbd><span>演奏</span><kbd>Esc</kbd><span>返回</span></div>
   </section>

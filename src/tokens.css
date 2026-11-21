@@ -37,6 +37,7 @@
   --cut:.7em;               /* 切角大小 */
   /* 动效 */
   --ease:cubic-bezier(.2,.7,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);   /* 带一点回弹：按钮松开、箭头前移 */
   --t-fast:.15s; --t-mid:.4s; --t-slow:1.2s;
   /* 层级 */
   --z-scene:0; --z-screen:3; --z-hud:4; --z-card:6; --z-modal:20; --z-toast:30;
