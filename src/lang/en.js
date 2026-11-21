@@ -297,7 +297,7 @@
 "菜单（Esc）": "Menu (Esc)",
 "要把「判定偏移」设为 {ms} ms 吗？": "Set the judgment offset to {ms} ms?",
 "记录": "Log",
-"记录只保存在这个浏览器里，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜；跳过演奏的加速关卡没有演奏得分。": "Records are kept only on this device, with no server, cross-device sync or anti-cheat checks. Playthroughs with custom charts or autoplay are not ranked; accelerated stages that skipped the song have no score.",
+"记录只保存在这台设备上，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜；跳过演奏的加速关卡没有演奏得分。": "Records are kept only on this device, with no server, cross-device sync or anti-cheat checks. Playthroughs with custom charts or autoplay are not ranked; accelerated stages that skipped the song have no score.",
 "设置": "Settings",
 "设置分类": "Settings categories",
 "评级": "Grade",

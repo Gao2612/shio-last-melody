@@ -1,7 +1,7 @@
 // 局内 UI 预览截图：在预览副本（带 window.__dev，见 prepare.cjs）里直接构造各个画面的状态并截图。
 // 用法（Linux 需要 Xvfb）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/ui-preview/shots.cjs 1920 1080 res,story,sel,play [zh-CN|en|ja]
 // 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、card 章节卡、
-//         sel 选曲、play 演奏与暂停、pages 设置 / 章节 / 结局、btn 按钮各状态特写、audit 动画中间帧与手柄模式。all = 全部。
+//         sel 选曲、play 演奏与暂停、pages 设置 / 章节 / 排行榜 / 档案 / 新周目确认弹层 / 结局、btn 按钮各状态特写、audit 动画中间帧与手柄模式。all = 全部。
 // 输出到 OUT（默认 <预览副本>/shots）。注意：结算的分数、选项文字等是构造的测试数据，不是游戏内容。
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
 const { prepare, REPO } = require('./prepare.cjs');
@@ -73,6 +73,10 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const menu = t => p.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
     await menu('Settings'); await sleep(900); await shot('g1_settings'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Chapter'); await sleep(900); await shot('g2_chapter'); await p.keyboard.press('Escape'); await sleep(600);
+    await menu('Ranking'); await sleep(900); await shot('g4_ranking'); await p.keyboard.press('Escape'); await sleep(600);
+    await menu('Archive'); await sleep(900); await shot('g5_archive'); await p.keyboard.press('Escape'); await sleep(600);
+    await p.evaluate(() => { const r = window.__dev.run; r.currentStage = 2; r.results = [0, 1].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.renderTitle(); }); await sleep(900);
+    await menu('New Game'); await sleep(700); await shot('g6_modal_newrun'); await p.keyboard.press('Escape'); await sleep(600);
     await p.evaluate(() => { const r = window.__dev.run; r.completed = true; r.ending = 'HAPPY'; r.results = [0,1,2,3,4].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.showEnding(); }); await sleep(13000); await shot('g3_ending');
   }
   if (want('gif')){

@@ -282,7 +282,7 @@ S = [
 ('未抵达', 'Not reached', '未到達'),
 ('还没有记录。完成一首歌或一个周目后，这里会出现你的成绩。', 'No records yet. Finish a song or a playthrough and your results will appear here.', 'まだ記録がありません。曲や周回をクリアすると、ここに成績が表示されます。'),
 ('这一首还没有演奏得分。跳过演奏的加速不会留下得分。', 'No score for this song yet. Accelerating past a song leaves no score.', 'この曲にはまだスコアがありません。加速でスキップした曲にはスコアが残りません。'),
-('记录只保存在这个浏览器里，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜；跳过演奏的加速关卡没有演奏得分。', 'Records are kept only on this device, with no server, cross-device sync or anti-cheat checks. Playthroughs with custom charts or autoplay are not ranked; accelerated stages that skipped the song have no score.', '記録はこの端末にのみ保存され、サーバー・端末間同期・不正対策はありません。カスタム譜面やオートプレイの周回はランキングに載りません。演奏をスキップした加速ステージにはスコアがありません。'),
+('记录只保存在这台设备上，没有服务器、跨设备同步或防作弊验证。使用自定义谱面或自动演奏的周目不会进榜；跳过演奏的加速关卡没有演奏得分。', 'Records are kept only on this device, with no server, cross-device sync or anti-cheat checks. Playthroughs with custom charts or autoplay are not ranked; accelerated stages that skipped the song have no score.', '記録はこの端末にのみ保存され、サーバー・端末間同期・不正対策はありません。カスタム譜面やオートプレイの周回はランキングに載りません。演奏をスキップした加速ステージにはスコアがありません。'),
 # ---------------- 档案
 ('回想', 'Memories', '回想'),
 ('还没有可以回放的剧情。', 'No story scenes to replay yet.', '回想できるストーリーはまだありません。'),

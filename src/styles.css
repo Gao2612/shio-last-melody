@@ -520,10 +520,16 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .ch-bests b{font-style:normal;font-weight:400;color:var(--c-gold);font-variant-numeric:tabular-nums}
 .ch-actions{display:flex;flex-direction:column;gap:.7em}
 .rank-tools{display:flex;gap:2.4em;align-items:center;margin-bottom:1.2em}
-.seg{display:inline-flex;gap:.35em}
-.seg button{padding:.42em 1.1em;font-size:var(--fs-small);letter-spacing:.06em;color:var(--c-fg-2);background:rgba(244,246,248,.09)}
-.seg button:hover{color:var(--c-fg)}
-.seg button.on{color:var(--c-ink);background:var(--c-fg);font-weight:600}
+/* 页内分段 / 标签（排行榜筛选、设置分类）：与按钮同一套语言——选中 = 字色提亮 + 潮线 + 淡晕，不用实心色块 */
+.seg{display:inline-flex;gap:.2em}
+.seg button,.set-tabs button{position:relative;padding:.5em 1.05em .66em;background:none;border:0;font:inherit;font-size:var(--fs-small);letter-spacing:.08em;color:var(--c-fg-2);cursor:pointer;transition:color var(--t-fast)}
+.seg button::after,.set-tabs button::after{content:"";position:absolute;left:.95em;right:.95em;bottom:.1em;height:.46em;background:var(--tint,var(--c-sea));-webkit-mask:var(--wave) 0 50%/1.3em .46em repeat-x;mask:var(--wave) 0 50%/1.3em .46em repeat-x;opacity:0;transform:scaleX(.55);transition:opacity var(--t-fast),transform .32s var(--spring)}
+.seg button:hover,.set-tabs button:hover{color:var(--c-fg)}
+.seg button:hover::after,.set-tabs button:hover::after{opacity:.35;transform:none}
+.seg button.on,.set-tabs button.on{color:var(--c-fg);background:radial-gradient(62% 90% at 50% 62%,color-mix(in srgb,var(--tint,var(--c-sea)) 15%,transparent),transparent 78%)}
+.seg button.on::after,.set-tabs button.on::after{opacity:1;transform:none}
+.seg button[data-v="accel"]{--tint:var(--c-rose)}   /* 加速只用玫红 */
+.seg button:focus-visible,.set-tabs button:focus-visible{outline:var(--focus);outline-offset:-2px}
 .rank-tools select{padding:.42em .7em;border:1px solid var(--c-line);background:#151d29;color:var(--c-fg);font-size:var(--fs-small)}
 .rank-table-wrap{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--c-line)}
 table{width:100%;border-collapse:collapse;font-size:.96em}
@@ -561,7 +567,7 @@ select option{background:#151d29;color:var(--c-fg)}
 .modal-layer.closing{animation:fadeout .15s ease-in forwards;pointer-events:none}
 .modal-layer.closing .modal{animation:close .15s ease-in forwards}
 .modal-layer.closing .modal.pause-modal{animation:pz-close .15s ease-in forwards}
-.modal{position:relative;isolation:isolate;width:min(36em,80%);max-height:86%;overflow:auto;padding:2.2em 2.6em 1.8em;animation:open .2s var(--ease)}
+.modal{position:relative;isolation:isolate;color:var(--c-fg);--on:var(--c-fg);--on2:var(--c-fg-2);width:min(36em,80%);max-height:86%;overflow:auto;padding:2.2em 2.6em 1.8em;animation:open .2s var(--ease)}
 .modal::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:.5em;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--wash) 85%,rgb(16 19 30)),rgb(13 16 25) 70%);box-shadow:0 0 0 1px color-mix(in srgb,var(--tint) 16%,transparent),0 1.4em 3.6em rgba(0,0,0,.5)}
 .modal::after{content:none}
 /* 加速确认：玫红只用于加速 */
@@ -618,10 +624,7 @@ select option{background:#151d29;color:var(--c-fg)}
 
 /* V0.5：设置分页、改键 */
 .set-tabs{display:flex;gap:.3em;margin:0 0 .6em;border-bottom:1px solid var(--c-line)}
-.set-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--c-fg-2);font:inherit;padding:.55em 1.1em;cursor:pointer;margin-bottom:-1px}
-.set-tabs button:hover{color:var(--c-fg)}
-.set-tabs button.on{color:var(--c-fg);border-bottom-color:var(--c-sea)}
-.set-tabs button:focus-visible{outline:var(--focus);outline-offset:-2px}
+.set-tabs button{font-size:1em}
 .set-panel{grid-column:1;grid-row:1;display:none}
 .set-panel.on{display:block}
 .keybinds{display:grid;grid-template-columns:1fr 9em;gap:0}
