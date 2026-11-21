@@ -22,7 +22,12 @@
 
 - 测试：`node --test tests/*.test.cjs`
 - 实机截图：先 `npx electron-builder --linux dir`，再 `xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy`（或 `1366 768 bad`），输出目录用环境变量 `SHOT_DIR` 指定。
-- 改了界面要截图看过（1920×1080 与 1366×768），不要只凭测试通过就说完成。
+- 改了界面要截图看过（1920×1080 与 1366×768），不要只凭测试通过就说完成。快速预览用 `tools/ui-preview/shots.cjs`，完整流程用实机截图。
+
+## 自我迭代
+
+- 定时任务按 `docs/UI_ITERATION.md` 执行，日志在 `docs/ui-iterations/LOG.md`，待确认方案在 `docs/ui-iterations/PROPOSALS.md`。
+- 预览截图：`node tools/ui-preview/shots.cjs`（说明在脚本开头；它在临时副本里暴露 `window.__dev`，不改仓库代码）。
 
 ## Git
 
