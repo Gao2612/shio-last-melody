@@ -211,6 +211,7 @@ function renderTitle(){
   if (after === 'HAPPY'){ st.textContent = '距离下一次相遇：明天。'; tide($('titleTide'), 120); }
   else if (after === 'BAD'){ st.textContent = '她的耳机还在。'; tide($('titleTide'), 120); }
   else { const s = stages[cs]; st.innerHTML = t('留给汐的时间，还有<b>{n}</b>天', { n:daysLeft(s) }); tide($('titleTide'), s.day, `第 ${s.day} 天`); }
+  accent(null);   // 标题与整页用默认的海色
   $('buildTag').textContent = `Ver ${VERSION}${DESK ? (DESK.isDev ? ' · 开发版' : '') : ' · 浏览器开发版'}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
   show('title');
   setTimeout(() => (menu.querySelector(fresh && !run.completed ? 'button' : 'button:nth-child(2):not(:disabled)') || menu.querySelector('button')).focus(), 60);
@@ -262,7 +263,7 @@ function startStory(i){
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
   $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
-  $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i);
+  $('choices').hidden = true; fx.scene(s.scene); accent(s); show('story'); story.start(s, i);
 }
 /** 档案 → 剧情回放：不影响周目、已读记录与剧情变量 */
 function replayStory(i){
@@ -270,7 +271,7 @@ function replayStory(i){
   $('storyChapter').textContent = `${s.chapter}　回放`; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
   $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
-  Au.bgm(null); $('choices').hidden = true; fx.scene(s.scene); show('story'); story.start(s, i, { replay:true });
+  Au.bgm(null); $('choices').hidden = true; fx.scene(s.scene); accent(s); show('story'); story.start(s, i, { replay:true });
 }
 function showLog(){
   const box = document.createElement('div'); box.className = 'log';
@@ -327,7 +328,7 @@ function pick(i, silent){
   renderSelInfo();
   if (changed && !silent && dir){ const info = document.querySelector('.sel-info'); info.classList.remove('swap-l', 'swap-r'); void info.offsetWidth; info.classList.add(dir > 0 ? 'swap-r' : 'swap-l'); }
 }
-/** 曲目强调色（stage.color）：选曲、演奏、结算的细节色 */
+/** 本章色调（stage.color）：剧情、选曲、演奏、结算的按钮、线条、面板都取这个颜色（styles.css 的 --tint / --wash） */
 function accent(s){ if (s) stageEl.style.setProperty('--acc', s.color); else stageEl.style.removeProperty('--acc'); }
 function renderSelInfo(){
   const i = sel.index, s = stages[i], k = known(i), playable = canPlay(i), confirmed = sel.mode === 'story' && R.isStageAccelerated(run, i) && i === run.currentStage, final = i === R.FINALE_INDEX;
