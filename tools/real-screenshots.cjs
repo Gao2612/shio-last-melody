@@ -1,9 +1,10 @@
-// 实机截图：驱动打包后的桌面版（先 npx electron-builder --linux dir），干净的用户目录，简体中文，演奏用自动演奏完成。
+// 实机截图：驱动打包后的桌面版（先打测试包：npx electron-builder --linux dir -c.extraMetadata.shioTestBuild=true；
+// 发行版关闭了调试入口，Playwright 连不上），干净的用户目录，简体中文，演奏用自动演奏完成。
 // 用法（Linux，需要 Xvfb 与全局 playwright）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy | 1366 768 bad
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
 const [W, H, ROUTE] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4]];
 const ROOT = path.join(__dirname, '..'), EXE = path.join(ROOT, 'release/linux-unpacked/ShioLastMelody');
-const OUT = path.join(ROOT, process.env.SHOT_DIR || 'docs/screenshots/v0.6/real'); fs.mkdirSync(OUT, { recursive:true });
+const OUT = path.resolve(ROOT, process.env.SHOT_DIR || 'docs/screenshots/v0.6/real'); fs.mkdirSync(OUT, { recursive:true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shio-real-'));

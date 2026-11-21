@@ -21,7 +21,7 @@
 ## 验证
 
 - 测试：`node --test tests/*.test.cjs`
-- 实机截图：先 `npx electron-builder --linux dir`，再 `xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy`（或 `1366 768 bad`），输出目录用环境变量 `SHOT_DIR` 指定。
+- 实机截图：先打测试包 `npx electron-builder --linux dir -c.extraMetadata.shioTestBuild=true`（发行版关闭了调试入口，Playwright 连不上），再 `xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy`（或 `1366 768 bad`），输出目录用环境变量 `SHOT_DIR` 指定。
 - 改了界面要截图看过（1920×1080 与 1366×768），不要只凭测试通过就说完成。快速预览用 `tools/ui-preview/shots.cjs`，完整流程用实机截图。
 
 ## 自我迭代

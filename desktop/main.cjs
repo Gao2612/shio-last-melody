@@ -16,7 +16,11 @@ const path = require('node:path'), fs = require('node:fs'), { pathToFileURL } = 
 
 const ROOT = path.join(__dirname, '..');
 const DEV = !app.isPackaged;
-const VERSION = require(path.join(ROOT, 'package.json')).version;
+const PKG = require(path.join(ROOT, 'package.json')), VERSION = PKG.version;
+// 发行版不接受调试参数（远程调试端口能直接操作游戏页面）。主进程的 --inspect 另由打包时的 fuses 关闭（build/after-pack.cjs）。
+// 例外：自动化测试包（打包时加 -c.extraMetadata.shioTestBuild=true），只在本地 / 测试中使用。
+const DEBUG_SWITCHES = ['remote-debugging-port', 'remote-debugging-pipe', 'remote-allow-origins', 'inspect', 'inspect-brk', 'inspect-port', 'js-flags'];
+if (!DEV && !PKG.shioTestBuild && process.argv.slice(1).some(a => DEBUG_SWITCHES.some(s => a === `--${s}` || a.startsWith(`--${s}=`)))){ app.quit(); process.exit(0); }
 
 app.setName('ShioLastMelody');
 app.setPath('userData', path.join(app.getPath('appData'), 'ShioLastMelody'));
@@ -39,14 +43,21 @@ if (!app.requestSingleInstanceLock()){ app.quit(); process.exit(0); }
 // 同时只开放游戏目录里的文件（拒绝路径穿越与 desktop/ 目录）。
 protocol.registerSchemesAsPrivileged([{ scheme:'app', privileges:{ standard:true, secure:true, supportFetchAPI:true, stream:true, codeCache:true } }]);
 const APP_URL = 'app://shio/';
-function serveApp(req){
+// 内容安全策略：只运行游戏自带的脚本，不加载任何外部资源（外网请求另在下方整体拦截）。
+// style 允许内联：界面用 style 属性设置进度条宽度等数值。
+const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' blob:",
+  "font-src 'self' data:", "connect-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "object-src 'none'"].join('; ');
+async function serveApp(req){
   const u = new URL(req.url);
   if (u.host !== 'shio') return new Response('Not found', { status:404 });
   const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
   const p = path.normalize(path.join(ROOT, rel || 'index.html'));
   if (!p.startsWith(ROOT + path.sep) || /^(desktop|node_modules|tools|tests)([\\/]|$)/.test(path.relative(ROOT, p))) return new Response('Forbidden', { status:403 });
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response('Not found', { status:404 });   // asar 内也适用
-  return net.fetch(pathToFileURL(p).toString());
+  const res = await net.fetch(pathToFileURL(p).toString());
+  if (!p.endsWith('.html')) return res;
+  const headers = new Headers(res.headers); headers.set('Content-Security-Policy', CSP);
+  return new Response(res.body, { status:res.status, headers });
 }
 
 // ---------------------------------------------------------------- 存档文件
@@ -72,7 +83,7 @@ const winState = readJSON(WIN) || {};
 if (winState.fullscreen == null && steam.info.deck) winState.fullscreen = true;   // Steam Deck 默认全屏
 let game = null, editor = null;
 const webPreferences = (extra) => ({
-  preload:path.join(__dirname, 'preload.cjs'), contextIsolation:true, sandbox:true, nodeIntegration:false,
+  preload:path.join(__dirname, 'preload.cjs'), contextIsolation:true, sandbox:true, nodeIntegration:false, devTools:DEV, webSecurity:true,
   backgroundThrottling:false, spellcheck:false, additionalArguments:[`--shio-version=${VERSION}`, `--shio-dev=${DEV ? 1 : 0}`, `--shio-steam-lang=${steam.info.language || ''}`, ...extra]
 });
 function createGame(){

@@ -21,6 +21,7 @@
     "fonts": "node tools/build-fonts.cjs"
   },
   "devDependencies": {
+    "@electron/fuses": "1.8.0",
     "@fontsource/noto-sans-sc": "5.1.1",
     "@fontsource/noto-serif-sc": "5.1.1",
     "electron": "33.2.1",
@@ -46,6 +47,7 @@
       "package.json"
     ],
     "asar": true,
+    "afterPack": "build/after-pack.cjs",
     "win": {
       "target": [
         {

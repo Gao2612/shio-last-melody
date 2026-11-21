@@ -33,3 +33,4 @@ Release 页面的说明取自 `docs/releases/<标签>.md`；`docs/releases/ShioL
 - [ ] 全部正式素材已登记在 `assets/LICENSES.md`；临时素材已替换（`docs/ASSET_TODO.md`）
 - [ ] 在真实的 Windows、Mac、Steam Deck 上安装、游玩两条结局、卸载（存档应保留在用户目录）
 - [ ] 隐私政策（联网排行榜会处理 Steam ID 与玩家名）
+- [ ] 安全设置（`docs/SECURITY.md`）：各平台安装包的构建日志里有「已关闭 Electron 调试与 Node 入口（fuses）」；macOS 版能在 Apple Silicon 上启动（改 fuses 后需要重签）
