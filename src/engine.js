@@ -27,6 +27,7 @@ const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];   // 天顶 / 地平
 /** 默认按键（可在设置中改键；值为 KeyboardEvent.key 的小写） */
 const DEFAULT_KEYS = Object.freeze({ lanes:['d', 'f', 'j', 'k'], sky:' ', arc:'a', arcLeft:'arrowleft', arcRight:'arrowright' });
 const KEY_NAMES = { ' ':'空格', arrowleft:'←', arrowright:'→', arrowup:'↑', arrowdown:'↓', shift:'Shift', control:'Ctrl', alt:'Alt', enter:'Enter', backspace:'Backspace', tab:'Tab' };
+const PAD_LANES = ['◀', '▼', 'A', 'B'];   // 手柄的四条轨道：十字键← / 十字键↓ / A / B（见 input.js）
 const keyName = (k) => { const n = KEY_NAMES[k]; if (n) return root.ShioI18n ? root.ShioI18n.t(n) : n; return k.length === 1 ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1); };
 function normKeys(k){
   const d = DEFAULT_KEYS, ok = (v) => typeof v === 'string' && v.length > 0 && v.length < 20;
@@ -354,9 +355,11 @@ class RhythmEngine{
 
     // 按键提示
     c.fillStyle = 'rgba(255,255,255,.7)'; c.textAlign = 'center'; c.font = `600 ${Math.max(11, Math.round(H * .02))}px system-ui`;
-    for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.6); c.fillText(keyName(this.keys.lanes[i]), p[0], p[1] + H * .012); }
+    const pad = RhythmEngine.padHints;   // 用手柄时显示手柄按键（由 app.js 按输入设备设置）。按键标签画在判定线下方的按键区（z=-.2；原来 -.6 在画面外）
+    for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.2); c.fillText(pad ? PAD_LANES[i] : keyName(this.keys.lanes[i]), p[0], p[1] + H * .012); }
     c.font = `500 ${Math.max(10, Math.round(H * .015))}px system-ui`; c.fillStyle = 'rgba(255,200,230,.75)'; c.textAlign = 'left';
     const K = this.keys, sk = keyName(K.sky), ak = keyName(K.arc), tr = root.ShioI18n ? root.ShioI18n.t : (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+    if (pad) c.fillText(tr('{sky} · 天空音符　　推摇杆 · 音弧', { sky:'X / Y' }), s1[0] + W * .012, s1[1] + 4); else
     c.fillText(this.settings.arcAssist ? tr('{sky} · 天空音符　　按住 {arc} · 音弧（辅助）', { sky:sk, arc:ak }) : tr('{sky} · 天空音符　　按住 {arc} + {l} {r} · 音弧', { sky:sk, arc:ak, l:keyName(K.arcLeft), r:keyName(K.arcRight) }), s1[0] + W * .012, s1[1] + 4);
   }
 

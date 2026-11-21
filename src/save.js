@@ -30,7 +30,7 @@ const store = {
   del(k){ try { if (cache){ delete cache[k]; desk.del(k); } else root.localStorage.removeItem(k); } catch {} }
 };
 const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
-const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, volMusic:1, volBgm:.7, volSfx:.8, volVoice:1, textSpeed:40, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal', keys:null, lang:null };
+const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, volMusic:1, volBgm:.7, volSfx:.8, volVoice:1, textSpeed:40, textScale:1, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal', keys:null, lang:null };
 
 function load(){
   const fastLog = obj(store.get(K.fast, {}), {});

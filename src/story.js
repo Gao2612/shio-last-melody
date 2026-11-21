@@ -95,7 +95,9 @@ class StoryEngine {
     this.o.fx.voice?.(ev.voice || null);
     this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text }); if (this.log.length > 300) this.log.shift();
     e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr);
+    const prevName = e.name.textContent;
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');
+    if (e.name.textContent && e.name.textContent !== prevName){ e.name.classList.remove('swap'); void e.name.offsetWidth; e.name.classList.add('swap'); }   // 换人说话时名字滑入
     this.clearTimers();
     if (this.skip && !wasRead){ this.setSkip(false); this.o.toast('遇到未读文本，已停止快进'); }
     const text = this.textOf(ev), cps = this.skip ? 0 : Number(this.o.settings().textSpeed);

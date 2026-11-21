@@ -61,7 +61,7 @@ const freePlayable = (i) => known(i);
 const chartOf = (i, diff) => D.chartFor(i, diff);   // 官方谱面来自 assets/charts.js（谱面编辑器 → tools/build-charts.cjs）
 let toastTimer = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
-function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects);
+function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); stageEl.style.setProperty('--text-scale', settings.textScale || 1);
   // 低演出模式：静态立绘
   if (window.ShioMotion && window.ShioMotion.enabled !== !settings.reduceEffects){ window.ShioMotion.enabled = !settings.reduceEffects; if (fx.spec) A.renderSprite($('sprite'), fx.spec); }
   Au.setVolumes({ master:settings.volume, music:settings.volMusic, bgm:settings.volBgm, sfx:settings.volSfx, voice:settings.volVoice }); }
@@ -124,9 +124,23 @@ stageEl.addEventListener('pointermove', (() => { let raf = 0, x = 0, y = 0; retu
 let lastHover = null;
 stageEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && screen !== 'play' && !b.disabled) Au.sfx(b.matches('[data-back], #selBack') ? 'back' : 'ok'); if (b && e.detail === 0) ripple(b); });   // detail 0：键盘 / 手柄触发，水波从中心散开
 // 输入方式：键盘 / 手柄操作时显示按钮的焦点光条，鼠标操作时不显示
-window.addEventListener('keydown', () => { stageEl.dataset.input = 'key'; }, true);
-const toMouse = () => { if (stageEl.dataset.input !== 'mouse') stageEl.dataset.input = 'mouse'; };
+// 手柄操作由 input.js 转成合成的键盘事件（isTrusted 为 false），所以只用真实按键切到键盘模式
+window.addEventListener('keydown', e => { if (e.isTrusted) setInput('key'); }, true);
+const toMouse = e => { if (e.type === 'pointermove' && !e.movementX && !e.movementY) return; setInput('mouse'); };   // 画面变化时浏览器会补发不动的 pointermove，忽略
 window.addEventListener('pointerdown', toMouse, true); window.addEventListener('pointermove', toMouse, true);
+if (window.ShioInput) window.ShioInput.onActivity = () => setInput('pad');
+/** 按键提示跟随输入设备：键盘显示 ↑ ↓ Enter Esc，手柄显示十字键与 A / B（演奏画面的提示由引擎读取同一个开关） */
+const GLYPHS = { key:{ up:'↑', down:'↓', left:'←', right:'→', ok:'Enter', back:'Esc' }, pad:{ up:'▲', down:'▼', left:'◀', right:'▶', ok:'A', back:'B' } };
+function setInput(m){
+  if (stageEl.dataset.input === m) return;
+  const wasPad = stageEl.dataset.input === 'pad'; stageEl.dataset.input = m;
+  if (m === 'pad' || wasPad) renderHints();   // 鼠标沿用键盘提示
+}
+function renderHints(){
+  const pad = stageEl.dataset.input === 'pad', G = GLYPHS[pad ? 'pad' : 'key'];
+  if (window.RhythmEngine) window.RhythmEngine.padHints = pad;
+  document.querySelectorAll('kbd[data-k]').forEach(k => { k.textContent = G[k.dataset.k]; k.classList.toggle('pad-btn', pad && (k.dataset.k === 'ok' || k.dataset.k === 'back')); });
+}
 /** 按钮水波：从按下的位置散开到按钮外面（低演出模式不显示） */
 function ripple(b, x, y){
   if (settings.reduceEffects || !b.matches('.btn:not(.text):not(:disabled)')) return;
@@ -149,10 +163,19 @@ function modal({ title = '', body = '', actions = [], wide = false, closeable = 
   const zone = $('modalActions'); zone.replaceChildren();
   actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn); });
   document.querySelector('.modal').className = `modal${wide ? ' wide' : ''}${cls ? ` ${cls}` : ''}`;
+  clearTimeout(modalCloseTimer); $('modalLayer').classList.remove('closing');
   modalCloseable = closeable; if ($('modalLayer').hidden) modalReturnFocus = document.activeElement; $('modalLayer').hidden = false;
   setTimeout(() => (zone.querySelector('.primary, .danger') || zone.querySelector('button'))?.focus(), 30);
 }
-function closeModal(){ $('modalLayer').hidden = true; try { modalReturnFocus?.focus(); } catch {} modalReturnFocus = null; }
+let modalCloseTimer = 0;
+/** 关闭弹层：缩小淡出 0.15 秒（比打开的 0.2 秒快），低演出模式直接关闭 */
+function closeModal(){
+  const L = $('modalLayer'); if (L.hidden) return;
+  clearTimeout(modalCloseTimer);
+  const done = () => { L.hidden = true; L.classList.remove('closing'); };
+  if (settings.reduceEffects) done(); else { L.classList.add('closing'); modalCloseTimer = setTimeout(done, 150); }
+  try { modalReturnFocus?.focus(); } catch {} modalReturnFocus = null;
+}
 const modalOpen = () => !$('modalLayer').hidden;
 $('modalLayer').addEventListener('keydown', e => {   // 焦点圈在弹层内
   if (e.key !== 'Tab') return; const f = [...$('modalLayer').querySelectorAll('button, textarea, input')]; if (!f.length) return;
@@ -217,7 +240,11 @@ function showChoices(options, done){
   const box = $('choices'); box.replaceChildren(); box.hidden = false; $('dialog').classList.add('idle');
   options.forEach((text, k) => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = text;
-    b.onclick = (e) => { e.stopPropagation(); box.hidden = true; box.replaceChildren(); Au.sfx('ok'); done(k); };
+    b.onclick = (e) => {
+      e.stopPropagation(); if (box.classList.contains('picked')) return;
+      box.classList.add('picked'); b.classList.add('chosen'); Au.sfx('ok');
+      setTimeout(() => { box.hidden = true; box.classList.remove('picked'); box.replaceChildren(); done(k); }, settings.reduceEffects ? 0 : 280);
+    };
     box.append(b);
   });
   setTimeout(() => box.querySelector('button')?.focus(), 30);
@@ -290,7 +317,7 @@ function cardState(i){
 function canPlay(i){ return sel.mode === 'story' ? (i === run.currentStage && !run.completed) : freePlayable(i); }
 function pick(i, silent){
   i = Math.max(0, Math.min(stages.length - 1, i));
-  const changed = i !== sel.index || silent; sel.index = i;
+  const changed = i !== sel.index || silent, dir = Math.sign(i - sel.index); sel.index = i;
   document.querySelectorAll('#deck .card').forEach(c => { const o = Number(c.dataset.i) - i; const ab = Math.abs(o), sg = Math.sign(o); c.style.setProperty('--a', ab); c.style.setProperty('--x', `${sg * (ab ? 9 + ab * 5.2 : 0)}em`); c.style.setProperty('--z', `${ab ? -(8 + ab * 4) : 0}em`); c.style.setProperty('--r', `${sg * -26}deg`); c.classList.toggle('on', o === 0); c.setAttribute('aria-selected', o === 0); c.tabIndex = o === 0 ? 0 : -1; });
   $('deckPrev').disabled = i === 0; $('deckNext').disabled = i === stages.length - 1;
   const s = stages[i], k = known(i);
@@ -298,6 +325,7 @@ function pick(i, silent){
   accent(k ? s : null);
   if (changed){ if (!silent) Au.sfx('page'); Au.preview(k ? s : null); }
   renderSelInfo();
+  if (changed && !silent && dir){ const info = document.querySelector('.sel-info'); info.classList.remove('swap-l', 'swap-r'); void info.offsetWidth; info.classList.add(dir > 0 ? 'swap-r' : 'swap-l'); }
 }
 /** 曲目强调色（stage.color）：选曲、演奏、结算的细节色 */
 function accent(s){ if (s) stageEl.style.setProperty('--acc', s.color); else stageEl.style.removeProperty('--acc'); }
@@ -325,13 +353,15 @@ function renderSelInfo(){
   } else if (!playable) notice = '继续故事后解锁。';
   $('selNotice').innerHTML = notice;
   const pbtn = $('selPlay'), abtn = $('selAccel');
-  pbtn.disabled = !playable; pbtn.textContent = confirmed ? '继续演奏' : '演奏';
+  pbtn.classList.toggle('is-disabled', !playable); pbtn.setAttribute('aria-disabled', String(!playable)); pbtn.textContent = confirmed ? '继续演奏' : '演奏';
   abtn.hidden = !(sel.mode === 'story' && playable && !confirmed);
   abtn.innerHTML = final ? '加速演奏<small>不设成绩要求。这个选择可能改变结局</small>' : '加速<small>跳过这一首。这个选择可能改变结局</small>';
 }
 function setDiff(id){ if (id === sel.diff) return; sel.diff = id; settings.difficulty = id; S.saveSettings(settings); Au.sfx('move'); renderSelInfo(); }
+/** 不能执行的操作：按钮摇头 + 拒绝音（不弹窗） */
+function deny(el){ Au.sfx('back'); if (settings.reduceEffects || !el) return; el.classList.remove('deny'); void el.offsetWidth; el.classList.add('deny'); }
 function startFromSelect(){
-  if (!canPlay(sel.index)) return;
+  if (!canPlay(sel.index)){ deny($('selPlay')); return; }
   const confirmed = sel.mode === 'story' && R.isStageAccelerated(run, sel.index);
   startPlay({ mode:sel.mode, index:sel.index, diff:sel.diff, accel:confirmed });
 }
@@ -415,13 +445,15 @@ function pauseMenu(){
   const leave = (fn) => { closeModal(); const ms = engine.abort(); if (p.mode === 'story'){ R.addAttemptTime(run, ms); retryCount++; save(); } fn(); };
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
   modal({ title:'暂停', closeable:false, cls:'pause-modal',
-    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}`,
+    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>`,
     actions:[{ text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
+  $('modalBody').querySelectorAll('[data-vol]').forEach(r => { r.oninput = () => { settings[r.dataset.vol] = Number(r.value); S.saveSettings(settings); applySettings(); r.nextElementSibling.textContent = `${Math.round(r.value * 100)}%`; }; });
 }
 function resumePlay(){
   closeModal(); $('rhythmCanvas').focus();
-  let n = 3; const c = $('phCount'); c.textContent = n; clearInterval(resumeTimer);
-  resumeTimer = setInterval(() => { n--; if (n > 0){ c.textContent = n; Au.sfx('move'); } else { clearInterval(resumeTimer); c.textContent = ''; if (screen === 'play') engine.resume(); } }, 600);
+  let n = 3; const c = $('phCount'), tick = () => { c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); };
+  c.textContent = n; tick(); clearInterval(resumeTimer);
+  resumeTimer = setInterval(() => { n--; if (n > 0){ c.textContent = n; tick(); Au.sfx('move'); } else { clearInterval(resumeTimer); c.textContent = ''; if (screen === 'play') engine.resume(); } }, 600);
 }
 
 // =====================================================================
@@ -469,7 +501,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const fc = $('resFC'); fc.hidden = fail || !result.fullCombo; fc.textContent = sc >= 1000000 ? 'ALL PURE' : 'FULL COMBO'; fc.classList.toggle('ap', sc >= 1000000);
   const c = result.counts || { pure:0, far:0, good:0, lost:0 }, total = Math.max(1, result.total || 1);
   $('resJudges').innerHTML = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]]
-    .map(([k, n, v]) => `<li class="j-${k}"><i style="--w:${Math.round(v / total * 100)}%"></i><span>${n}</span><b>${v}</b></li>`).join('');
+    .map(([k, n, v]) => `<li class="j-${k}"><i style="--w:${Math.round(v / total * 100)}%"></i><span>${n}</span><b data-to="${v}">${v}</b></li>`).join('');
   $('resCombo').textContent = result.maxCombo || 0;
   $('resTime').textContent = fmt(free ? result.durationMs : fail ? run.pendingAttemptMs : entry.durationMs);
   $('resRetry').textContent = free ? '—' : fail ? retryCount : entry.retryCount;
@@ -478,12 +510,19 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   $('resOffset').title = tm ? `偏早 ${tm.early}　偏晚 ${tm.late}　时钟：${tm.clock === 'audio' ? '音频' : '系统'}` : '';
   // 失败：命中率与 50% 通关线
   $('resNeed').hidden = !fail;
-  if (fail){ $('resNeedFill').style.width = `${Math.min(100, (result.accuracy || 0) * 100)}%`; $('resNeedText').textContent = `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%`; }
+  if (fail){
+    $('resNeedFill').style.setProperty('--p', Math.min(1, result.accuracy || 0)); $('resNeedText').textContent = `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%`;
+    // 失败页说明原因并给一条对应的建议（只是提示，不改变任何设置）
+    const lostShare = c.lost / total, bias = tm && Math.abs(tm.meanMs) >= 30 ? tm.meanMs : 0;
+    $('resTip').textContent = bias > 0 ? t('按键普遍偏晚 {ms} ms：可以在「设置」里做一次延迟校准', { ms:Math.round(bias) })
+      : bias < 0 ? t('按键普遍偏早 {ms} ms：可以在「设置」里做一次延迟校准', { ms:Math.round(-bias) })
+      : lostShare > .4 ? '漏掉的音符较多：可以换一个更低的难度，或在「设置」里把音符速度调慢' : '差一点就通关了，再来一次吧';
+  }
   // 主线进度：五章节点（自由演奏不显示）
   const route = $('resRoute'); route.hidden = free;
   if (!free){
     const before = fail ? pct() : Math.floor(stageIndex / stages.length * 100), after = pct();
-    route.innerHTML = `<div class="rp-head"><span>主线进度</span><b>${after}%</b></div><ol class="rp-nodes" style="--p0:${before}%;--p1:${after}%">${stages.map((x, i) => {
+    route.innerHTML = `<div class="rp-head"><span>主线进度</span><b>${after}%</b></div><ol class="rp-nodes" style="--s0:${before / 100};--s1:${after / 100}">${stages.map((x, i) => {
       const r = run.results.find(e => e.stageIndex === i), cls = [r ? 'done' : '', r && r.mode === 'ACCELERATED' ? 'accel' : '', i === stageIndex && !fail ? 'just' : '', i === run.currentStage && !run.completed ? 'next' : ''].filter(Boolean).join(' ');
       return `<li class="${cls}"><i></i><span>${esc(x.chapter)}</span></li>`; }).join('')}</ol>`;
   }
@@ -500,12 +539,26 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   // 顺序演出：评级 → 分数滚动 → 判定 → 统计 → 进度 → 操作
   root.classList.remove('play-seq'); void root.offsetWidth; root.classList.add('play-seq');
   show('result');
-  const scoreEl = $('resScore'), t0 = performance.now() + (low ? 0 : 700);
+  const scoreEl = $('resScore');
   if (skipped) scoreEl.textContent = '—';
   else if (low) scoreEl.textContent = score7(sc);
-  else { scoreEl.textContent = score7(0); (function roll(){ const k = Math.max(0, Math.min(1, (performance.now() - t0) / 900)); scoreEl.textContent = score7(sc * (1 - Math.pow(1 - k, 3))); if (k < 1 && screen === 'result') requestAnimationFrame(roll); else scoreEl.textContent = score7(sc); })(); }
+  else {
+    rollNum(scoreEl, sc, 700, 900, score7, () => { scoreEl.classList.remove('land'); void scoreEl.offsetWidth; scoreEl.classList.add('land'); });
+    $('resJudges').querySelectorAll('b[data-to]').forEach((b, k) => rollNum(b, Number(b.dataset.to), 1150 + k * 50, 500, String));
+    rollNum($('resCombo'), result.maxCombo || 0, 1300, 500, String);
+  }
   if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 500);
   setTimeout(() => primary.focus(), low ? 60 : 1900);
+}
+
+/** 数字从 0 滚到目标值（先快后慢），结束时可以回调；离开结算画面后停止 */
+function rollNum(el, to, delayMs, durMs, fmt, onLand){
+  const t0 = performance.now() + delayMs; el.textContent = fmt(0);
+  (function step(){
+    const k = Math.max(0, Math.min(1, (performance.now() - t0) / durMs));
+    el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && screen === 'result') requestAnimationFrame(step); else { el.textContent = fmt(to); if (k >= 1) onLand?.(); }
+  })();
 }
 
 // =====================================================================
@@ -680,7 +733,7 @@ window.addEventListener('keydown', e => {
 }, true);
 function updateOutputs(){
   $('settingsForm').querySelectorAll('output').forEach(o => { const v = settings[o.dataset.for], k = o.dataset.for;
-    o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : /^vol/.test(k) ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : (Number(v) === 0 ? '立即' : v); });
+    o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : /^vol/.test(k) ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : k === 'textScale' ? `${Math.round(v * 100)}%` : (Number(v) === 0 ? '立即' : v); });
 }
 $('settingsForm').addEventListener('submit', e => e.preventDefault());
 $('settingsForm').addEventListener('input', e => {

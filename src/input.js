@@ -38,6 +38,7 @@ const api = {
     const ax = pad.axes || [], lx = ax[0] || 0, ly = ax[1] || 0, rx = ax[2] || 0;
     const stick = Math.abs(lx) >= Math.abs(rx) ? lx : rx;
     const edge = (i) => now.has(i) && !this._prev.has(i);
+    if ([...now].some(i => !this._prev.has(i)) || Math.abs(stick) > .5 || Math.abs(ly) > .5) this.onActivity?.();   // 手柄有操作：界面改显示手柄按键
 
     if (this.isPlaying()){
       this.held = { lanes:LANES.map(bs => bs.some(i => now.has(i))), sky:SKY.some(i => now.has(i)), arc:Math.abs(stick) > DEAD, stickX:Math.max(-1, Math.min(1, stick)) };

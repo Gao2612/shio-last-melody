@@ -384,6 +384,14 @@ S = [
 # ---------------- V0.8 局内 UI
 ('暂停（Esc）', 'Pause (Esc)', 'ポーズ（Esc）'),
 ('返回（Esc）', 'Back (Esc)', '戻る（Esc）'),
+# ---------------- V0.8.2 局内 UI 检查（ui-motion / game-detail-bar）
+('按键普遍偏晚 {ms} ms：可以在「设置」里做一次延迟校准', 'Your presses were {ms} ms late on average: try the latency calibration in Settings', '押すタイミングが平均 {ms} ms 遅れています：「設定」で遅延調整をしてみてください'),
+('按键普遍偏早 {ms} ms：可以在「设置」里做一次延迟校准', 'Your presses were {ms} ms early on average: try the latency calibration in Settings', '押すタイミングが平均 {ms} ms 早くなっています：「設定」で遅延調整をしてみてください'),
+('漏掉的音符较多：可以换一个更低的难度，或在「设置」里把音符速度调慢', 'Many notes were missed: try a lower difficulty, or slow the note speed in Settings', '取りこぼしたノーツが多めです：難易度を下げるか、「設定」でノーツの速さを遅くしてみてください'),
+('差一点就通关了，再来一次吧', 'So close. Try once more', 'あと少しでクリアです。もう一度どうぞ'),
+('{sky} · 天空音符　　推摇杆 · 音弧', '{sky} · Sky notes    Tilt the stick · Arcs', '{sky} · スカイノーツ　　スティック · アーク'),
+('文字大小', 'Text size', '文字の大きさ'),
+('剧情对白、选项与文本记录', 'Dialogue, choices and the text log', 'セリフ・選択肢・テキスト履歴'),
 ('暂停期间不计时。', 'The timer stops while paused.', 'ポーズ中は時間が計測されません。'),
 ('这一首没有演奏，不会留下演奏得分。', 'This song was not played, so it has no score.', 'この曲は演奏していないので、スコアは残りません。'),
 ('本周目已使用加速', 'Acceleration used in this playthrough', 'この周回では加速を使いました'),
