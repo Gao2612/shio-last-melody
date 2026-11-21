@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const DEV_AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
-const VERSION = '0.8.0';
+const VERSION = '0.8.3';
 const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；浏览器开发版为 null
 
 // ---------- 持久化状态 ----------

@@ -1,13 +1,12 @@
 # 桌面版构建：Windows（NSIS 安装包 + zip）、macOS（dmg，x64 / arm64）、Linux（AppImage + tar.gz）。
 # 每个系统在自己的运行器上构建（Windows 包需要在 Windows 上写入 exe 图标与版本信息）。
-# 产物在本次运行页面的 Artifacts 中下载。
+# 产物在本次运行页面的 Artifacts 中下载；推送 v* 标签时，release 任务还会把安装包和 docs/releases/ShioLastMelody-<标签>-*.docx 上传到 GitHub Releases（页面说明取自 docs/releases/<标签>.md）。
 # 代码签名：设置了 WIN_CSC_LINK / MAC_CSC_LINK 等 Secrets 时自动签名（macOS 另有 APPLE_* 时公证），否则构建未签名版本。见 docs/RELEASE.md。
 name: Desktop build
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
-    branches: ['claude/**']
     paths: ['package.json', 'package-lock.json', 'desktop/**', 'src/**', 'index.html', 'assets/**', 'content/**', 'build/**', '.github/workflows/desktop.yml']
 jobs:
   build:
@@ -50,3 +49,37 @@ jobs:
             release/*.dmg
             release/*.AppImage
             release/*.tar.gz
+
+  # 推送 v* 标签时：把三个系统的安装包上传到 GitHub Releases（0.x 版本标为预览版）
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - name: 发布说明
+        id: notes
+        shell: bash
+        run: |
+          f="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$f" ]; then echo "path=$f" >> "$GITHUB_OUTPUT"; else printf '%s\n' "《汐声》${GITHUB_REF_NAME}" > notes.md; echo "path=notes.md" >> "$GITHUB_OUTPUT"; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: 汐声 SHIO ${{ github.ref_name }}
+          body_path: ${{ steps.notes.outputs.path }}
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.tar.gz
+            docs/releases/ShioLastMelody-${{ github.ref_name }}-*.docx
