@@ -1,0 +1,29 @@
+# 《汐声》SHIO · Last Melody — 给 Claude Code 的项目说明
+
+剧情向节奏游戏，Electron 桌面版，目标平台 Steam（键盘 / 手柄，PC 屏幕）。纯 HTML / CSS / JS，没有打包工具。
+
+## 不能改的
+
+- `src/rules.js` 的周目、加速、结局规则（见 `docs/GDD.md`）。界面只读取这些状态，不自行判定结局。
+- 「加速」相关只用玫红（`--c-rose`）；不要把加速做得更有吸引力。
+- 不要把不是 Live2D 的东西叫作 Live2D（见 `docs/LIVE2D.md`）。
+
+## UI 工作
+
+- 设计语言：`docs/UI_DESIGN.md`；令牌：`src/tokens.css` / `docs/DESIGN_TOKENS.md`。改界面前先读这两份。
+- 项目内 skill（`.claude/skills/`，来源见其中的 README）：
+  - `ui-motion`：动效参数与自检清单。在本项目里**直接改现有的 `src/styles.css` / `src/app.js`**，不要按它的默认交付单文件 HTML；小改动不必先等确认。
+  - `game-detail-bar`：完成度清单。手机、触屏、竖屏相关的规则不适用（桌面版）；「使用录制的音效」指的是制作方提供的音频（`assets/`，见 `docs/ASSET_TODO.md`），不要从网上下载第三方素材。
+  - `frontend-design`：视觉方向。项目已有自己的设计语言，以 `docs/UI_DESIGN.md` 为准，不要另起一套风格。
+- 所有文字走 i18n：新文字加到 `tools/i18n/strings.py`（简中、英、日；繁中自动转换），然后运行 `python3 tools/i18n/build.py`（需要 OpenCC）。
+- 低演出模式（`.stage.reduce-fx`）下关闭装饰性动画；两种分辨率比例一致（全部用 em）。
+
+## 验证
+
+- 测试：`node --test tests/*.test.cjs`
+- 实机截图：先 `npx electron-builder --linux dir`，再 `xvfb-run -a -s "-screen 0 1920x1200x24" node tools/real-screenshots.cjs 1920 1080 happy`（或 `1366 768 bad`），输出目录用环境变量 `SHOT_DIR` 指定。
+- 改了界面要截图看过（1920×1080 与 1366×768），不要只凭测试通过就说完成。
+
+## Git
+
+- 只用 `main` 一条线，快进推送；不要创建其他分支或 PR，除非明确要求。

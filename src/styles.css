@@ -97,13 +97,14 @@ kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:
 /* ---------- 按钮（V0.8.1：会动的按钮） ----------
    形状画在 ::before（切角），按钮本身不裁切，所以焦点光条（::after）、水波（.ripple）、呼吸光可以画到形状外面。
    层级：主按钮（海色实心 + 箭头）＞ 次要按钮（半透明，悬停时潮水涨上来）＞ 文字按钮（前导短线）。
-   手感：悬停上浮、箭头前移、扫光；按下缩到 .96，松开回弹；从按下的位置散开一圈水波；每个动作都有音效（app.js）。 */
+   手感：悬停上浮、箭头前移、扫光；按下缩到 .96，松开回弹；从按下的位置散开一圈水波；每个动作都有音效（app.js）。
+   参数遵守 .claude/skills/ui-motion 的底线：单个动效不超过 700ms，回弹超调不超过 8%，按下 .08s、松开 .3s。 */
 @property --sx{syntax:'<percentage>';inherits:false;initial-value:-120%}
 @property --tide{syntax:'<percentage>';inherits:false;initial-value:0%}
 @property --ax{syntax:'<length>';inherits:false;initial-value:0px}
 .btn{--bg:rgba(244,246,248,.1);--fg:var(--c-fg);--hi:var(--c-sea);--tc:rgba(143,208,239,.24);--wl:rgba(244,246,248,.22);--sh:rgba(255,255,255,.16);--arrow:none;
   position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.7em;padding:.8em 1.9em;
-  font-size:var(--fs-body);letter-spacing:.1em;white-space:nowrap;color:var(--fg);transition:color .2s,transform .4s var(--spring),filter .3s}
+  font-size:var(--fs-body);letter-spacing:.1em;white-space:nowrap;color:var(--fg);transition:color .2s,transform .3s var(--spring),filter .3s}
 .btn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
     var(--arrow) calc(1.15em + var(--ax)) 50%/.5em .76em no-repeat,
@@ -119,7 +120,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:
 .btn:focus{outline:none}
 .stage:not([data-input="mouse"]) .btn:focus::after{opacity:1;transform:none}
 .btn:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn:focus{--wl:var(--hi)}
-.btn:hover:not(:disabled)::before,.stage:not([data-input="mouse"]) .btn:focus::before{--tide:100%;--sx:230%;--ax:.3em;transition:--tide .45s var(--ease),--ax .35s var(--spring),--sx .8s var(--ease)}
+.btn:hover:not(:disabled)::before,.stage:not([data-input="mouse"]) .btn:focus::before{--tide:100%;--sx:230%;--ax:.3em;transition:--tide .45s var(--ease),--ax .35s var(--spring),--sx .6s var(--ease)}
 .btn:hover:not(:disabled){transform:translateY(-.12em)}
 .btn:active:not(:disabled){transform:scale(.96);transition-duration:.08s}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -143,7 +144,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:
 .btn.text:hover:not(:disabled){transform:translateX(.12em)}
 .danger-text{--fg:var(--c-rose)!important;color:var(--c-rose)!important}
 /* 水波：从按下的位置散开到按钮外面 */
-.ripple{position:absolute;left:var(--rx);top:var(--ry);width:.6em;height:.6em;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--hi);pointer-events:none;animation:ripple-out .7s var(--ease) forwards}
+.ripple{position:absolute;left:var(--rx);top:var(--ry);width:.6em;height:.6em;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--hi);pointer-events:none;animation:ripple-out .6s var(--ease) forwards}
 .btn.primary .ripple{border-color:#fff}
 @keyframes ripple-out{from{opacity:.95}to{width:var(--rd,6em);height:var(--rd,6em);opacity:0;border-width:1px}}
 /* 按钮组依次出现 */

@@ -83,6 +83,7 @@ npm run dist:win     # 打包（dist:mac / dist:linux 同理；产物在 release
 - `docs/ASSET_GUIDE.md` / `docs/ASSET_TODO.md`：素材接入方法与缺口清单。
 - `docs/DESIGN_TOKENS.md`：设计令牌。
 - `docs/UI_DESIGN.md`：局内 UI（剧情、选曲、演奏、暂停、结算）的设计语言。
+- `CLAUDE.md`、`.claude/skills/`：给 Claude Code 的项目说明，以及已审查、固定版本的 UI / 动效 / 游戏完成度 skill（`ui-motion`、`game-detail-bar`、`frontend-design`）。
 - `docs/RANKING.md`：计时、得分、本地榜规则与联网榜设计。
 - `docs/screenshots/`：各版本的实机截图。
 - `docs/devlog/`：每轮开发的变更说明（CORE-001、UI-001、UI-002、UI-003、V0.2、V0.3 …）。
