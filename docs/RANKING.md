@@ -48,6 +48,7 @@
 - **身份**：Steam `GetAuthTicketForWebApi('shio-leaderboard')` 的票据 → 服务端用 Steam Web API `ISteamUserAuth/AuthenticateUserTicket` 换出 steamid。VAC / 发行商封禁的账号被拒绝。
 - **服务端**：`server/leaderboard/server.cjs`（Node 22，无第三方依赖，JSON 文件存储）。
   `POST /v1/submit`、`GET /v1/board?board=total|stage:<id>&category=all|full|accel&metric=time|score`、`GET /v1/health`。
+  浏览时可以带同一个 Steam 票据（`X-Steam-Ticket`）：返回的行里自己的一行有 `me:true`，另有 `me` 字段给出自己的最好名次（不在前 50 名时客户端把它固定在表尾）。票据校验结果在服务端缓存 10 分钟，没有缓存的票据和提交一样限流；返回的数据里不含任何用户 id。
 - **校验**（`server/leaderboard/validate.cjs`，有测试）：单关用时 ≥ 乐曲时长、总用时 ≥ 必须演奏的乐曲总长、得分 0–1,000,000、跳过演奏的加速关卡不能带得分、谱面指纹必须是官方谱面、结局必须与加速记录一致。
 - **还没有**：回放核验（客户端尚未录制输入）、服务器部署（HTTPS、备份、监控）、玩家举报与人工审核、隐私政策。
   玩家规模变大后把 JSON 文件换成数据库，接口不变。

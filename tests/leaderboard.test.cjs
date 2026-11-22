@@ -57,5 +57,14 @@ test('参考服务端：提交、只保留最好成绩、分类与得分榜', as
     const byScore = await get('board=stage:prologue&metric=score');
     assert.deepEqual(byScore.rows.map(r => [r.name, r.score]), [['甲', 950000], ['乙', 700000]]);
     assert.equal((await get('board=../etc')).ok, false);
+    // 带身份浏览：自己的行 me:true；不在当前范围内时仍返回自己的名次
+    const getAs = (q, user) => fetch(`${base}/v1/board?${q}`, { headers:{ 'x-dev-user':user } }).then(r => r.json());
+    const asA = await getAs('board=stage:prologue&category=full&metric=time', 'a');
+    assert.deepEqual(asA.rows.map(r => r.me), [false, true]); assert.equal(asA.me.rank, 2);
+    const top1 = await getAs('board=stage:prologue&category=full&metric=time&limit=1', 'a');
+    assert.equal(top1.rows.length, 1); assert.equal(top1.rows[0].me, false); assert.equal(top1.me.rank, 2); assert.equal(top1.me.name, '甲');
+    assert.equal((await getAs('board=stage:prologue&category=full&metric=time', 'nobody')).me, null);
+    assert.equal(byTime.me, null, '不带身份时没有 me'); assert.equal('me' in byTime.rows[0], false, '不带身份时行里没有 me 字段');
+    assert.equal(JSON.stringify(asA).includes('dev:'), false, '不泄露用户 id');
   } finally { server.close(); require('node:fs').rmSync(process.env.DATA_FILE, { force:true }); }
 });

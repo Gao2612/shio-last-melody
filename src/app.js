@@ -659,6 +659,7 @@ DESK?.board?.info().then(i => { boardInfo = i; $('rankSource').hidden = !i.enabl
 function renderRank(){
   document.querySelectorAll('#rankSource button').forEach(b => b.classList.toggle('on', b.dataset.v === (rankState.online ? 'online' : 'local')));
   $('rankLocalTag').textContent = rankState.online ? '联网排行榜' : '本地记录';
+  $('rankNote').hidden = rankState.online; $('rankNoteOnline').hidden = !rankState.online;   // 本地榜与联网榜的说明不同
   if (rankState.online) return renderOnlineRank();
   const selEl = $('rankStage');
   if (!selEl.options.length) stages.forEach((s, i) => { const o = document.createElement('option'); o.value = i; selEl.append(o); });
@@ -694,7 +695,10 @@ function renderOnlineRank(){
     if (!r || !r.ok){ wrap.innerHTML = `<div class="empty">${r && r.code === 'NETWORK' ? '无法连接排行榜服务器。' : '联网排行榜暂时不可用。'}</div>`; return; }
     if (!r.rows.length){ wrap.innerHTML = '<div class="empty">还没有记录。</div>'; return; }
     const head = kind === 'score' ? '<th>#</th><th>玩家</th><th>得分</th><th>方式</th>' : '<th>#</th><th>玩家</th><th>有效用时</th><th>方式</th>';
-    wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${r.rows.map(x => `<tr><td class="num">${x.rank}</td><td>${esc(x.name)}</td><td class="num">${kind === 'score' ? score7(x.score) : fmt(x.timeMs)}</td><td>${x.mode === 'ACCELERATED' ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>'}</td></tr>`).join('')}</tbody></table>`;
+    // 自己的行：淡晕 + 「你」；不在前 50 名里时，把自己的名次固定在表尾
+    const row = (x, cls = '') => `<tr class="${[x.me ? 'me' : '', cls].filter(Boolean).join(' ')}"><td class="num">${x.rank}</td><td><span data-no-i18n>${esc(x.name)}</span>${x.me ? `<small class="me-tag">${esc(t('你'))}</small>` : ''}</td><td class="num">${kind === 'score' ? score7(x.score) : fmt(x.timeMs)}</td><td>${x.mode === 'ACCELERATED' ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>'}</td></tr>`;
+    const pinned = r.me && !r.rows.some(x => x.me) ? `<tfoot><tr class="gap"><td colspan="4">⋯</td></tr>${row(r.me, 'pinned')}</tfoot>` : '';
+    wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${r.rows.map(x => row(x)).join('')}</tbody>${pinned}</table>`;
   });
 }
 /** 全部 CG（按剧情顺序，结局 CG 在最后）与所在章节：从各章剧本里的 {t:'cg'} 事件收集 */

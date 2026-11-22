@@ -526,7 +526,10 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .ch-bests li{display:flex;justify-content:space-between;border-bottom:1px solid var(--c-line);padding:.2em 0;font-family:var(--f-num);font-style:italic;color:var(--c-fg-2)}
 .ch-bests b{font-style:normal;font-weight:400;color:var(--c-gold);font-variant-numeric:tabular-nums}
 .ch-actions{display:flex;flex-direction:column;gap:.7em}
-.rank-tools{display:flex;gap:2.4em;align-items:center;margin-bottom:1.2em}
+.rank-tools{display:flex;gap:1.6em;align-items:center;margin-bottom:1.2em}
+.rank-tools .seg button{padding-left:.8em;padding-right:.8em;white-space:nowrap}
+.rank-tools .seg button::after{left:.75em;right:.75em}
+.rank-tools select{max-width:15em}
 /* 页内分段 / 标签（排行榜筛选、设置分类）：与按钮同一套语言——选中 = 字色提亮 + 潮线 + 淡晕，不用实心色块 */
 .seg{display:inline-flex;gap:.2em}
 .seg button,.set-tabs button{position:relative;padding:.5em 1.05em .66em;background:none;border:0;font:inherit;font-size:var(--fs-small);letter-spacing:.08em;color:var(--c-fg-2);cursor:pointer;transition:color var(--t-fast)}
@@ -539,6 +542,13 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .seg button:focus-visible,.set-tabs button:focus-visible{outline:var(--focus);outline-offset:-2px}
 .rank-tools select{padding:.42em .7em;border:1px solid var(--c-line);background:#151d29;color:var(--c-fg);font-size:var(--fs-small)}
 .rank-table-wrap{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--c-line)}
+/* 联网榜上自己的那一行（V0.8.4）：淡晕 +「你」；不在当前范围时固定在表尾 */
+.rank-table-wrap tr.me td{color:var(--c-fg);background:color-mix(in srgb,var(--tint) 11%,transparent)}
+.me-tag{margin-left:.7em;padding:.05em .6em;border-radius:1em;font-size:var(--fs-note);letter-spacing:.12em;color:var(--tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 50%,transparent)}
+.rank-table-wrap tfoot{position:sticky;bottom:0}
+.rank-table-wrap tfoot td{background:rgb(12 15 24 / .94)}
+.rank-table-wrap tfoot tr.me td{background:linear-gradient(color-mix(in srgb,var(--tint) 11%,transparent),color-mix(in srgb,var(--tint) 11%,transparent)),rgb(12 15 24 / .96)}
+.rank-table-wrap tr.gap td{padding:.15em 0;border:0;text-align:center;letter-spacing:.4em;color:var(--c-fg-3)}
 table{width:100%;border-collapse:collapse;font-size:.96em}
 th,td{padding:.75em 1em .75em 0;text-align:left;border-bottom:1px solid var(--c-line)}
 th{position:sticky;top:0;background:#0c121c;font-size:.82em;font-weight:400;color:var(--c-fg-3);letter-spacing:.1em}

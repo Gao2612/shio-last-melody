@@ -141,9 +141,18 @@ ipcMain.handle('board:submit', async (e, entry) => {
   const headers = { 'content-type':'application/json' }; if (ticket) headers['x-steam-ticket'] = ticket; else headers['x-dev-user'] = 'dev-local';
   return boardFetch('/v1/submit', { method:'POST', headers, body:JSON.stringify({ ...entry, name:steam.info.name || entry.name, version:VERSION }) });
 });
-ipcMain.handle('board:fetch', (e, q) => {
+// 浏览排行榜时也带上身份，服务端据此标出自己的行和名次；票据 9 分钟内复用（服务端缓存 10 分钟）
+let boardTicket = null, boardTicketAt = 0;
+async function boardIdentity(){
+  if (boardTicket && Date.now() - boardTicketAt < 9 * 60000) return boardTicket;
+  const t = await steam.webTicket('shio-leaderboard'); if (t){ boardTicket = t; boardTicketAt = Date.now(); }
+  return t;
+}
+ipcMain.handle('board:fetch', async (e, q) => {
   const p = new URLSearchParams({ board:String(q.board || 'total'), category:String(q.category || 'all'), metric:String(q.metric || 'time'), limit:'50' });
-  return boardFetch(`/v1/board?${p}`, { method:'GET' });
+  const ticket = BOARD ? await boardIdentity() : null, headers = {};
+  if (ticket) headers['x-steam-ticket'] = ticket; else if (DEV) headers['x-dev-user'] = 'dev-local';
+  return boardFetch(`/v1/board?${p}`, { method:'GET', headers });
 });
 app.on('render-process-gone', (e, wc, d) => log.write('crash', `渲染进程结束：${d.reason}（${d.exitCode}）`));
 app.on('child-process-gone', (e, d) => log.write('crash', `子进程结束：${d.type} ${d.reason}`));
