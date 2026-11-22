@@ -286,7 +286,7 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 /* 状态标签只在当前与相邻的两张上显示：更远的卡被前一张挡住，标签只剩半截（--a = 与当前卡的距离） */
 .card-state{position:absolute;left:0;bottom:0;padding:.3em 1em;font-size:var(--fs-small);letter-spacing:.14em;background:rgba(9,13,22,.78);color:var(--c-fg);opacity:clamp(0,calc(2 - var(--a,0)),1);transition:opacity .3s}
 .card-state.accel{color:var(--c-rose)}   /* 加速只用玫红，与结算、排行榜一致 */
-.card-state.now{background:color-mix(in srgb,var(--tint) 85%,transparent);color:var(--c-ink);font-weight:600}
+.card-state.now{color:var(--tint);font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 70%,transparent)}   /* 与其他标签一样：深色底 + 色调细边，不用实心色块 */
 .card-state.locked{color:var(--c-fg-3)}
 .deck-nav{position:absolute;top:44%;width:2.2em;height:3.4em;font-size:1.5em;color:var(--c-fg);opacity:.7;transition:opacity var(--t-fast)}
 .deck-nav:hover:not(:disabled){opacity:1}
@@ -512,7 +512,7 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .node-day{font-family:var(--f-num);font-style:italic;font-size:var(--fs-small)}
 .node-ch{font-size:var(--fs-note);letter-spacing:.2em;color:var(--c-fg-2)}
 .node-mark{position:absolute;top:-.7em;right:-.2em;padding:.1em .7em;font-size:var(--fs-note);letter-spacing:.1em;background:rgba(9,13,22,.85);color:var(--c-fg)}
-.node-mark.now{background:var(--c-sea);color:var(--c-ink);font-weight:600}
+.node-mark.now{color:var(--tint);font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 70%,transparent)}
 .node-mark.accel{color:var(--c-rose)}
 .node:hover,.node:focus-visible{opacity:1;outline:none}
 .node.on{opacity:1;transform:translateY(-.9em)}
@@ -661,6 +661,8 @@ select option{background:#151d29;color:var(--c-fg)}
 @keyframes achv-flow{to{-webkit-mask-position:1.4em 50%;mask-position:1.4em 50%}}
 .stage.reduce-fx .achv-pop::after{animation:none}
 .achv-pop.show{opacity:1;transform:none}
+/* 选曲页右下角是「演奏」与「加速」：横幅升到它们上方，不挡住选项说明 */
+.stage[data-screen="select"] .achv-pop{bottom:17%}
 .achv-ico{width:2.4em;height:2.4em;color:var(--c-gold);flex:none;display:block}
 .achv-ico svg{width:100%;height:100%;display:block}
 .achv-pop small{display:block;font-size:var(--fs-note);letter-spacing:.24em;color:var(--c-gold)}

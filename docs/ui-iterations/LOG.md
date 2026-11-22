@@ -8,6 +8,7 @@
 | 2026-11-22 00:05 | 0:00 组 | 剧情：对白、顶栏、选项、文本记录、菜单、章节卡 | Disco Elysium、Oxenfree、Kentucky Route Zero、视觉小说玩家对自动 / 快进的反馈（详见下方） | 亮场景里顶栏看不清（修复）、顶栏按钮改为潮线并在自动 / 快进时流动、文本记录滚动条跟随章节色（`5edf1a0`） | 1 条（文本记录重播语音） |
 | 2026-11-22 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停 | osu!、Rhythm Quest、Hi-Fi Rush、节奏游戏玩家对暂停倒数的讨论（详见下方） | 选曲后排卡片的半截标签（修复）、「加速通过」标签改为玫红（`2283270`） | 2 条（终章色调与玫红太近、暂停里快速调判定偏移） |
 | 2026-11-22 12:03 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure）、结局、成就横幅、提示条 | 节奏游戏结算画面对比、Arcaea、Steam 与 Xbox 的成就提示、片尾设计（详见下方） | 成就横幅改为羽化带子 + 金色潮线（`05234a7`） | 1 条（成就横幅与 Steam 自带提示撞位置） |
+| 2026-11-22 18:03 | 18:00 组 | 整页（章节 / 排行榜 / 档案 / 设置）、弹层、跨画面一致性、当天回顾 | Celeste、IGDA 无障碍小组、Game Accessibility Guidelines、Metaphor: ReFantazio（详见下方） | 「现在」标签改为细边标签、选曲页成就横幅避开「演奏 / 加速」（`43c4998`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -97,6 +98,25 @@
 - 实机截图（测试包，HAPPY 1920×1080 / BAD 1366×768）两条路线都通过，没有报错。
 - 实机截图里发现：选曲页上弹出的成就横幅会盖住右下角「加速」的说明文字约 4 秒（Steam 上运行时 Steam 的提示也在这个角落）。留给下次 6:00 选曲组处理。
 
+### 2026-11-22 18:03 · 整页、弹层与当天回顾
+
+- **参考**（只用了搜索结果的文字说明，没有打开截图页；没有网站被挡）：
+  - Celeste：辅助模式的说明文字不居高临下，被无障碍指南当作好例子；开启后存档标记为「辅助」，暂停菜单里可以随时调整。<https://gameaccessibilityguidelines.com/celeste-assist-mode>
+  - IGDA 无障碍小组：系统提示不能盖住字幕等重要内容。<https://igda-gasig.org/?p=1419>
+  - Game Accessibility Guidelines：重要的临时信息不要放在玩家视线之外。<https://gameaccessibilityguidelines.com/avoid-placing-essential-temporary-information-outside-the-players-eye-line/>
+  - Metaphor: ReFantazio 的界面设计：界面要和游戏世界连在一起，而不是另起一套。<https://www.gamesradar.com/games/jrpg/the-lead-ui-designer-on-metaphor-refantazio-had-never-designed-for-a-game-before-he-just-rolled-up-and-made-some-of-the-best-ui-ive-ever-seen-in-a-jrpg>
+- **发现**：
+  1. 选曲卡片和章节时间线上的「现在」是实心色块，其他标签（难度、ALL PURE、已演奏）都是深色底 + 细边。
+  2. 选曲页上弹出的成就横幅会盖住「加速」的说明文字约 4 秒（上午实机截图里发现）。
+  3. 排行榜的关卡下拉框在英文下会截断（"Prologue You Heard My So…"）。下拉框打开后能看全，留到下次。
+- **改动**（`43c4998`）：「现在」标签改为深色底 + 色调文字 + 细边；选曲页上成就横幅升到「演奏 / 加速」上方。
+- **验证**：86 个测试通过；1920×1080 中文、1366×768 英文 / 日文截图前后对比，并检查横幅与「演奏 / 加速」不重叠；没有报错或缺失的译文。对比图见 `docs/ui-iterations/2026-11-22/now_tag_chapter.jpg`、`select_achv_banner_en.jpg`。
+- **当天回顾**：
+  - 今天五轮自我迭代（含试跑）的改动：弹层标题、排行榜 / 设置标签、剧情顶栏、选曲卡片标签、成就横幅、「现在」标签。各画面的按钮、标签、提示现在都是「文字 + 潮线 / 细边 + 晕染」一种语言。
+  - 先生确认的 P1–P7 已全部实现（见 `PROPOSALS.md`）。
+  - 仍待处理：排行榜下拉框截断；剧本转入游戏后的剧情画面（新背景、配角人影、录音段落）需要重新检查一轮。
+- **下次建议**：0:00 剧情组。剧本还没转入游戏，先检查现有剧情画面在三种语言下的长句换行。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -105,3 +125,4 @@
 - 2026-11-22：Disco Elysium（对白栏与可读性）、Oxenfree（选项的设计）、Kentucky Route Zero（诗意的选项）、视觉小说玩家对自动 / 快进的反馈（社区讨论，不是某一款作品）
 - 2026-11-22：osu!（选曲信息）、Rhythm Quest（选关页切换难度）、Hi-Fi Rush（暂停里的无障碍选项）、Sound Horizons 开发日志（继续前的倒数）
 - 2026-11-22：节奏游戏结算画面对比（多款）、Arcaea（判定分布展开）、Steam / Xbox 的成就提示、片尾设计（Until Dawn、Batman: Arkham City）
+- 2026-11-22：Celeste（辅助模式说明）、IGDA 无障碍小组（提示位置）、Game Accessibility Guidelines（视线范围）、Metaphor: ReFantazio（界面与世界相连）
