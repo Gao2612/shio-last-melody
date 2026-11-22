@@ -9,6 +9,7 @@
 | 2026-11-22 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停 | osu!、Rhythm Quest、Hi-Fi Rush、节奏游戏玩家对暂停倒数的讨论（详见下方） | 选曲后排卡片的半截标签（修复）、「加速通过」标签改为玫红（`2283270`） | 2 条（终章色调与玫红太近、暂停里快速调判定偏移） |
 | 2026-11-22 12:03 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure）、结局、成就横幅、提示条 | 节奏游戏结算画面对比、Arcaea、Steam 与 Xbox 的成就提示、片尾设计（详见下方） | 成就横幅改为羽化带子 + 金色潮线（`05234a7`） | 1 条（成就横幅与 Steam 自带提示撞位置） |
 | 2026-11-22 18:03 | 18:00 组 | 整页（章节 / 排行榜 / 档案 / 设置）、弹层、跨画面一致性、当天回顾 | Celeste、IGDA 无障碍小组、Game Accessibility Guidelines、Metaphor: ReFantazio（详见下方） | 「现在」标签改为细边标签、选曲页成就横幅避开「演奏 / 加速」（`43c4998`） | 无 |
+| 2026-11-23 00:03 | 0:00 组 | 剧情（正式剧本接入后第一次）：配角人影、录音段落、路线选择、对白、文本记录、章节卡 | Firewatch、Gone Home、Ace Attorney、Game Developer 的字幕实践（详见下方） | 录音段落：标记移到名字旁、中日文不再用假斜体、在场人影退后（`891f416`） | 1 条（P8 换日时的日期 / 地点字幕） |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -117,6 +118,28 @@
   - 仍待处理：排行榜下拉框截断；剧本转入游戏后的剧情画面（新背景、配角人影、录音段落）需要重新检查一轮。
 - **下次建议**：0:00 剧情组。剧本还没转入游戏，先检查现有剧情画面在三种语言下的长句换行。
 
+### 2026-11-23 00:03 · 剧情画面（正式剧本接入后）
+
+- **参考**（只用了搜索结果的文字说明，没有打开截图页；没有网站被挡）：
+  - Firewatch：Delilah 只以无线电里的声音出现，从不露面；能回话时屏幕左边弹出一个只给玩家看的小无线电图标。原则：看不见的说话人要有一个**贴近视线**的明确提示。<https://www.gamedeveloper.com/design/how-firewatch-s-ui-enhances-player-immersion>、<https://www.pcgamer.com/best-writing-2016-firewatch>
+  - Gone Home：录音日记的字幕大而清楚、对比度高，和游戏里的其他文字分开处理；可以在菜单里重听。原则：录音是另一层声音，要和「此刻在场的人说话」区分开。<https://www.familygamingdatabase.com/accessibility/Gone+Home>、<https://mechanicsofmagic.com/?p=54097>
+  - Ace Attorney：每一段开头打出日期、时间与地点；对白框按「一眼能读完」来定长度。原则：换了时间地点时给玩家一个明确的停顿。<https://www.nintendo.co.uk/Iwata-Asks/Iwata-Asks-Professor-Layton-vs-Phoenix-Wright-Ace-Attorney/Professor-Layton-vs-Phoenix-Wright-Ace-Attorney/2-Ace-Attorney-Born-from-a-Backlash/2-Ace-Attorney-Born-from-a-Backlash-850346.html>、<https://en.wikipedia.org/wiki/Ace_Attorney>
+  - Game Developer《How to do subtitles well》：高对比度；字幕切换之间留约 1/4 秒。<https://www.gamedeveloper.com/audio/how-to-do-subtitles-well-basics-and-good-practices>
+  - 搜了 13 Sentinels: Aegis Rim 的日期 / 角色标题，结果里没有界面说明，没有采用。
+- **新增预览**：`tools/ui-preview/shots.cjs` 加了 `story2` 组（配角人影说话、路线选择、Bad End 的录音段落），之前的剧情组是剧本接入前写的，截不到这些。
+- **发现**（按影响排序）：
+  1. 录音段落（Bad End）：说话人是「汐」，但画面上站着许静禾的人影，而且是全亮的，紧挨着名字，看起来像是人影在说话。
+  2. 「录音」标记放在对白框最右边，离名字很远，小而淡，读对白时容易漏掉。样式表的注释本来写的就是「名字旁的小标记」。
+  3. 录音的文字用了斜体：中文、日文字体没有斜体，浏览器把字形硬拉斜，看起来廉价。英文按字幕惯例用斜体表示画面外的声音，是对的。
+  4. 配角人影说话、文本记录、路线选择、章节卡在两种分辨率下没有问题。
+- **改动**（`891f416`）：
+  - 名字和「录音」标记放进同一行（`index.html` 的 `.dlg-head`），标记紧跟在名字后面。
+  - 录音文字：中文 / 日文改为正体，颜色向章节色调略偏一点；英文保留斜体。
+  - 录音进行时，在场的人影退到 55% 不透明度（试过 40%，人影透出背后的空椅子，像鬼影，在 Bad End 里容易误读，已放弃）。
+- **验证**：102 个测试通过；1920×1080 中文、1366×768 英文前后截图对比：普通对白的名字行逐像素相同，没有溢出、重叠或报错；英文下「缺失」的只有还没翻译的剧本台词（已知）。对比图见 `docs/ui-iterations/2026-11-23/`。
+- **新方案**：P8 换日时的日期 / 地点字幕（见 `PROPOSALS.md`）。
+- **下次建议**：6:00 选曲组：插曲（`mode:'interlude'`）的演奏 HUD 和结果弹层还没有截图检查过，预览工具要加一组。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -126,3 +149,4 @@
 - 2026-11-22：osu!（选曲信息）、Rhythm Quest（选关页切换难度）、Hi-Fi Rush（暂停里的无障碍选项）、Sound Horizons 开发日志（继续前的倒数）
 - 2026-11-22：节奏游戏结算画面对比（多款）、Arcaea（判定分布展开）、Steam / Xbox 的成就提示、片尾设计（Until Dawn、Batman: Arkham City）
 - 2026-11-22：Celeste（辅助模式说明）、IGDA 无障碍小组（提示位置）、Game Accessibility Guidelines（视线范围）、Metaphor: ReFantazio（界面与世界相连）
+- 2026-11-23：Firewatch（看不见的说话人）、Gone Home（录音日记字幕）、Ace Attorney（日期与地点开场）、Game Developer 字幕实践（通行做法）
