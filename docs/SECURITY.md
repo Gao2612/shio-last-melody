@@ -29,6 +29,7 @@ Electron 游戏的脚本和素材都在安装目录的 `resources/app.asar` 里�
 - `--remote-debugging-port=9333` 启动：立即退出。
 - 测试包里在页面执行：`eval` 被拒、插入的内联脚本不运行、`fetch('https://…')` 被拒、`require` 不存在、`openDevTools()` 无效。
 - 两条路线的实机截图流程无报错；`tests/desktop-security.test.cjs` 防止这些设置被意外删掉。
+- 2026-11-22 补：Windows 版的打包器没有 `executableName` 属性，第一次发布时 `afterPack` 找不到 exe（`undefined.exe`）而失败。改为从配置里取名字后，在本机打 Windows 包（`--win dir`）读出的 fuses 与 Linux 相同。
 
 ### 自动化测试包
 

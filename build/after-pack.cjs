@@ -16,14 +16,21 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { flipFuses, FuseVersion, FuseV1Options } = require('@electron/fuses');
 
+/** 打包出的可执行文件。Linux 打包器有 executableName 属性，Windows 打包器没有，要从配置里取（package.json 的 build.executableName） */
+function executablePath(ctx){
+  const plat = ctx.electronPlatformName, dir = ctx.appOutDir, p = ctx.packager, info = p.appInfo;
+  if (plat === 'darwin') return path.join(dir, `${info.productFilename}.app`);
+  const name = p.executableName || p.platformSpecificBuildOptions?.executableName || p.config.executableName || info.productFilename;
+  return path.join(dir, `${name}${plat === 'win32' ? '.exe' : ''}`);
+}
+
 exports.default = async function afterPack(ctx){
-  const plat = ctx.electronPlatformName, dir = ctx.appOutDir, info = ctx.packager.appInfo;
+  const plat = ctx.electronPlatformName;
   // 自动化测试包（tools/real-screenshots.cjs 用 Playwright 驱动，需要 --inspect 与远程调试端口）：
   //   npx electron-builder --linux dir -c.extraMetadata.shioTestBuild=true
   // 这个标记会写进包内的 package.json，主进程据此放行调试参数。发行版（CI）从不加这个标记。
   if (ctx.packager.config.extraMetadata?.shioTestBuild){ console.log('  • 测试包：保留调试入口（不用于发行）'); return; }
-  const exe = plat === 'darwin' ? path.join(dir, `${info.productFilename}.app`)
-    : path.join(dir, `${ctx.packager.executableName}${plat === 'win32' ? '.exe' : ''}`);
+  const exe = executablePath(ctx);
   if (!fs.existsSync(exe)) throw new Error(`afterPack：找不到可执行文件 ${exe}`);
   await flipFuses(exe, {
     version:FuseVersion.V1,
