@@ -379,6 +379,7 @@
 "音符": "Notes",
 "音符从远处到判定线的时间，越短越快": "Time for a note to travel to the judgment line. Shorter is faster",
 "音符速度": "Note speed",
+"预览": "Preview",
 "首次记录": "First record",
 "（或任意演奏键）。前四下用来适应，不计入结果。": "(or any play key) on every beat. The first four are for warming up and are not counted.",
 "，但不再设置成绩门槛。": ", but without a score requirement.",

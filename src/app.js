@@ -728,7 +728,7 @@ function renderSettings(){
   const ls = $('optLang'); if (!ls.options.length) for (const [k, v] of Object.entries(I18N.LANGS)){ const o = document.createElement('option'); o.value = k; o.textContent = v; ls.append(o); }
   for (const el of f.elements){ if (!el.name) continue; if (el.type === 'checkbox') el.checked = !!settings[el.name]; else el.value = settings[el.name] ?? ''; }
   ls.value = I18N.lang;
-  updateOutputs(); renderKeybinds();
+  updateOutputs(); renderKeybinds(); renderPreview();
 }
 // ---------- 设置分页 ----------
 function setTab(name){
@@ -768,12 +768,25 @@ function updateOutputs(){
   $('settingsForm').querySelectorAll('output').forEach(o => { const v = settings[o.dataset.for], k = o.dataset.for;
     o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : /^vol/.test(k) ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : k === 'textScale' ? `${Math.round(v * 100)}%` : (Number(v) === 0 ? '立即' : v); });
 }
+/** 设置预览（游戏分页）：示例台词按当前的文字速度与文字大小逐字出现；音符按当前的音符速度落到判定线。改动立即反映 */
+const PREVIEW_LINE = '海风里，夹着一段很轻、很轻的旋律。';   // 序章的旁白：不剧透，三种语言都已有译文
+let previewTimer = 0;
+function renderPreview(){
+  const el = $('spText'); if (!el) return;
+  clearTimeout(previewTimer);
+  $('settingsForm').style.setProperty('--sp-dur', `${Number(settings.approach) || 2.1}s`);
+  const full = t(PREVIEW_LINE), cps = Number(settings.textSpeed) || 0; let n = 0;
+  if (!cps){ el.textContent = full; return; }
+  const step = () => { if (screen !== 'settings') return; n++; el.textContent = full.slice(0, n); previewTimer = setTimeout(n < full.length ? step : renderPreview, n < full.length ? 1000 / cps : 2400); };
+  el.textContent = ''; previewTimer = setTimeout(step, 350);
+}
 $('settingsForm').addEventListener('submit', e => e.preventDefault());
 $('settingsForm').addEventListener('input', e => {
   const el = e.target; if (!el.name) return;
   if (el.name === 'lang'){ settings.lang = el.value; S.saveSettings(settings); save(); try { sessionStorage.setItem('shio.reopen', 'settings'); } catch {} location.reload(); return; }
   settings[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value.slice(0, 12);
   S.saveSettings(settings); applySettings(); updateOutputs();
+  if (el.name === 'textSpeed' || el.name === 'textScale' || el.name === 'approach') renderPreview();
 });
 
 /** 延迟校准：跟着节拍按空格，取平均偏差写入「判定偏移」。 */
