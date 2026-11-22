@@ -1,6 +1,6 @@
 // 局内 UI 预览截图：在预览副本（带 window.__dev，见 prepare.cjs）里直接构造各个画面的状态并截图。
 // 用法（Linux 需要 Xvfb）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/ui-preview/shots.cjs 1920 1080 res,story,sel,play [zh-CN|en|ja]
-// 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、story2 正式剧本的新画面（配角人影 / 路线选择 / 录音段落）、card 章节卡、
+// 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、story2 正式剧本的新画面（配角人影 / 路线选择 / 录音段落）、il 插曲（演奏 / 暂停 / 结果）、card 章节卡、
 //         sel 选曲、play 演奏与暂停、pages 设置 / 章节 / 排行榜 / 档案 / 新周目确认弹层 / 结局、btn 按钮各状态特写、audit 动画中间帧与手柄模式。all = 全部。
 // 输出到 OUT（默认 <预览副本>/shots）；ROUTE=f 时剧情走闺蜜线（默认恋人线）。注意：结算的分数、选项文字等是构造的测试数据，不是游戏内容。
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
@@ -56,6 +56,14 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(r => { window.__dev.storyFlags.route = r; window.__dev.closeModal(); }, process.env.ROUTE === 'f' ? 'f' : 'm'); await sleep(400);
     await p.evaluate(() => window.__dev.startEndingStory('BAD')); await sleep(2600);
     await until(38); await shot('s10_rec');
+  }
+  if (want('il')){
+    // 剧情中途的插曲：演奏画面、暂停（「回到剧情」）、结果弹层
+    await p.evaluate(() => { window.__dev.unlock(4); window.__dev.startPlay({ mode:'interlude', no:'I-1', index:1, diff:'normal' }); }); await sleep(7000); await shot('p6_interlude');
+    await p.keyboard.press('Escape'); await sleep(700); await shot('p7_interlude_pause');
+    await p.evaluate(() => { window.__dev.closeModal(); window.__dev.showInterludeResult({ score:942310, accuracy:.95, clear:true, fullCombo:false, counts:{ pure:80, far:6, good:1, lost:1 }, total:88, maxCombo:61 }); }); await sleep(1200); await shot('p8_interlude_result');
+    await p.evaluate(() => { window.__dev.closeModal(); window.__dev.showInterludeResult({ score:881200, accuracy:.9, clear:true, fullCombo:false, counts:{ pure:70, far:12, good:4, lost:2 }, total:88, maxCombo:40 }); }); await sleep(1200); await shot('p8b_interlude_result_best');
+    await p.evaluate(() => window.__dev.closeModal()); await sleep(300);
   }
   if (want('btn')){
     // 按钮的各种状态：常态 / 悬停 / 键盘焦点 / 按下

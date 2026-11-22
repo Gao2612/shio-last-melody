@@ -3,7 +3,7 @@
 // 用法：node tools/ui-preview/prepare.cjs（输出副本目录；PREVIEW_DIR 可指定位置）
 const path = require('path'), fs = require('fs'), os = require('os');
 const REPO = path.join(__dirname, '..', '..');
-const DEV = 'window.__dev = { showResult, startStory, openSelect, startPlay, showChoices, modal, toast, popAchievements, checkAchievements, get progress(){ return progress; }, get storyFlags(){ return storyFlags; }, startEndingStory, fx, get run(){ return run; }, set run(v){ run = v; }, R, story, stages, renderTitle, showEnding, pauseMenu, showLog, setPrevBest:v => { prevBest = v; }, unlock:n => { progress.maxStage = n; }, settings, applySettings, closeModal };\n';
+const DEV = 'window.__dev = { showResult, showInterludeResult, startStory, openSelect, startPlay, showChoices, modal, toast, popAchievements, checkAchievements, get progress(){ return progress; }, get storyFlags(){ return storyFlags; }, startEndingStory, fx, get run(){ return run; }, set run(v){ run = v; }, R, story, stages, renderTitle, showEnding, pauseMenu, showLog, setPrevBest:v => { prevBest = v; }, unlock:n => { progress.maxStage = n; }, settings, applySettings, closeModal };\n';
 function prepare(dir = process.env.PREVIEW_DIR || path.join(os.tmpdir(), 'shio-ui-preview')){
   fs.mkdirSync(dir, { recursive:true });
   for (const d of ['assets', 'node_modules', 'content', 'build', 'steam', 'tools', 'server', 'package.json', 'editor.html']){

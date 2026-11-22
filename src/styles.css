@@ -643,6 +643,9 @@ select option{background:#151d29;color:var(--c-fg)}
 .il-score{display:flex;align-items:baseline;gap:.8em;margin:.2em 0 .6em}
 .il-score b{font-family:var(--f-num);font-size:2.8em;font-weight:400;letter-spacing:.06em;color:var(--c-fg)}
 .il-score span{font-family:var(--f-num);font-style:italic;font-size:1.7em;color:var(--c-gold)}
+.il-score .chip.new{align-self:center;margin-left:.4em}
+.il-best{margin-left:.6em;font-size:var(--fs-small);letter-spacing:.08em;color:var(--c-fg-3)}
+.il-best b{font-family:var(--f-num);font-weight:400;font-size:1.15em;color:var(--c-fg-2);font-variant-numeric:tabular-nums}
 .pz-offset{display:flex;justify-content:center;align-items:center;gap:.7em;margin-top:1em;font-size:var(--fs-small);color:var(--c-fg-2);letter-spacing:.1em}
 .pz-offset>span{margin-right:.4em}
 .pz-step{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-family:var(--f-num);font-size:1.1em;line-height:1;color:var(--c-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 45%,transparent);transition:background var(--t-fast),box-shadow var(--t-fast)}

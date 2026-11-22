@@ -504,10 +504,13 @@ function playInterlude(no, done){
   startPlay({ mode:'interlude', no, index:Math.max(0, stages.findIndex(s => s.id === d.stage)), diff:settings.difficulty || 'normal' });
 }
 function showInterludeResult(result){
-  const d = D.interludes[play.no];
-  if (result.clear){ S.recordBest(best, d.id, play.diff, result); S.saveBest(best); checkAchievements(); }
+  const d = D.interludes[play.no], prev = best[`${d.id}:${play.diff}`]?.score;
+  const nb = result.clear ? S.recordBest(best, d.id, play.diff, result) : null;
+  if (result.clear){ S.saveBest(best); checkAchievements(); }
+  // 和正式结算一样：刷新纪录时给金色标签，否则写出个人最佳，让「再来一次」有个目标
+  const mark = nb ? `<em class="chip new">${nb === 'first' ? '首次记录' : '新纪录'}</em>` : prev != null ? `<small class="il-best">个人最佳 <b>${score7(prev)}</b></small>` : '';
   modal({ title:d.title, cls:'interlude-modal', closeable:false,
-    body:`<p class="il-score"><b>${score7(result.score)}</b><span>${gradeOf(result.score)}</span></p><p class="fineprint">插曲不影响周目与结局。</p>`,
+    body:`<p class="il-score"><b>${score7(result.score)}</b><span>${gradeOf(result.score)}</span>${mark}</p><p class="fineprint">插曲不影响周目与结局。</p>`,
     actions:[{ text:'再来一次', kind:'ghost', action:() => { closeModal(); startPlay(play); } }, { text:'继续故事', kind:'primary', action:finishInterlude }] });
 }
 function finishInterlude(){
@@ -522,7 +525,7 @@ function pauseMenu(){
   const leave = (fn) => { closeModal(); const ms = engine.abort(); if (p.mode === 'story'){ R.addAttemptTime(run, ms); retryCount++; save(); } fn(); };
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1], il = p.mode === 'interlude', song = il ? D.interludes[p.no] : stages[p.index];
   modal({ title:'暂停', closeable:false, cls:'pause-modal',
-    body:`<p class="pz-song"><b>${esc(song.title)}</b><span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>
+    body:`<p class="pz-song"><b>${esc(song.title)}</b><span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span></p><p>${il ? '插曲不影响周目与结局。' : '暂停期间不计时。'}</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>
       <div class="pz-offset"><span>${esc(t('判定偏移'))}</span><button type="button" class="pz-step" data-step="-5" aria-label="${esc(t('判定更早 5 ms'))}">−</button><output id="pzOffset">${fmtOffset(settings.offsetMs)}</output><button type="button" class="pz-step" data-step="5" aria-label="${esc(t('判定更晚 5 ms'))}">+</button><small>${esc(t('正值让判定更晚，继续演奏后生效'))}</small></div>`,
     actions:[il ? { text:'回到剧情', kind:'ghost', action:() => leave(finishInterlude) } : { text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) },
       { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
