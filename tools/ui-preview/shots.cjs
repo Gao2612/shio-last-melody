@@ -1,6 +1,6 @@
 // 局内 UI 预览截图：在预览副本（带 window.__dev，见 prepare.cjs）里直接构造各个画面的状态并截图。
 // 用法（Linux 需要 Xvfb）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/ui-preview/shots.cjs 1920 1080 res,story,sel,play [zh-CN|en|ja]
-// 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、card 章节卡、
+// 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、story2 正式剧本的新画面（配角人影 / 路线选择 / 录音段落）、card 章节卡、
 //         sel 选曲、play 演奏与暂停、pages 设置 / 章节 / 排行榜 / 档案 / 新周目确认弹层 / 结局、btn 按钮各状态特写、audit 动画中间帧与手柄模式。all = 全部。
 // 输出到 OUT（默认 <预览副本>/shots）；ROUTE=f 时剧情走闺蜜线（默认恋人线）。注意：结算的分数、选项文字等是构造的测试数据，不是游戏内容。
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
@@ -46,6 +46,16 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => window.__dev.startStory(2)); await sleep(3800); await adv(2); await sleep(1500); await shot('s6_story_rain');
     await p.evaluate(() => document.getElementById('btnAuto').click()); await sleep(700); await shot('s6b_story_auto'); await p.evaluate(() => document.getElementById('btnAuto').click()); await sleep(300);
     await p.evaluate(() => window.__dev.startStory(4)); await sleep(3800); await adv(3); await sleep(1500); await shot('s7_story_final');
+  }
+  if (want('story2')){
+    // 正式剧本带来的画面：配角人影说话、周目开始的路线选择、录音段落（Bad End 结局剧情）
+    const until = async n => { for (let k = 0; k < 90; k++){ if (await p.evaluate(() => window.__dev.story.i) > n) break; await p.keyboard.press('Enter'); await sleep(280); } await sleep(1900); };
+    await p.evaluate(() => { const r = window.__dev.run; r.results = []; r.currentStage = 1; window.__dev.startStory(1); }); await sleep(2600);
+    await until(10); await shot('s8_npc');
+    await p.evaluate(() => { delete window.__dev.storyFlags.route; const r = window.__dev.run; r.results = []; r.currentStage = 0; window.__dev.startStory(0); }); await sleep(1200); await shot('s9_route');
+    await p.evaluate(r => { window.__dev.storyFlags.route = r; window.__dev.closeModal(); }, process.env.ROUTE === 'f' ? 'f' : 'm'); await sleep(400);
+    await p.evaluate(() => window.__dev.startEndingStory('BAD')); await sleep(2600);
+    await until(38); await shot('s10_rec');
   }
   if (want('btn')){
     // 按钮的各种状态：常态 / 悬停 / 键盘焦点 / 按下

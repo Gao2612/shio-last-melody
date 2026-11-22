@@ -258,18 +258,23 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .dialog::after{content:"";position:absolute;left:16%;right:16%;top:31%;height:1px;background:linear-gradient(90deg,var(--tint) 0,color-mix(in srgb,var(--tint) 50%,transparent) 12em,rgba(244,246,248,.14) 40%,rgba(244,246,248,0))}
 .dialog.narr::after{background:linear-gradient(90deg,rgba(244,246,248,.4) 0,rgba(244,246,248,.12) 30%,rgba(244,246,248,0))}
 .dialog.idle{opacity:0}
-.dlg-name{position:absolute;left:16%;top:31%;transform:translateY(calc(-100% - .45em));display:flex;align-items:center;gap:.7em;font-family:var(--f-display);font-size:calc(1.28em * var(--text-scale,1));font-weight:600;letter-spacing:.3em;color:var(--tint);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.dlg-head{position:absolute;left:16%;top:31%;transform:translateY(calc(-100% - .45em));display:flex;align-items:center;gap:1.6em}   /* 名字与「录音」标记排在一行 */
+.dlg-name{display:flex;align-items:center;gap:.7em;font-family:var(--f-display);font-size:calc(1.28em * var(--text-scale,1));font-weight:600;letter-spacing:.3em;color:var(--tint);text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .dlg-name::before{content:"";width:.32em;height:.32em;background:currentColor;transform:rotate(45deg)}
 .dlg-name:empty{display:none}
-@keyframes name-in{from{opacity:0;transform:translate(-.6em,calc(-100% - .45em))}}
+@keyframes name-in{from{opacity:0;transform:translateX(-.6em)}}
 .dlg-name.swap{animation:name-in .3s var(--ease)}
 .dlg-name.player{color:var(--c-fg)}
 .dlg-text{position:absolute;left:16%;right:16%;top:calc(31% + 1em);margin:0;font-family:var(--f-display);font-size:calc(var(--fs-dialog) * var(--text-scale,1));line-height:calc(1.85 - (var(--text-scale,1) - 1) * 1.1);   /* 文字放大时行距略收，最长的旁白在 130% 下也能放进三行 */letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 /* 录音段落：名字旁的小标记，文字略淡，像隔着耳机听 */
 .dlg-rec{display:none}
-.dialog.rec .dlg-rec{display:inline-flex;align-items:center;gap:.5em;position:absolute;right:16%;top:31%;transform:translateY(calc(-100% - .7em));font-size:var(--fs-note);letter-spacing:.24em;color:color-mix(in srgb,var(--tint) 70%,#fff)}
+.dialog.rec .dlg-rec{display:inline-flex;align-items:center;gap:.5em;font-size:var(--fs-note);letter-spacing:.24em;color:color-mix(in srgb,var(--tint) 70%,#fff);text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .dialog.rec .dlg-rec::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--tint);box-shadow:0 0 .5em var(--tint)}   /* 不用玫红：玫红只表示加速 */
-.dialog.rec .dlg-text{color:#cdd6de;font-style:italic}
+.dialog.rec .dlg-text{color:color-mix(in srgb,var(--c-fg) 82%,var(--tint))}
+/* 中文、日文字体没有斜体，浏览器只会把字形硬拉斜；英文按字幕惯例用斜体表示画面外的声音 */
+html:lang(en) .dialog.rec .dlg-text{font-style:italic}
+/* 声音来自录音、不是在场的人：在场的人影退后一些 */
+.stage.recording .npc.on{opacity:.55}
 .dialog.narr .dlg-text{color:#d5dde5;padding-left:1.1em}
 /* 「继续」标记：一圈向外散开的水波 */
 .dlg-next{position:absolute;right:16%;bottom:12%;width:.8em;height:.8em;border-radius:50%;background:var(--tint);opacity:0;transform:scale(.6)}
