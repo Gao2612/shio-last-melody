@@ -79,6 +79,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => { const r = window.__dev.run; r.currentStage = 2; r.results = [0, 1].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.renderTitle(); }); await sleep(900);
     await menu('New Game'); await sleep(700); await shot('g6_modal_newrun'); await p.keyboard.press('Escape'); await sleep(600);
     await p.evaluate(() => { const r = window.__dev.run; r.completed = true; r.ending = 'HAPPY'; r.results = [0,1,2,3,4].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.showEnding(); }); await sleep(13000); await shot('g3_ending');
+    await p.evaluate(() => window.__dev.popAchievements([{ id:'y', name:'春天仍会到来' }])); await sleep(1400); await shot('g3b_ending_achv');
   }
   if (want('gif')){
     // 按钮交互动图的帧：结算画面的按钮组
