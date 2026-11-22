@@ -61,7 +61,7 @@
         {t:'say', who:'汐', text:'不要现在就用告别的眼神看我，好吗？'},
         {t:'play'}
       ]},
-    { id:'summer', chapter:'第三章', chapterEn:'Chapter 3', title:'不该结束的夏天', artist:'汐', day:95, bpm:134, beats:40, difficulty:4, key:5, color:'#c26aa0', scene:'summer-night',
+    { id:'summer', chapter:'第三章', chapterEn:'Chapter 3', title:'不该结束的夏天', artist:'汐', day:95, bpm:134, beats:40, difficulty:4, key:5, color:'#a97ad6', scene:'summer-night',
       theme:['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'],
       sections:[{ beat:0, energy:.4 }, { beat:8, energy:.6 }, { beat:24, energy:.95 }, { beat:36, energy:.5 }],
       blurb:'海风掠过夏天的最后一晚。烟花留下短暂的余光。', place:'海边步道 · 夏夜', melody:[0,5,7,12,10,7,5,2],
@@ -75,7 +75,7 @@
         {t:'say', who:'汐', text:'明明只亮一瞬间，却让人记那么久。'},
         {t:'play'}
       ]},
-    { id:'finale', chapter:'终章', chapterEn:'Finale', title:'请听完最后一首歌', artist:'汐', day:120, bpm:142, beats:44, difficulty:4, key:3, color:'#f0a8c0', scene:'stage-finale',
+    { id:'finale', chapter:'终章', chapterEn:'Finale', title:'请听完最后一首歌', artist:'汐', day:120, bpm:142, beats:44, difficulty:4, key:3, color:'#eedfcb', scene:'stage-finale',
       theme:['#070812', '#2a1c4a', '#ff8fc8', '#bfeaff'],
       // 最后一个乐句放慢（142 → 118）：BPM 变化的第一个实际用例，也是终曲「请听完」的演出
       tempo:[{ beat:0, bpm:142 }, { beat:36, bpm:118 }], offsetMs:0,
