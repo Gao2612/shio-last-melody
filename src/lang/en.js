@@ -359,6 +359,7 @@
 "遇到未读文本，已停止快进": "Unread text — skipping stopped",
 "遇到选项，已停止快进": "A choice appeared — skipping stopped",
 "那你要陪我再看一遍。": "Then you have to look at them with me one more time.",
+"重播语音": "Replay voice",
 "重新开始": "Restart",
 "重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。": "If you restart or go back to song select, the time already played counts toward this song's effective time.",
 "重试": "Retries",

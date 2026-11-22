@@ -93,7 +93,7 @@ class StoryEngine {
     this.line = { ev, key, wasRead, shio:ev.who === '汐' };
     if (!this.replay){ this.o.read.add(key); this.o.saveRead(); }
     this.o.fx.voice?.(ev.voice || null);
-    this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text }); if (this.log.length > 300) this.log.shift();
+    this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:ev.voice || null }); if (this.log.length > 300) this.log.shift();
     e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr);
     const prevName = e.name.textContent;
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');

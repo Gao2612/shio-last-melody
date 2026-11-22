@@ -285,7 +285,11 @@ function replayStory(i){
 function showLog(){
   const box = document.createElement('div'); box.className = 'log';
   if (!story.log.length) box.innerHTML = '<p>还没有文本记录。</p>';
-  story.log.forEach(l => { const d = document.createElement('div'); if (l.who){ const b = document.createElement('b'); b.textContent = l.who; const t = document.createElement('span'); t.textContent = l.text; d.append(b, t); } else { const n = document.createElement('span'); n.className = 'n'; n.textContent = l.text; d.append(n); } box.append(d); });
+  story.log.forEach(l => { const d = document.createElement('div'); if (l.who){ const b = document.createElement('b'); b.textContent = l.who; const t = document.createElement('span'); t.textContent = l.text; d.append(b, t); } else { const n = document.createElement('span'); n.className = 'n'; n.textContent = l.text; d.append(n); }
+    // 有语音文件的台词可以重播（没有语音文件时不显示按钮）
+    if (l.voice && Au.hasVoice(l.voice)){ const v = document.createElement('button'); v.type = 'button'; v.className = 'log-voice'; v.setAttribute('aria-label', t('重播语音')); v.title = t('重播语音');
+      v.onclick = () => { box.querySelectorAll('.log-voice.playing').forEach(x => x.classList.remove('playing')); if (Au.voice(l.voice)) v.classList.add('playing'); }; d.append(v); }
+    box.append(d); });
   modal({ title:'文本记录', body:box, wide:true, cls:'log-modal', actions:[{ text:'关闭', kind:'primary', action:closeModal }] });
   setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
 }

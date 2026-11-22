@@ -327,6 +327,7 @@ S = [
 ('音符速度', 'Note speed', 'ノーツ速度'),
 ('音符从远处到判定线的时间，越短越快', 'Time for a note to travel to the judgment line. Shorter is faster', 'ノーツが判定ラインに届くまでの時間。短いほど速い'),
 ('判定偏移', 'Judgment offset', '判定オフセット'),
+('重播语音', 'Replay voice', 'ボイスを再生'),
 ('判定更早 5 ms', 'Judge 5 ms earlier', '判定を 5 ms 早く'),
 ('判定更晚 5 ms', 'Judge 5 ms later', '判定を 5 ms 遅く'),
 ('正值让判定更晚，继续演奏后生效', 'Positive values judge later. Takes effect when you resume', 'プラスで判定が遅くなります。再開後に反映されます'),
