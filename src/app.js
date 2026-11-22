@@ -87,6 +87,7 @@ function presence(name){
 }
 function show(name){
   screen = name; stageEl.dataset.screen = name; presence(name);
+  if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
   if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');
 }
@@ -94,6 +95,7 @@ function show(name){
 // =====================================================================
 // 舞台：背景（双层交叉淡入）/ 镜头 / 立绘 / CG / 暗转
 // =====================================================================
+const MALE_PROTAGONIST_CG = new Set(['ending_happy']);   // 已交付的这张画的是男性主人公牵着汐的手
 const fx = {
   sceneId:null, layer:0, spec:null,
   scene(id, instant){
@@ -137,7 +139,10 @@ const fx = {
   npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
   /** 录音段落：汐的立绘收起，对白带「录音」标记 */
   rec(on){ stageEl.classList.toggle('recording', !!on); if (on) this.sprite(null); },
-  cg(id){ if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
+  cg(id){
+    // 闺蜜线（女性主人公）：有 cg_{id}_f 就用它；画面里是男性主人公的 CG 没有专属版本时不显示（只显示背景）
+    if (id && storyFlags.route === 'f'){ if (A.cgPath(`${id}_f`)) id = `${id}_f`; else if (MALE_PROTAGONIST_CG.has(id)) id = null; }
+    if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
   voice(id){ Au.voice(id); },
   bgm(id){ Au.bgm(id); }
