@@ -30,8 +30,8 @@ function init({ app, root, isPackaged, log, ids }){
   try { if (isPackaged && cfg.requireSteam && sw.restartAppIfNecessary(appId)) return 'restart'; } catch {}
   try {
     client = sw.init(appId);
-    info = { available:true, appId, deck:safe(() => client.utils.isSteamRunningOnSteamDeck(), false), language:safe(() => client.apps.currentGameLanguage(), ''), name:safe(() => client.localplayer.getName(), '') };
-    if (cfg.overlay !== false) sw.electronEnableSteamOverlay();
+    info = { available:true, appId, deck:safe(() => client.utils.isSteamRunningOnSteamDeck(), false), language:safe(() => client.apps.currentGameLanguage(), ''), name:safe(() => client.localplayer.getName(), ''), overlay:cfg.overlay !== false };
+    if (info.overlay) sw.electronEnableSteamOverlay();
     log?.('steam', `已连接 Steam（App ${appId}${info.deck ? '，Steam Deck' : ''}，语言 ${info.language}）`);
   } catch (e){ client = null; info = { available:false, reason:`Steam 未运行或初始化失败：${e.message || e}` }; log?.('steam', info.reason); }
   return null;

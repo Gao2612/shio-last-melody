@@ -35,8 +35,17 @@ function nextAchievement(){
 const ACH = window.ShioAchievements;
 function checkAchievements(silent){
   const fresh = ACH.diff({ progress, seen, best }, achv);
-  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); if (!silent) setTimeout(() => popAchievements(fresh), 900); }
-  if (fresh.length || silent) DESK?.steam?.unlock(achv);   // 启动时把本地记录同步到 Steam（离线时解锁的也会补上）
+  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); }
+  if (!fresh.length && !silent) return;
+  // 启动时把本地记录同步到 Steam（离线时解锁的也会补上）。Steam 确认解锁、且开着 Steam 界面时，Steam 会弹出自己的提示，
+  // 游戏就不再弹横幅，免得同一个成就在右下角出现两次；没有 Steam（或这个成就不在 Steam 上）时照旧弹横幅。
+  const synced = DESK?.steam ? DESK.steam.unlock(achv).catch(() => []) : Promise.resolve([]);
+  if (silent) return;
+  Promise.all([synced, DESK?.steam ? DESK.steam.info().catch(() => null) : null]).then(([done, info]) => {
+    const bySteam = new Set(info?.available && info.overlay ? done || [] : []);
+    const mine = fresh.filter(a => !bySteam.has(a.id));
+    if (mine.length) setTimeout(() => popAchievements(mine), 900);
+  });
 }
 function bumpProgress(){ if (run.currentStage > progress.maxStage){ progress.maxStage = run.currentStage; S.saveProgress(progress); } }
 
