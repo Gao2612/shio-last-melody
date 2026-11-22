@@ -14,7 +14,7 @@ const VERSION = '0.8.3';
 const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；浏览器开发版为 null
 
 // ---------- 持久化状态 ----------
-let { run, fastLog, rank, settings, seen, read, best, progress, achv, storyFlags, cgSeen } = S.load();
+let { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen } = S.load();
 const I18N = window.ShioI18n, t = I18N.t;
 I18N.use(I18N.pick(settings.lang));   // 之后定义的常量与渲染都使用这个语言；切换语言时重新载入页面
 let storageWarned = false;
@@ -35,7 +35,7 @@ function nextAchievement(){
 const ACH = window.ShioAchievements;
 function checkAchievements(silent){
   const fresh = ACH.diff({ progress, seen, best }, achv);
-  if (fresh.length){ achv = [...achv, ...fresh.map(a => a.id)]; S.saveAchievements(achv); }
+  if (fresh.length){ const now = Date.now(); achv = [...achv, ...fresh.map(a => a.id)]; fresh.forEach(a => { achvAt[a.id] = now; }); S.saveAchievements(achv, achvAt); }
   if (!fresh.length && !silent) return;
   // 启动时把本地记录同步到 Steam（离线时解锁的也会补上）。Steam 确认解锁、且开着 Steam 界面时，Steam 会弹出自己的提示，
   // 游戏就不再弹横幅，免得同一个成就在右下角出现两次；没有 Steam（或这个成就不在 Steam 上）时照旧弹横幅。
@@ -697,15 +697,26 @@ function renderOnlineRank(){
     wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${r.rows.map(x => `<tr><td class="num">${x.rank}</td><td>${esc(x.name)}</td><td class="num">${kind === 'score' ? score7(x.score) : fmt(x.timeMs)}</td><td>${x.mode === 'ACCELERATED' ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>'}</td></tr>`).join('')}</tbody></table>`;
   });
 }
+/** 全部 CG（按剧情顺序，结局 CG 在最后）与所在章节：从各章剧本里的 {t:'cg'} 事件收集 */
+const CG_STAGE = {};
+const CG_ALL = (() => { const out = []; const walk = (v, si) => { if (Array.isArray(v)) v.forEach(x => walk(x, si)); else if (v && typeof v === 'object'){ if (v.t === 'cg' && v.id && !out.includes(v.id)){ out.push(v.id); CG_STAGE[v.id] = si; } Object.values(v).forEach(x => walk(x, si)); } };
+  stages.forEach((s, i) => walk(s.story, i)); for (const id of ['ending_happy', 'ending_bad']) if (!out.includes(id)) out.push(id); return out; })();
+const cgCaption = id => id === 'ending_happy' ? D.endings.HAPPY.title : id === 'ending_bad' ? D.endings.BAD.title : CG_STAGE[id] != null ? stages[CG_STAGE[id]].chapter : '';
 function renderArchive(){
   const ends = [];   // 只列出已经抵达过的结局，不预告还没见过的
   if (seen.happy) ends.push(`<li><b>${esc(D.endings.HAPPY.title)}</b><span>Happy End　抵达 ${seen.happy} 次</span></li>`);
   if (seen.bad) ends.push(`<li><b>${esc(D.endings.BAD.title)}</b><span>Bad End　抵达 ${seen.bad} 次</span></li>`);
   const songs = stages.map((s, i) => !known(i) ? '' : `<tr><td>${esc(s.title)}</td>${D.DIFFICULTIES.map(d => { const pb = best[`${s.id}:${d.id}`]; return `<td class="num">${pb ? `${score7(pb.score)} <small>${gradeOf(pb.score)}${pb.fullCombo ? ' FC' : ''}</small>` : '—'}</td>`; }).join('')}</tr>`).join('');
-  const achRows = ACH.LIST.map(a => { const on = achv.includes(a.id); return `<li class="${on ? 'on' : ''}"><b>${on || !a.hidden ? esc(a.name) : '？？？'}</b><span>${on || !a.hidden ? esc(a.desc) : '隐藏成就'}</span></li>`; }).join('');
+  // 成就：金色实心点 = 已解锁（带解锁日期），空心圈 = 未解锁；隐藏成就解锁前不显示名字
+  const achDate = ms => `<time data-no-i18n>${esc(new Date(ms).toLocaleDateString(I18N.lang, { year:'numeric', month:'short', day:'numeric' }))}</time>`;
+  const achRows = ACH.LIST.map(a => { const on = achv.includes(a.id); return `<li class="${on ? 'on' : ''}"><b>${on || !a.hidden ? esc(a.name) : '？？？'}</b><span>${on || !a.hidden ? esc(a.desc) : '隐藏成就'}</span>${on && achvAt[a.id] ? achDate(achvAt[a.id]) : ''}</li>`; }).join('');
+  const achPct = Math.round(100 * achv.filter(id => ACH.IDS.includes(id)).length / ACH.LIST.length);
   const replays = stages.map((s, i) => i < Math.max(progress.maxStage, run.currentStage + (run.completed ? 1 : 0)) || (i === 0 && read.size) ? `<button class="btn text" data-replay="${i}">${esc(s.chapter)}　${esc(s.title)}</button>` : '').join('');
-  const cgs = [...cgSeen].map(id => { const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(id)}</figcaption></figure>`; }).join('');
-  $('archiveBody').innerHTML = `<section><h3>回想</h3><div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>${cgs ? `<div class="cg-grid">${cgs}</div>` : '<p class="empty">还没有看过的 CG。</p>'}</section><section><h3>成就 <small>${achv.length} / ${ACH.LIST.length}</small></h3><ul class="achv">${achRows}</ul></section><section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
+  // CG：列出全部格子；看过的显示缩略图与所在章节，没看过的是不剧透的占位格
+  const cgSeenN = CG_ALL.filter(id => cgSeen.has(id)).length;
+  const cgs = CG_ALL.map(id => { if (!cgSeen.has(id)) return '<figure class="cg-thumb locked"><div class="cg-lock" aria-hidden="true"></div><figcaption>？？？</figcaption></figure>';
+    const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(cgCaption(id))}</figcaption></figure>`; }).join('');
+  $('archiveBody').innerHTML = `<section><h3>回想</h3><div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div><h4 class="cg-sub">CG <small>${cgSeenN} / ${CG_ALL.length}</small></h4><div class="cg-grid">${cgs}</div></section><section><h3>成就 <small>${achv.length} / ${ACH.LIST.length}</small></h3><div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul></section><section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
     <section><h3>曲目记录</h3>${songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'}</section>
     <section><h3>足迹</h3><ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul></section>`;
 }

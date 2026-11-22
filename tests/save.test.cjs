@@ -58,3 +58,15 @@ test('读档：损坏的本地数据不会让游戏崩溃', () => {
   assert.equal(st.run.currentStage, 0); assert.deepEqual(st.rank, { total:[], single:[] });
   assert.equal(st.settings.approach, 2.1); assert.deepEqual(st.best, {});
 });
+
+test('成就解锁时间：只保留已解锁成就的有效时间，旧存档没有时间也能读', () => {
+  for (const k of Object.keys(mem)) delete mem[k];
+  mem['shio.achievements.v1'] = JSON.stringify(['ACH_A', 'ACH_B']);
+  mem['shio.achievements.at.v1'] = JSON.stringify({ ACH_A:1763700000000, ACH_B:'坏数据', ACH_X:1763700000000 });
+  const d = S.load();
+  assert.deepEqual(d.achvAt, { ACH_A:1763700000000 });
+  delete mem['shio.achievements.at.v1'];
+  assert.deepEqual(S.load().achvAt, {});
+  S.saveAchievements(['ACH_A', 'ACH_B'], { ACH_A:1, ACH_B:2 });
+  assert.deepEqual(S.load().achvAt, { ACH_A:1, ACH_B:2 });
+});
