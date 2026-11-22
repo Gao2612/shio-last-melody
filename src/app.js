@@ -10,8 +10,9 @@ const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const DEV_AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
-const VERSION = '0.8.3';
+const VERSION = '0.8.4';
 const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；浏览器开发版为 null
+const ANDROID = !DESK && window.Capacitor?.getPlatform?.() === 'android';   // 安卓测试版（mobile/ 的 Capacitor 套壳）：没有 Steam、排行榜，存档在本机 localStorage
 
 // ---------- 持久化状态 ----------
 let { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen } = S.load();
@@ -241,7 +242,7 @@ function renderTitle(){
   else if (after === 'BAD'){ st.textContent = '她的耳机还在。'; tide($('titleTide'), 120); }
   else { const s = stages[cs]; st.innerHTML = t('留给汐的时间，还有<b>{n}</b>天', { n:daysLeft(s) }); tide($('titleTide'), s.day, `第 ${s.day} 天`); }
   accent(null);   // 标题与整页用默认的海色
-  $('buildTag').textContent = `Ver ${VERSION}${DESK ? (DESK.isDev ? ' · 开发版' : '') : ' · 浏览器开发版'}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
+  $('buildTag').textContent = `Ver ${VERSION}${DESK ? (DESK.isDev ? ' · 开发版' : '') : ANDROID ? ' · Android 测试版' : ' · 浏览器开发版'}${DEV_AUTOPLAY ? '（自动演奏）' : ''}`;
   show('title');
   setTimeout(() => (menu.querySelector(fresh && !run.completed ? 'button' : 'button:nth-child(2):not(:disabled)') || menu.querySelector('button')).focus(), 60);
 }
@@ -903,7 +904,7 @@ $('btnPause').onclick = pauseMenu;
 $('selBack').onclick = backFromSelect; $('selPlay').onclick = startFromSelect; $('selAccel').onclick = askAccelerate;
 $('deckPrev').onclick = () => pick(sel.index - 1); $('deckNext').onclick = () => pick(sel.index + 1);
 $('btnCalibrate').onclick = calibrate; $('btnEditor').onclick = showEditor; $('btnWipe').onclick = confirmWipe;
-$('btnEditor').hidden = !!DESK && !DESK.openEditor;   // 发行版不显示开发工具
+$('btnEditor').hidden = (!!DESK && !DESK.openEditor) || ANDROID;   // 发行版与安卓版不显示开发工具
 if (DESK){
   $('optFullscreen').closest('label').hidden = false;
   $('optFullscreen').onchange = e => { DESK.setFullscreen(e.target.checked); };
@@ -953,6 +954,12 @@ window.addEventListener('keydown', e => {
   if (k === 'Escape' && !typing && ['chapter', 'rank', 'archive', 'settings'].includes(screen)){ Au.sfx('back'); goBack(); }
 });
 window.addEventListener('keyup', e => { if (e.key === 'Control' && screen === 'story') story.setSkip(false); });
+/** 安卓返回键（mobile/ 的 MainActivity 调用）：等同 Esc（暂停、关闭弹层、返回上一页）。在标题画面返回 false，交给系统退到后台 */
+if (ANDROID) window.shioBack = () => {
+  if (screen === 'title' && !modalOpen()) return false;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
+  return true;
+};
 
 // ---------- 启动 ----------
 window.addEventListener('error', e => { console.error(e.error || e.message); DESK?.log?.('error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}\n${e.error && e.error.stack || ''}`); toast('发生了一个错误。进度已自动保存，可以回到标题后继续。'); });

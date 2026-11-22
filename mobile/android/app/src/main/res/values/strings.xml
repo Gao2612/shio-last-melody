@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">汐声 SHIO</string>
+    <string name="title_activity_main">汐声 SHIO</string>
+    <string name="package_name">com.shioproject.lastmelody</string>
+    <string name="custom_url_scheme">com.shioproject.lastmelody</string>
+</resources>

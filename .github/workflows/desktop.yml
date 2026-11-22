@@ -1,18 +1,18 @@
-# 桌面版构建：Windows（NSIS 安装包 + zip）、macOS（dmg，x64 / arm64）、Linux（AppImage + tar.gz）。
+# 桌面版构建：Windows（NSIS 安装包 + zip）、macOS（dmg，x64 / arm64）、Linux（AppImage + tar.gz）；另有安卓测试版 APK（mobile/，见 docs/ANDROID.md）。
 # 每个系统在自己的运行器上构建（Windows 包需要在 Windows 上写入 exe 图标与版本信息）。
-# 产物在本次运行页面的 Artifacts 中下载；推送 v* 标签时，release 任务还会把安装包和 docs/releases/ShioLastMelody-<标签>-*.docx 上传到 GitHub Releases（页面说明取自 docs/releases/<标签>.md）。
+# 产物在本次运行页面的 Artifacts 中下载；推送 v* 标签时，release 任务还会把安装包、APK 和 docs/releases/ShioLastMelody-<标签>-*.docx 上传到 GitHub Releases（页面说明取自 docs/releases/<标签>.md）。
 # 代码签名：设置了 WIN_CSC_LINK / MAC_CSC_LINK 等 Secrets 时自动签名（macOS 另有 APPLE_* 时公证），否则构建未签名版本。见 docs/RELEASE.md。
 name: Desktop build
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的版本标签（如 v0.8.3）：构建后创建这个标签和 GitHub Release；留空只构建'
+        description: '要发布的版本标签（如 v0.8.4）：构建后创建这个标签和 GitHub Release；留空只构建'
         required: false
         default: ''
   push:
     tags: ['v*']
-    paths: ['package.json', 'package-lock.json', 'desktop/**', 'src/**', 'index.html', 'assets/**', 'content/**', 'build/**', '.github/workflows/desktop.yml']
+    paths: ['package.json', 'package-lock.json', 'desktop/**', 'src/**', 'index.html', 'assets/**', 'content/**', 'build/**', 'mobile/**', '.github/workflows/desktop.yml']
 jobs:
   build:
     strategy:
@@ -55,11 +55,45 @@ jobs:
             release/*.AppImage
             release/*.tar.gz
 
-  # 推送 v* 标签，或手动运行时填了标签：把三个系统的安装包上传到 GitHub Releases（0.x 版本标为预览版）。
+  # 安卓测试版：Capacitor 把网页版套进 WebView，打调试签名的 APK（侧载安装用，不上架）。没有 Steam、排行榜；存档在手机本地。
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: 复制网页部分并同步到安卓工程
+        run: node prepare-www.cjs && npx cap sync android
+      - name: 构建 APK（调试签名）
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: 改名
+        run: |
+          V=$(node -p "require('../package.json').version")
+          mkdir -p ../release && cp android/app/build/outputs/apk/debug/app-debug.apk "../release/ShioLastMelody-${V}-android-test.apk"
+          ls -la ../release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shio-Android
+          if-no-files-found: error
+          path: release/*.apk
+
+  # 推送 v* 标签，或手动运行时填了标签：把三个系统的安装包和安卓测试版 APK 上传到 GitHub Releases（0.x 版本标为预览版）。
   # 手动运行时标签不存在会在本次构建的提交上创建。
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && startsWith(inputs.tag, 'v'))
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,4 +126,5 @@ jobs:
             dist/*.dmg
             dist/*.AppImage
             dist/*.tar.gz
+            dist/*.apk
             docs/releases/ShioLastMelody-${{ env.TAG }}-*.docx

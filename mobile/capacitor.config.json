@@ -1,0 +1,11 @@
+{
+  "appId": "com.shioproject.lastmelody",
+  "appName": "汐声 SHIO",
+  "webDir": "www",
+  "backgroundColor": "#06080d",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "adjustMarginsForEdgeToEdge": "disable"
+  }
+}

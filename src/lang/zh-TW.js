@@ -7,6 +7,7 @@
 "Live House「余响」· 终演": "Live House「餘響」· 終演",
 "Live House「余响」后台 · 傍晚": "Live House「餘響」後臺 · 傍晚",
 "Live House「余响」舞台 · 晚上": "Live House「餘響」舞臺 · 晚上",
+"Ver {v} · Android 测试版": "Ver {v} · Android 測試版",
 "Ver {v} · 开发版": "Ver {v} · 開發版",
 "Ver {v} · 开发版（自动演奏）": "Ver {v} · 開發版（自動演奏）",
 "Ver {v} · 浏览器开发版": "Ver {v} · 瀏覽器開發版",

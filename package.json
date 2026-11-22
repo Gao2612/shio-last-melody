@@ -1,7 +1,7 @@
 {
   "name": "shio-last-melody",
   "productName": "汐声 SHIO",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "description": "汐声 SHIO · Last Melody —— 现代都市剧情向音乐游戏",
   "main": "desktop/main.cjs",

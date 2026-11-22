@@ -1,0 +1,17 @@
+{
+  "name": "shio-last-melody-android",
+  "private": true,
+  "description": "《汐声》安卓测试版：用 Capacitor 把网页版套进安卓 WebView。说明见 docs/ANDROID.md",
+  "scripts": {
+    "www": "node prepare-www.cjs",
+    "sync": "node prepare-www.cjs && cap sync android",
+    "apk": "node prepare-www.cjs && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.10",
+    "@capacitor/core": "7.6.10"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.10"
+  }
+}
