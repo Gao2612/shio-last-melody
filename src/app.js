@@ -455,10 +455,18 @@ function pauseMenu(){
   const leave = (fn) => { closeModal(); const ms = engine.abort(); if (p.mode === 'story'){ R.addAttemptTime(run, ms); retryCount++; save(); } fn(); };
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
   modal({ title:'暂停', closeable:false, cls:'pause-modal',
-    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>`,
+    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>
+      <div class="pz-offset"><span>${esc(t('判定偏移'))}</span><button type="button" class="pz-step" data-step="-5" aria-label="${esc(t('判定更早 5 ms'))}">−</button><output id="pzOffset">${fmtOffset(settings.offsetMs)}</output><button type="button" class="pz-step" data-step="5" aria-label="${esc(t('判定更晚 5 ms'))}">+</button><small>${esc(t('正值让判定更晚，继续演奏后生效'))}</small></div>`,
     actions:[{ text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
   $('modalBody').querySelectorAll('[data-vol]').forEach(r => { r.oninput = () => { settings[r.dataset.vol] = Number(r.value); S.saveSettings(settings); applySettings(); r.nextElementSibling.textContent = `${Math.round(r.value * 100)}%`; }; });
+  // 判定偏移：与设置页同一个值（−150…150 ms，步长 5）。引擎每次判定时读取，继续演奏后的下一个音符起生效；成绩照常计算
+  $('modalBody').querySelectorAll('.pz-step').forEach(b => { b.onclick = () => {
+    const v = Math.max(-150, Math.min(150, (settings.offsetMs || 0) + Number(b.dataset.step)));
+    if (v === (settings.offsetMs || 0)){ deny(b); return; }
+    settings.offsetMs = v; S.saveSettings(settings); if (engine.settings) engine.settings.offsetMs = v; $('pzOffset').textContent = fmtOffset(v); Au.sfx('move');
+  }; });
 }
+const fmtOffset = v => `${v > 0 ? '+' : ''}${v || 0} ms`;
 function resumePlay(){
   closeModal(); $('rhythmCanvas').focus();
   let n = 3; const c = $('phCount'), tick = () => { c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); };

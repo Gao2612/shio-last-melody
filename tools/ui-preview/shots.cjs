@@ -134,6 +134,11 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
   if (want('play')){
     await p.evaluate(() => { document.getElementById('selPlay').click(); }); await sleep(9000); await shot('p2_play');
     await p.keyboard.press('Escape'); await sleep(600); await shot('p3_pause');
+    // 暂停里的判定偏移：按两次「+」应变成 +10 ms，并且直接写进引擎设置
+    for (let k = 0; k < 2; k++){ await p.evaluate(() => document.querySelectorAll('.pz-step')[1].click()); await sleep(150); }
+    await shot('p3b_pause_offset');
+    const off = await p.evaluate(() => [window.__shio.engine.settings.offsetMs, document.getElementById('pzOffset').textContent]);
+    if (off[0] !== 10 || off[1] !== '+10 ms') errors.push(`暂停里的判定偏移没有生效：${JSON.stringify(off)}`);
   }
   const missing = [...miss];
   console.log(JSON.stringify({ tag, lang:await p.evaluate(() => window.ShioI18n.lang), errors, missing }, null, 1));
