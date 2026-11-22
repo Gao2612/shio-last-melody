@@ -10,6 +10,7 @@
 | 2026-11-22 12:03 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure）、结局、成就横幅、提示条 | 节奏游戏结算画面对比、Arcaea、Steam 与 Xbox 的成就提示、片尾设计（详见下方） | 成就横幅改为羽化带子 + 金色潮线（`05234a7`） | 1 条（成就横幅与 Steam 自带提示撞位置） |
 | 2026-11-22 18:03 | 18:00 组 | 整页（章节 / 排行榜 / 档案 / 设置）、弹层、跨画面一致性、当天回顾 | Celeste、IGDA 无障碍小组、Game Accessibility Guidelines、Metaphor: ReFantazio（详见下方） | 「现在」标签改为细边标签、选曲页成就横幅避开「演奏 / 加速」（`43c4998`） | 无 |
 | 2026-11-23 00:03 | 0:00 组 | 剧情（正式剧本接入后第一次）：配角人影、录音段落、路线选择、对白、文本记录、章节卡 | Firewatch、Gone Home、Ace Attorney、Game Developer 的字幕实践（详见下方） | 录音段落：标记移到名字旁、中日文不再用假斜体、在场人影退后（`891f416`） | 1 条（P8 换日时的日期 / 地点字幕） |
+| 2026-11-23 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停；插曲的演奏 / 暂停 / 结果（第一次截图检查） | Deemo、Sayonara Wild Hearts、Melatonin、Xbox 无障碍指南 102（详见下方） | 插曲结果写出新纪录 / 个人最佳、插曲暂停的说明更正（`9b4df16`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -140,6 +141,25 @@
 - **新方案**：P8 换日时的日期 / 地点字幕（见 `PROPOSALS.md`）。
 - **下次建议**：6:00 选曲组：插曲（`mode:'interlude'`）的演奏 HUD 和结果弹层还没有截图检查过，预览工具要加一组。
 
+### 2026-11-23 06:03 · 选曲、演奏 HUD、暂停（含插曲）
+
+- **参考**（只用了搜索结果的文字说明，没有打开截图页；没有网站被挡）：
+  - Deemo：故事放在曲与曲之间，每首曲子揭开故事的一小块；剧情可以跳过、只弹曲子。<https://kotaku.com/a-remarkable-rhythm-game-with-a-touching-tale-to-tell-1468544402>、<https://en.wikipedia.org/wiki/Deemo>
+  - Sayonara Wild Hearts：每关结束给铜 / 银 / 金评级，成绩高低都能继续下一关；评级目标让人愿意回去重玩。原则：低风险的段落也要给「再来一次」一个目标，但不拦住故事。<https://www.gamespew.com/2019/09/sayonara-wild-hearts-review/>、<https://blog.playstation.com/2019/12/26/editors-choice-sayonara-wild-hearts-defies-music-game-boundaries/>
+  - Melatonin：练习段有节拍圈、节拍器和按键提示，正式段拿掉这些辅助；界面尽量少。<https://www.gamesradar.com/have-you-tried-finding-your-rhythm-across-dreamy-levels-in-melatonin>、<https://www.gamedeveloper.com/design/finding-the-beat-through-environmental-cues-in-the-rhythm-game-melatonin>
+  - Xbox 无障碍指南 102（对比度）：对比度按背景里最不利的部分来量；背景亮时用深色描边或阴影。<https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102>
+- **新增预览**：`tools/ui-preview/shots.cjs` 加了 `il` 组（插曲演奏、暂停、结果弹层的「首次记录」与「个人最佳」两种状态）；预览副本的 `__dev` 多暴露了 `showInterludeResult`。
+- **发现**（按影响排序）：
+  1. 插曲结果只有分数和评级，不说是不是新纪录，也不写个人最佳；「再来一次」没有目标。正式结算里有新纪录标签和与个人最佳的分差。
+  2. 插曲的暂停写着「暂停期间不计时。」——这句只对剧情演奏有意义（有效用时），插曲本来就不计时。
+  3. 演奏右侧的按键提示是淡粉色：这是引擎里天空音符 / 天空判定线的颜色，不是界面的玫红（`--c-rose`），不违反「玫红只表示加速」。它画在深色地面上，两个章节色调下都读得清，不用改（上次的下次建议）。
+  4. 选曲页、普通演奏、暂停的判定偏移在两种分辨率下没有问题。
+- **改动**（`9b4df16`）：
+  - 插曲结果：刷新纪录时分数旁出现金色「新纪录 / 首次记录」标签（与正式结算同一个样式），否则写出「个人最佳」。
+  - 插曲暂停的说明改为「插曲不影响周目与结局。」（已有译文）。
+- **验证**：102 个测试通过；1920×1080 中文、1366×768 英文前后截图对比，没有溢出、重叠或报错；英文下「缺失」的只有插曲标题和章节简介（剧本内容，还没有翻译，已知）。对比图见 `docs/ui-iterations/2026-11-23/0600_interlude_before_after.jpg`（上排改前，下排改后；右下是「个人最佳」状态）。
+- **下次建议**：12:00 结算组：插曲结果是弹层，正式结算是整页，两者的评级字号与留白可以再对齐一次；检查结局剧情播完后进入结局画面的过渡。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -150,3 +170,4 @@
 - 2026-11-22：节奏游戏结算画面对比（多款）、Arcaea（判定分布展开）、Steam / Xbox 的成就提示、片尾设计（Until Dawn、Batman: Arkham City）
 - 2026-11-22：Celeste（辅助模式说明）、IGDA 无障碍小组（提示位置）、Game Accessibility Guidelines（视线范围）、Metaphor: ReFantazio（界面与世界相连）
 - 2026-11-23：Firewatch（看不见的说话人）、Gone Home（录音日记字幕）、Ace Attorney（日期与地点开场）、Game Developer 字幕实践（通行做法）
+- 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
