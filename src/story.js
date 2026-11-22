@@ -18,6 +18,7 @@
  *   {t:'rec', on}                            录音段落：只放声音，不显示汐的立绘；其间的台词带 rec:true
  *   {t:'interlude', id}                      插曲：暂停剧情去演奏，结束后恢复画面并继续
  *   {t:'end'}                                结局剧情结束（之后显示结局画面）
+ * 已读记录：say / narr / choice 的 id 字段是稳定编号（convert.cjs 生成），已读按它记录；没有 id 的旧式脚本按「曲目 id:事件序号」。
  * 剧情变量只影响剧情演出与对白，【不会】传给 rules.js：周目、加速与结局判定只由 RunState 决定（有测试）。
  */
 (function(root){
@@ -86,12 +87,14 @@ class StoryEngine {
         case 'jump': this.jumpTo(ev.to); break;
         case 'set': this.setFlag(ev.flag, ev); break;
         case 'if': if (this.test(ev)) this.jumpTo(ev.goto); break;
-        case 'choice': this.choose(ev, `${s.id}:${idx}`); return;
-        case 'say': case 'narr': this.show(ev, `${s.id}:${idx}`); return;
+        case 'choice': this.choose(ev, this.readKey(ev, idx)); return;
+        case 'say': case 'narr': this.show(ev, this.readKey(ev, idx)); return;
         case 'play': this.line = null; this.active = false; fx.talk(false); fx.voice?.(null); if (this.replay) this.o.onReplayEnd?.(this.index); else this.o.onPlay(this.index); return;
       }
     }
   }
+  /** 已读记录的键：稳定编号（与台词在剧本里的位置无关）；没有编号的脚本（试玩剧本、测试）退回「曲目 id:事件序号」 */
+  readKey(ev, idx){ return ev.id || `${this.stage.id}:${idx}`; }
   /** 插曲演奏之后恢复剧情画面：背景、音乐、环境音、CG、立绘、人影、录音状态 */
   restore(){
     const fx = this.o.fx, st = this.state;

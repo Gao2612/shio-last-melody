@@ -70,3 +70,34 @@ test('成就解锁时间：只保留已解锁成就的有效时间，旧存档�
   S.saveAchievements(['ACH_A', 'ACH_B'], { ACH_A:1, ACH_B:2 });
   assert.deepEqual(S.load().achvAt, { ACH_A:1, ACH_B:2 });
 });
+
+// ---------- 已读记录：0.8.4 的序号记录 → 稳定编号 ----------
+require('../src/script.js'); require('../src/read-legacy.js');
+test('读档迁移：0.8.4 的已读序号按冻结的迁移表换成稳定编号，与当前剧本的位置无关', () => {
+  for (const k of Object.keys(mem)) delete mem[k];
+  const L = globalThis.ShioReadLegacy.stages, at = (stage, pred) => L[stage].findIndex(pred);
+  const p = at('prologue', Boolean), c = globalThis.ShioScript.stages.daily.findIndex(e => e.t === 'choice'), e = at('ending-bad', Boolean), n = at('rain', v => v === 0);
+  const old = [`prologue:${p}`, `daily:${c}:1`, `ending-bad:${e}`, `rain:${n}`, 'rain:999999', 'something-else'];
+  mem['shio.read.v1'] = JSON.stringify(old);
+  mem['shio.read.v2'] = JSON.stringify(['4-4#0123abcd']);
+  const read = S.load().read;
+  assert.deepEqual([...read], [L.prologue[p], `${L.daily[c]}:1`, L['ending-bad'][e], 'something-else', '4-4#0123abcd'],
+    '台词 / 选项换成编号；指向非文本事件或越界的旧序号丢弃；不认识的原样保留；新记录并在后面');
+  // 换算出来的编号就是那一句（加入编号时剧本还是 0.8.4 的样子：同一位置上的那一句）
+  assert.equal(globalThis.ShioScript.stages.prologue.find(x => x.id === L.prologue[p]).t, 'narr');
+  assert.equal(globalThis.ShioScript.stages.daily[c].id, L.daily[c]);
+  // 只看迁移表，不看当前剧本：剧本之后插入 / 删除台词，旧存档照样换算到同一句
+  const saved = globalThis.ShioScript; globalThis.ShioScript = { stages:{ prologue:[{ t:'narr', text:'插入的一句', id:'0-1#ffffffff' }, ...saved.stages.prologue] } };
+  try { assert.deepEqual([...S.load().read], [...read]); } finally { globalThis.ShioScript = saved; }
+  // 保存只写新格式；旧记录不改（退回 0.8.4 仍可用），再次读档结果相同
+  S.saveRead(read);
+  assert.deepEqual(JSON.parse(mem['shio.read.v2']), [...read]);
+  assert.deepEqual(JSON.parse(mem['shio.read.v1']), old);
+  assert.deepEqual([...S.load().read], [...read]);
+  // 没有迁移表时不换算，也不把旧序号混进新记录
+  assert.deepEqual(S.migrateRead(old, null), []);
+  // 损坏的数据不会崩溃
+  mem['shio.read.v1'] = '{"x":1}'; mem['shio.read.v2'] = '[1,null,"1-1#aaaaaaaa"]';
+  assert.deepEqual([...S.load().read], ['1-1#aaaaaaaa']);
+  S.wipe(); assert.equal('shio.read.v1' in mem, false); assert.equal('shio.read.v2' in mem, false);
+});

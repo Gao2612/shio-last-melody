@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 global.window = globalThis;
-require('../src/script.js'); require('../src/data.js'); require('../src/timing.js'); require('../src/audio.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
+require('../src/script.js'); require('../src/read-legacy.js'); require('../src/data.js'); require('../src/timing.js'); require('../src/audio.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
 const { stages, endings, endingStory, interludes, interludeChart, chartFor } = globalThis.ShioData;
 const EVENTS = ['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play', 'label', 'jump', 'set', 'if', 'choice', 'day', 'npc', 'rec', 'interlude', 'end'];
 const allStories = () => [...stages.map(s => [s.id, s.story]), ...Object.entries(endingStory || {}).map(([k, v]) => [`ending-${k}`, v])];
@@ -136,4 +136,23 @@ test('正式素材：剧情 / 标题 / 结算请求的立绘都能用正式立�
   const PENDING_CG = new Set(['night_sea_memory']);
   if ([...have].some(p => p.startsWith('assets/cg/'))) for (const s of stages) for (const e of s.story) if (e.t === 'cg' && !PENDING_CG.has(e.id)) assert.ok(A2.cgPath(e.id), `${s.id} cg ${e.id} 没有文件`);
   for (const id of PENDING_CG) assert.ok(!A2.cgPath(id), `${id} 已经有文件了：从 PENDING_CG 里删掉`);
+});
+
+test('稳定编号：正式剧本的每句台词 / 旁白 / 选项都有全剧唯一的 id；0.8.4 迁移表格式正确、游戏页面加载了它', () => {
+  const { ID_RE } = require('../tools/story/ids.cjs');
+  const ids = new Set();
+  for (const [id, story] of allStories()) for (const e of story){
+    if (e.t !== 'say' && e.t !== 'narr' && e.t !== 'choice') continue;
+    assert.match(e.id || '', ID_RE, `${id} 没有稳定编号：${e.text || e.t}`);
+    assert.ok(!ids.has(e.id), `${id} 稳定编号重复：${e.id}`); ids.add(e.id);
+  }
+  const L = globalThis.ShioReadLegacy;
+  assert.equal(L.from, '0.8.4');
+  assert.deepEqual(Object.keys(L.stages).sort(), [...stages.map(s => s.id), 'ending-happy', 'ending-bad'].sort());
+  const legacy = Object.values(L.stages).flat();
+  for (const v of legacy) assert.ok(v === 0 || ID_RE.test(v), `迁移表的条目：${v}`);
+  const named = legacy.filter(Boolean);
+  assert.equal(new Set(named).size, named.length, '迁移表里没有重复的编号');
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.indexOf('src/read-legacy.js') > -1 && html.indexOf('src/read-legacy.js') < html.indexOf('src/app.js'), 'index.html 在 app.js 之前加载迁移表');
 });

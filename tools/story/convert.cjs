@@ -12,10 +12,12 @@
  * - [录音开始] … [录音结束] → {t:'rec'}；其间汐的台词只放声音、不显示立绘；[录音内环境音] → 旁白（括号）。
  * - 3-3 场「出现条件」→ 好感 < 2 时整场跳过（前面最多 3 次 +1）。
  * - CG 显示约 16 句后自动收起（剩余不足 20 句时保留到场景结束）；换背景时收起。
+ * - 每个 say / narr / choice 带稳定编号 id（场景名 + 说话人与文本的哈希，见 tools/story/ids.cjs），已读记录按它保存。
  * 这里只转换剧情演出，不写任何结局判定（结局只由 src/rules.js 决定）。
  */
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
+const { assignIds, TEXT_EVENTS, ID_RE } = require('./ids.cjs');
 const ROOT = path.join(__dirname, '..', '..'), DRAFTS = path.join(ROOT, 'story-drafts');
 const CHECK = process.argv.includes('--check');
 
@@ -156,7 +158,7 @@ function parseScene(name){
   const labels = new Set(ev.filter(e => e.t === 'label').map(e => e.id));
   for (const e of ev) if (e.t === 'choice') for (const o of e.options) if (!labels.has(o.goto)) err(file, 'EOF', `选项跳转到不存在的分支：${o.goto}`);
   for (const a of ANCHORS[name] || []) if (!ev.some(e => (e.t === 'say' || e.t === 'narr') && e.text === a)) err(file, 'EOF', `★ 台词缺失或被改动：${a}`);
-  scene.events = ev;
+  scene.events = assignIds(name, ev);
   return scene;
 }
 
@@ -208,6 +210,17 @@ for (const [k, name] of Object.entries(ENDINGS)){
   });
 }
 
+// 稳定编号：全剧唯一（场景名作前缀，场景内重复的句子加序号；这里再整体核对一遍）
+{
+  const ids = new Set();
+  for (const e of [...Object.values(out.stages).flat(), ...Object.values(out.endings).flat()]){
+    if (!TEXT_EVENTS.has(e.t)) continue;
+    if (!ID_RE.test(e.id || '')) errors.push(`稳定编号格式不对：${e.id}（${e.text || e.t}）`);
+    else if (ids.has(e.id)) errors.push(`稳定编号重复：${e.id}`);
+    ids.add(e.id);
+  }
+}
+
 if (errors.length){ console.error(`剧本转换失败（${errors.length} 处）：\n  ${errors.join('\n  ')}`); process.exit(1); }
 
 // 文本清单（繁体中文由 tools/i18n/build.py 自动转换；英文 / 日文待翻译）
@@ -221,7 +234,17 @@ const count = (list, route) => list.filter(e => (e.t === 'say' || e.t === 'narr'
 const all = [...Object.values(out.stages).flat(), ...out.endings.HAPPY];
 const stats = { events:Object.values(out.stages).reduce((a, s) => a + s.length, 0) + out.endings.HAPPY.length + out.endings.BAD.length, texts:texts.size,
   shioLines:[...Object.values(out.stages).flat(), ...out.endings.HAPPY, ...out.endings.BAD].filter(e => e.t === 'say' && e.who === '汐').length,
-  routeM:count(all, 'm'), routeF:count(all, 'f') };
+  routeM:count(all, 'm'), routeF:count(all, 'f'), ...legacyStats() };
+
+/** 0.8.4 存档的已读迁移表（src/read-legacy.js，冻结）里还有多少句在当前剧本中：改动过的台词迁移过来会是「未读」，这里只是告知 */
+function legacyStats(){
+  const file = path.join(ROOT, 'src/read-legacy.js');
+  if (!fs.existsSync(file)) return {};
+  const ctx = { window:{} }; require('node:vm').runInNewContext(fs.readFileSync(file, 'utf8'), ctx);
+  const now = new Set([...Object.values(out.stages).flat(), ...Object.values(out.endings).flat()].filter(e => TEXT_EVENTS.has(e.t)).map(e => e.id));
+  const old = Object.values(ctx.window.ShioReadLegacy.stages).flat().filter(Boolean);
+  return { readLegacy:`${old.filter(id => now.has(id)).length}/${old.length}` };
+}
 
 if (CHECK){ console.log(`剧本检查通过：${JSON.stringify(stats)}`); process.exit(0); }
 

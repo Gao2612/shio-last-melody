@@ -5,21 +5,20 @@ global.window = globalThis;
 require('../src/story.js');
 const R = require('../src/rules.js');
 
-function harness(story, { flags = {}, picks = [] } = {}){
+function harness(story, { flags = {}, picks = [], read = new Set() } = {}){
   const cls = () => { const s = new Set(); return { add:(...a) => a.forEach(x => s.add(x)), remove:(...a) => a.forEach(x => s.delete(x)), toggle:(x, on) => { (on ?? !s.has(x)) ? s.add(x) : s.delete(x); }, contains:x => s.has(x) }; };
   const el = () => ({ textContent:'', classList:cls() });
-  const out = { lines:[], voices:[], played:null, replayEnd:false, choices:[], saved:0 };
+  const out = { lines:[], wasRead:[], toasts:[], voices:[], played:null, replayEnd:false, choices:[], saved:0 };
   const fx = new Proxy({ voice:(id) => out.voices.push(id) }, { get:(t, k) => t[k] || (() => {}) });
-  const read = new Set();
   const eng = new globalThis.StoryEngine({
     els:{ root:el(), dialog:el(), name:el(), text:el(), card:el(), btnAuto:el(), btnSkip:el() },
-    fx, settings:() => ({ textSpeed:0, autoDelay:1, reduceEffects:true }), playerName:() => '我', read, saveRead:() => {}, toast:() => {},
+    fx, settings:() => ({ textSpeed:0, autoDelay:1, reduceEffects:true }), playerName:() => '我', read, saveRead:() => {}, toast:(m) => out.toasts.push(m),
     onPlay:(i) => { out.played = i; }, onReplayEnd:() => { out.replayEnd = true; },
     flags:() => flags, saveFlags:() => { out.saved++; },
     choice:(opts, done) => { out.choices.push(opts); done(picks.shift() ?? 0); }
   });
   const stage = { id:'t', story };
-  return { eng, out, flags, read, run(opts){ eng.start(stage, 0, opts); clearTimeout(eng.timers.card); eng.o.els.card.classList.remove('show'); eng.step(); let guard = 0; while (eng.active && eng.line){ if (++guard > 100) throw new Error('loop'); out.lines.push(eng.line.ev.text); eng.advance(); } return out; } };
+  return { eng, out, flags, read, run(opts){ eng.start(stage, 0, opts); clearTimeout(eng.timers.card); eng.o.els.card.classList.remove('show'); if (opts && opts.skip) eng.setSkip(true); eng.step(); let guard = 0; while (eng.active && eng.line){ if (++guard > 100) throw new Error('loop'); out.lines.push(eng.line.ev.text); out.wasRead.push(eng.line.wasRead); eng.advance(); } clearTimeout(eng.timers.auto); return out; } };
 }
 const say = (text, extra) => ({ t:'say', who:'汐', text, ...extra });
 
@@ -116,4 +115,61 @@ test('录音段落：其间不显示立绘，结束后恢复；结局剧情以 e
   assert.ok(!h.calls.slice(recOn, recOff).some(c => c[0] === 'sprite' && c[1]), '录音中不画立绘');
   assert.ok(h.calls.slice(recOff).some(c => c[0] === 'sprite' && c[1] && c[1].expr === 'smile'), '录音结束后恢复（带录音中最后的表情）');
   assert.ok(ended && ended.id === 't');
+});
+
+// ---------- 已读记录：稳定编号（tools/story/ids.cjs → src/script.js 的 id） ----------
+const { assignIds, ID_RE } = require('../tools/story/ids.cjs');
+
+test('已读按稳定编号记录：前面插入台词后，读过的句子仍是已读，已读快进只停在新插入的那句', () => {
+  const read = new Set(), A = say('一', { id:'1-1#aaaaaaaa' }), B = say('二', { id:'1-1#bbbbbbbb' }), C = say('三', { id:'1-1#cccccccc' });
+  harness([A, B, C, { t:'play' }], { read }).run();
+  assert.deepEqual([...read], ['1-1#aaaaaaaa', '1-1#bbbbbbbb', '1-1#cccccccc']);
+  const out = harness([A, say('新插入的一句', { id:'1-1#dddddddd' }), { t:'char', expr:'smile' }, B, C, { t:'play' }], { read }).run({ skip:true });
+  assert.deepEqual(out.lines, ['一', '新插入的一句', '二', '三']);
+  assert.deepEqual(out.wasRead, [true, false, true, true]);
+  assert.deepEqual(out.toasts, ['遇到未读文本，已停止快进']);
+});
+
+test('已读记录的键：选项是「编号:第几项」；没有编号的脚本退回「曲目 id:事件序号」', () => {
+  const withIds = harness([say('一', { id:'1-2#11111111' }), { t:'choice', id:'1-2#22222222', options:[{ text:'A' }, { text:'B' }] }, { t:'play' }], { picks:[1] });
+  withIds.run();
+  assert.deepEqual([...withIds.read], ['1-2#11111111', '1-2#22222222:1']);
+  const old = harness([{ t:'bg', id:'street-day' }, say('一'), { t:'choice', options:[{ text:'A' }] }, { t:'play' }]);
+  old.run();
+  assert.deepEqual([...old.read], ['t:1', 't:2:0']);
+});
+
+test('稳定编号：只取决于这一句和所在场景；别处插入 / 删除 / 调换不影响，改字才变', () => {
+  const ev = () => [
+    { t:'narr', text:'海风。' }, say('你也听到了吗？'), { t:'char', expr:'smile' }, { t:'say', who:'@player', text:'听到了。' },
+    { t:'choice', options:[{ text:'嗯。', goto:'x' }, { text:'没有。', goto:'y' }] }, say('后面呢？', { route:'m' })
+  ];
+  const base = assignIds('0-1', ev()), id = (list, text) => list.find(e => e.text === text || (e.options && e.options[0].text === text)).id;
+  for (const e of base) if (e.t !== 'char') assert.match(e.id, ID_RE);
+  assert.equal(base.find(e => e.t === 'char').id, undefined, '只有台词 / 旁白 / 选项有编号');
+  assert.equal(new Set(base.map(e => e.id)).size, base.length);
+  // 前面插入、删除、调换顺序
+  const inserted = ev(); inserted.splice(1, 0, say('新的一句。'), { t:'narr', text:'又一句旁白。' });
+  const removed = ev(); removed.splice(0, 2);
+  const swapped = ev(); [swapped[3], swapped[4]] = [swapped[4], swapped[3]];
+  for (const list of [assignIds('0-1', inserted), assignIds('0-1', removed), assignIds('0-1', swapped)])
+    for (const text of ['听到了。', '嗯。', '后面呢？']) assert.equal(id(list, text), id(base, text), text);
+  // 路线、表情不参与；改字、换说话人、换场景就是新的一句
+  const edited = ev(); edited[1].text = '你也听见了吗？'; edited[3].who = '汐'; edited[5].route = 'f';
+  const e2 = assignIds('0-1', edited);
+  assert.notEqual(id(e2, '你也听见了吗？'), id(base, '你也听到了吗？'));
+  assert.notEqual(id(e2, '听到了。'), id(base, '听到了。'));
+  assert.equal(id(e2, '后面呢？'), id(base, '后面呢？'));
+  assert.equal(id(e2, '海风。'), id(base, '海风。'));
+  assert.notEqual(id(assignIds('0-2', ev()), '海风。'), id(base, '海风。'));
+});
+
+test('稳定编号：同一场景里完全相同的句子按出现顺序加 .2 .3，第一句不带序号', () => {
+  const list = assignIds('2-3', [say('……'), { t:'say', who:'@player', text:'……' }, say('……'), { t:'narr', text:'……' }, say('……')]);
+  const h = list[0].id;
+  assert.deepEqual(list.filter(e => e.who === '汐').map(e => e.id), [h, `${h}.2`, `${h}.3`]);
+  assert.notEqual(list[1].id.split('.')[0], h, '说话人不同就不是同一句');
+  assert.notEqual(list[3].id.split('.')[0], h, '旁白和台词不是同一句');
+  // 在它们前面插入一句不同的台词，不影响这些编号
+  assert.deepEqual(assignIds('2-3', [say('嗯。'), say('……'), say('……')]).slice(1).map(e => e.id), [h, `${h}.2`]);
 });

@@ -3,11 +3,12 @@
  * - 所有本地持久化集中在这里（localStorage）。周目的合法性由 rules.js 的 loadRun 负责。
  * - 存档只有一个自动存档位：加速记录必须不可撤销，所以不提供可以回到「加速之前」的手动读档。
  * - 排行榜是【本地榜】。联网榜需要服务端校验，接口形状见 docs/RANKING.md。
+ * - 已读记录（shio.read.v2）按台词的稳定编号保存；0.8.4 及更早的按序号记录（shio.read.v1）读档时换算，见 migrateRead。
  */
 (function(root){
 'use strict';
 const R = root.ShioRules;
-const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1', achv:'shio.achievements.v1', achvAt:'shio.achievements.at.v1', flags:'shio.storyflags.v1', cg:'shio.cg.v1' };
+const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v2', readV1:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1', achv:'shio.achievements.v1', achvAt:'shio.achievements.at.v1', flags:'shio.storyflags.v1', cg:'shio.cg.v1' };
 let writable = true;
 // 桌面版：存档是用户数据目录下的 JSON 文件（主进程原子写入并保留一份备份，见 desktop/main.cjs）。
 // 浏览器开发版：localStorage。两者接口相同；桌面版第一次启动时会把 localStorage 里的旧存档迁移过去。
@@ -30,6 +31,28 @@ const store = {
   del(k){ try { if (cache){ delete cache[k]; desk.del(k); } else root.localStorage.removeItem(k); } catch {} }
 };
 const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : d;
+const strings = (v) => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+
+/**
+ * 0.8.4 及更早的已读记录 → 稳定编号。旧记录是「曲目 id:事件序号」（台词 / 旁白）和「曲目 id:事件序号:第几项」（选项），
+ * 序号指向 0.8.4 剧本里的位置，所以按冻结的 0.8.4 迁移表（src/read-legacy.js）换算，而不是按当前剧本：
+ * 剧本之后插入或删掉台词，旧存档照样换算到正确的句子。
+ * - 表里那个位置不是台词 / 选项（更早的试玩剧本留下的记录）→ 丢弃；
+ * - 不是旧格式，或表里没有这个曲目 → 原样保留；
+ * - 没有加载迁移表 → 不换算（返回空；旧记录仍留在存档里，下次有表时再换算）。
+ */
+function migrateRead(keys, legacy){
+  const table = legacy && legacy.stages, out = [];
+  if (!table) return out;
+  for (const k of strings(keys)){
+    const m = k.match(/^([a-z-]+):(\d+)(?::(\d+))?$/), row = m && Object.prototype.hasOwnProperty.call(table, m[1]) ? table[m[1]] : null;
+    if (!row){ out.push(k); continue; }
+    const id = row[Number(m[2])];
+    if (typeof id === 'string' && id) out.push(m[3] == null ? id : `${id}:${m[3]}`);
+  }
+  return out;
+}
+
 const SETTINGS_DEFAULT = { playerName:'我', approach:2.1, offsetMs:0, volume:.8, volMusic:1, volBgm:.7, volSfx:.8, volVoice:1, textSpeed:40, textScale:1, autoDelay:1.6, reduceEffects:false, arcAssist:false, difficulty:'normal', keys:null, lang:null };
 
 function load(){
@@ -39,7 +62,8 @@ function load(){
   const rank = { total:Array.isArray(rk.total) ? rk.total.filter(r => r && Number.isFinite(r.time)) : [], single:Array.isArray(rk.single) ? rk.single.filter(r => r && Number.isFinite(r.time)) : [] };
   const settings = { ...SETTINGS_DEFAULT, ...obj(store.get(K.settings, {}), {}) };
   const seen = { happy:0, bad:0, last:null, ...obj(store.get(K.endings, {}), {}) };
-  const read = new Set(Array.isArray(store.get(K.read, [])) ? store.get(K.read, []) : []);
+  // 旧记录（v1）每次读档都换算后并进来：v1 本身不改不删（退回 0.8.4 时还能用），换算结果相同，重复并入不影响
+  const read = new Set([...migrateRead(store.get(K.readV1, []), root.ShioReadLegacy), ...strings(store.get(K.read, []))]);
   const best = obj(store.get(K.best, {}), {});
   const progress = { maxStage:0, ...obj(store.get(K.progress, {}), {}) };
   const achv = Array.isArray(store.get(K.achv, [])) ? store.get(K.achv, []).filter(x => typeof x === 'string') : [];
@@ -52,7 +76,7 @@ function load(){
 }
 
 const api = {
-  SETTINGS_DEFAULT, load,
+  SETTINGS_DEFAULT, load, migrateRead,
   get backend(){ return cache ? 'file' : 'localStorage'; },
   get writable(){ return writable; },
   saveRun(run, fastLog, rank){ run.lastSavedAt = new Date().toISOString(); return store.set(K.run, run) & store.set(K.fast, fastLog) & store.set(K.rank, rank); },
