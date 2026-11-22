@@ -40,6 +40,10 @@ npx electron-builder --linux dir -c.extraMetadata.shioTestBuild=true
 
 这个标记写进包内的 `package.json`，主进程据此放行调试参数，`afterPack` 也不改 fuses。发行版（CI）从不带这个标记；`package.json` 里也不能写，测试会检查。
 
+## 安卓测试版
+
+`mobile/` 的 APK 是**调试包**，只用于侧载试玩（`docs/ANDROID.md`），安全设置比桌面发行版宽松：可以用 `chrome://inspect` 连接 WebView 调试、`run-as` 读取应用数据，也没有内容安全策略（Capacitor 往页面注入的桥接脚本是内联脚本）。游戏本身不加载外部资源，安卓版也没有联网排行榜。真要上架时按 `docs/ANDROID.md` 的「以后如果要正式上架」处理：正式签名、关闭 WebView 调试。
+
 ## 2. 还可以做的（按优先级）
 
 1. **代码签名**（见 `docs/RELEASE.md`）：Windows 用 OV/EV 证书，macOS 用 Developer ID + 公证。签名后 exe 被改动就会失效，系统和杀毒软件也更信任。需要购买证书。

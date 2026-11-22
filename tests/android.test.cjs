@@ -1,7 +1,7 @@
 // 安卓测试版（mobile/）的静态检查：防止以后改代码时不小心让 APK 漏文件、带上开发工具，或返回键失效。说明见 docs/ANDROID.md。
 const test = require('node:test'), assert = require('node:assert');
 const fs = require('node:fs'), path = require('node:path');
-const ROOT = path.join(__dirname, '..'), read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const ROOT = path.join(__dirname, '..'), read = p => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');   // Windows 检出时是 CRLF
 const pkg = JSON.parse(read('package.json'));
 
 test('游戏内版本号与 package.json 一致（APK 的 versionName 也取自 package.json）', () => {
