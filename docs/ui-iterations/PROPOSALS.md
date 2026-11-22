@@ -49,9 +49,9 @@
 ## P7 成就横幅与 Steam 自带的成就提示撞在同一个角落（待确认）
 
 - **问题**：我们的成就横幅在右下角。接入 Steam 后，解锁成就时 Steam 也会在右下角（默认位置）弹出自己的提示：同一个成就出现两次，还可能叠在一起。
-- **参考**：Steam 的提示默认在右下角，开发者可以换角落（Steamworks 的 `SetOverlayNotificationPosition`）；有的游戏把提示留到合适的时候再弹。
+- **参考**：Steam 的提示默认在右下角，开发者可以换角落（Steamworks 的 `SetOverlayNotificationPosition`，见下方取舍）；有的游戏把提示留到合适的时候再弹。
 - **做法（三种，选一）**：
   1. 有 Steam 时不显示我们的横幅，只用 Steam 的提示；没有 Steam 时照旧。
   2. 两个都保留，把 Steam 的提示挪到右上角。
   3. 两个都保留，把我们的横幅挪到左下角（结算页左下是按钮，要避开）。
-- **取舍**：方案 1 最干净，但 Steam 提示的样式和游戏不搭；方案 2 要在 `desktop/steam.cjs` 调用 Steamworks 接口（不改规则）；方案 3 只改界面，但左下角在结算页离按钮很近。
+- **取舍**：方案 1 最干净，但 Steam 提示的样式和游戏不搭；方案 2 需要 Steamworks 的 `SetOverlayNotificationPosition`，但项目用的 steamworks.js 没有提供这个函数（已查 `client.d.ts`），要换库或自己加原生绑定，工作量最大；方案 3 只改界面，但左下角在结算页离按钮很近。
