@@ -8,6 +8,9 @@ const OUT = path.resolve(ROOT, process.env.SHOT_DIR || 'docs/screenshots/v0.6/re
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shio-real-'));
+  // 正式剧本约 2,000 句：文字速度设为「立即显示」，再按 Enter 推进（存档文件与游戏写入的格式相同）
+  const saveDir = path.join(home, '.config', 'ShioLastMelody', 'save'); fs.mkdirSync(saveDir, { recursive:true });
+  fs.writeFileSync(path.join(saveDir, 'shio-save.json'), JSON.stringify({ 'shio.settings.v1':JSON.stringify({ textSpeed:0 }) }));
   const app = await _electron.launch({ executablePath:EXE, args:['--no-sandbox', '--lang=zh-CN'], env:{ ...process.env, HOME:home, XDG_CONFIG_HOME:path.join(home, '.config'), LANG:'zh_CN.UTF-8' } });
   const w = await app.firstWindow(), errors = [];
   w.on('pageerror', e => errors.push(String(e))); w.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -20,18 +23,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const scr = () => w.evaluate(() => window.__shio.screen);
   const menu = (t) => w.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
   await shot('01_title');
-  await menu('New Game'); await sleep(2600); await shot('02_chapter_card'); await sleep(1200);
+  // 新周目：先选主人公的性别（HAPPY 路线走恋人线，BAD 路线走闺蜜线，两次实机截图各覆盖一条）
+  await menu('New Game'); await sleep(900); await shot('01b_route_choice');
+  await w.evaluate(r => [...document.querySelectorAll('#modalActions .btn')][r === 'bad' ? 1 : 0].click(), ROUTE);
+  await sleep(2600); await shot('02_chapter_card'); await sleep(1200);
   let line = 0, done = {}, accelAt = ROUTE === 'bad' ? 1 : -1, last = -1; const t0 = Date.now();
-  while (Date.now() - t0 < 420000){
+  while (Date.now() - t0 < 1500000){
     const s = await scr(), cur = await w.evaluate(() => window.__shio.run.currentStage);
     if (s === 'ending'){ await sleep(9500); await shot(`14_ending_${ROUTE}`); break; }
     if (s === 'story'){
       line++;
+      // 选项：插曲第一次选「一起弹」（截图），之后选「下次吧」；其他选项选第一个
+      const ch = await w.evaluate(() => { const b = document.getElementById('choices'); return b.hidden ? null : [...b.querySelectorAll('button')].map(x => x.textContent); });
+      if (ch && ch.length){
+        const no = ch.findIndex(x => /下次吧/.test(x)), pick = no >= 0 && done.interlude ? no : 0;
+        if (no >= 0) done.interlude = 1;
+        await w.evaluate(k => document.querySelectorAll('#choices button')[k].click(), pick); await sleep(500); continue;
+      }
       if (!done[`cg${cur}`] && await w.evaluate(() => document.getElementById('cg').classList.contains('on'))){ done[`cg${cur}`] = 1; await sleep(1400); await shot(`03d_cg_${cur}`); }
       if (cur === 0 && line === 4 && !done.story){ done.story = 1; await sleep(1500); await shot('03_story'); }
       if (cur === 2 && !done.rain){ done.rain = 1; await sleep(2500); if (await w.evaluate(() => document.getElementById('cg').classList.contains('on'))){ done.cg2 = 1; await sleep(600); await shot('03d_cg_2'); } await w.keyboard.press('Enter'); await sleep(1500); await shot('03b_story_rain'); }
       if (cur === 0 && line === 6 && !done.log){ done.log = 1; await w.keyboard.press('l'); await sleep(500); await shot('03c_story_log'); await w.keyboard.press('Escape'); await sleep(300); }
-      await w.keyboard.press('Enter'); await sleep(260); continue;
+      await w.keyboard.press('Enter'); await sleep(45); continue;
     }
     if (s === 'select'){
       await sleep(900);
@@ -40,6 +53,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       if (!(await w.isVisible('#selPlay'))){ await sleep(400); continue; }   // 加速后的过场：等它进入结算
       await w.click('#selPlay'); await sleep(600); continue;
     }
+    if (s === 'play' && await w.isVisible('.interlude-modal')){ if (!done.ilres){ done.ilres = 1; await sleep(600); await shot('06b_interlude_result'); } await w.click('.interlude-modal ~ * .btn.primary, #modalActions .btn.primary'); await sleep(1500); continue; }
     if (s === 'play'){
       if ((cur === 3 || cur === 4) && !done[`play${cur}`]){ done[`play${cur}`] = 1; await sleep(cur === 3 ? 13000 : 9000); await shot(`06_play_${cur}`);
         if (cur === 3){ await w.keyboard.press('Escape'); await sleep(500); await shot('07_pause'); await w.keyboard.press('Escape'); await sleep(2400); } }

@@ -54,6 +54,18 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 /* ---------- 汐 ---------- */
 .sprite{position:absolute;left:50%;bottom:-7%;height:108%;aspect-ratio:3/5;transform:translateX(-50%) scale(var(--s,1));transform-origin:50% 16%;opacity:0;pointer-events:none;transition:opacity .45s ease,left .7s var(--ease),transform .7s var(--ease),filter .5s}
 .sprite.on{opacity:1}
+/* CG 是一张包含人物的完整画面：显示 CG 时收起立绘与人影 */
+.cg.on ~ .sprite,.cg.on ~ .npcs{opacity:0;transition:opacity .5s ease}
+/* 配角的黑色人影（V0.8.4 占位）：只有轮廓，说话的那位轮廓边缘提亮 */
+.npcs{position:absolute;inset:0;pointer-events:none}
+.npc{position:absolute;bottom:-4%;height:96%;aspect-ratio:410/900;opacity:0;transform:translateY(1.5%);transition:opacity .45s ease,transform .6s var(--ease),filter .4s ease;filter:drop-shadow(0 0 .25em color-mix(in srgb,var(--tint) 22%,transparent))}
+.npc svg{display:block;width:100%;height:100%}
+.npc[data-slot="0"]{left:9%}
+.npc[data-slot="1"]{right:9%}
+.npc[data-slot="2"]{left:1%;height:90%;z-index:-1}
+.npc.on{opacity:.94;transform:none}
+.npc.speaking{filter:drop-shadow(0 0 .35em color-mix(in srgb,var(--tint) 60%,transparent)) drop-shadow(0 0 1.2em color-mix(in srgb,var(--tint) 22%,transparent))}
+.stage.reduce-fx .npc{transition:opacity .2s ease}
 .sprite.near{--s:1.17}
 .sprite.swap>*{animation:swap .22s ease-out}
 @keyframes swap{from{opacity:.5}}
@@ -252,7 +264,12 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 @keyframes name-in{from{opacity:0;transform:translate(-.6em,calc(-100% - .45em))}}
 .dlg-name.swap{animation:name-in .3s var(--ease)}
 .dlg-name.player{color:var(--c-fg)}
-.dlg-text{position:absolute;left:16%;right:16%;top:calc(31% + 1em);margin:0;font-family:var(--f-display);font-size:calc(var(--fs-dialog) * var(--text-scale,1));line-height:1.85;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dlg-text{position:absolute;left:16%;right:16%;top:calc(31% + 1em);margin:0;font-family:var(--f-display);font-size:calc(var(--fs-dialog) * var(--text-scale,1));line-height:calc(1.85 - (var(--text-scale,1) - 1) * 1.1);   /* 文字放大时行距略收，最长的旁白在 130% 下也能放进三行 */letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+/* 录音段落：名字旁的小标记，文字略淡，像隔着耳机听 */
+.dlg-rec{display:none}
+.dialog.rec .dlg-rec{display:inline-flex;align-items:center;gap:.5em;position:absolute;right:16%;top:31%;transform:translateY(calc(-100% - .7em));font-size:var(--fs-note);letter-spacing:.24em;color:color-mix(in srgb,var(--tint) 70%,#fff)}
+.dialog.rec .dlg-rec::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--tint);box-shadow:0 0 .5em var(--tint)}   /* 不用玫红：玫红只表示加速 */
+.dialog.rec .dlg-text{color:#cdd6de;font-style:italic}
 .dialog.narr .dlg-text{color:#d5dde5;padding-left:1.1em}
 /* 「继续」标记：一圈向外散开的水波 */
 .dlg-next{position:absolute;right:16%;bottom:12%;width:.8em;height:.8em;border-radius:50%;background:var(--tint);opacity:0;transform:scale(.6)}
@@ -615,6 +632,12 @@ select option{background:#151d29;color:var(--c-fg)}
 .pz-vol{display:flex;justify-content:center;gap:3em;margin-top:1.3em}
 .pz-vol label{display:flex;align-items:center;gap:.9em;font-size:var(--fs-small);color:var(--c-fg-2);letter-spacing:.1em}
 .pz-vol input{width:9em;accent-color:var(--tint)}
+/* 周目开始时的性别选择：两个选项分量相同，居中排列（英文下换行也居中） */
+.route-modal .modal-actions{justify-content:center;flex-wrap:wrap;gap:1em 1.6em}
+/* 插曲结算：只显示分数与评级 */
+.il-score{display:flex;align-items:baseline;gap:.8em;margin:.2em 0 .6em}
+.il-score b{font-family:var(--f-num);font-size:2.8em;font-weight:400;letter-spacing:.06em;color:var(--c-fg)}
+.il-score span{font-family:var(--f-num);font-style:italic;font-size:1.7em;color:var(--c-gold)}
 .pz-offset{display:flex;justify-content:center;align-items:center;gap:.7em;margin-top:1em;font-size:var(--fs-small);color:var(--c-fg-2);letter-spacing:.1em}
 .pz-offset>span{margin-right:.4em}
 .pz-step{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-family:var(--f-num);font-size:1.1em;line-height:1;color:var(--c-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 45%,transparent);transition:background var(--t-fast),box-shadow var(--t-fast)}

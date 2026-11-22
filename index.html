@@ -17,6 +17,7 @@
   <script src="src/save.js" defer></script>
   <script src="src/achievements.js" defer></script>
   <script src="assets/charts.js" defer></script>
+  <script src="src/script.js" defer></script>
   <script src="src/data.js" defer></script>
   <script src="src/character.js" defer></script>
   <script src="src/motion.js" defer></script>
@@ -36,6 +37,7 @@
     <div class="cam" id="cam"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
     <div class="cg" id="cg"></div>
     <div class="sprite" id="sprite"></div>
+    <div class="npcs" id="npcs" aria-hidden="true"></div>
     <div class="scene-shade"></div>
     <div class="blackout" id="blackout"></div>
   </div>
@@ -67,6 +69,7 @@
     <div class="choices ui" id="choices" role="menu" aria-label="选项" hidden></div>
     <div class="dialog ui" id="dialog" role="button" tabindex="0" aria-label="继续">
       <div class="dlg-name" id="dlgName"></div>
+      <span class="dlg-rec" aria-hidden="true">录音</span>
       <p class="dlg-text" id="dlgText" aria-live="polite" data-no-i18n></p>
       <span class="dlg-next" aria-hidden="true"></span>
     </div>

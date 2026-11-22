@@ -2,7 +2,7 @@
 // 用法（Linux 需要 Xvfb）：xvfb-run -a -s "-screen 0 1920x1200x24" node tools/ui-preview/shots.cjs 1920 1080 res,story,sel,play [zh-CN|en|ja]
 // 画面组：res 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、story 剧情（对白 / 文本记录 / 选项 / 菜单 / 提示条）、card 章节卡、
 //         sel 选曲、play 演奏与暂停、pages 设置 / 章节 / 排行榜 / 档案 / 新周目确认弹层 / 结局、btn 按钮各状态特写、audit 动画中间帧与手柄模式。all = 全部。
-// 输出到 OUT（默认 <预览副本>/shots）。注意：结算的分数、选项文字等是构造的测试数据，不是游戏内容。
+// 输出到 OUT（默认 <预览副本>/shots）；ROUTE=f 时剧情走闺蜜线（默认恋人线）。注意：结算的分数、选项文字等是构造的测试数据，不是游戏内容。
 const { _electron } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
 const { prepare, REPO } = require('./prepare.cjs');
 const ROOT = prepare(), SP = ROOT;
@@ -20,6 +20,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
   if (LANG !== 'zh-CN') await p.evaluate(l => { const s = document.getElementById('optLang'); }, LANG);
   const tag = `${W}x${H}${LANG === 'zh-CN' ? '' : '_' + LANG}`, miss = new Set(), shot = async n => { await p.screenshot({ path:`${OUT}/${n}_${tag}.png` }); for (const m of await p.evaluate(() => [...(window.ShioI18n.missing || [])])) miss.add(m); };
   await p.evaluate(() => { const e = window.__shio.engine, c = e.configure.bind(e); e.configure = s => c({ ...s, autoplay:true }); });
+  await p.evaluate(r => { window.__dev.storyFlags.route = r; }, process.env.ROUTE === 'f' ? 'f' : 'm');   // 直接进剧情：跳过周目开始时的性别选择（ROUTE=f 截闺蜜线）
   const R0 = { score:987654, accuracy:.968, fullCombo:true, clear:true, counts:{ pure:412, far:18, good:3, lost:0 }, total:433, maxCombo:433, durationMs:128000, timing:{ meanMs:-6, early:12, late:9, clock:'audio' } };
   const setResults = (n, accelAt = -1) => p.evaluate(([n, a]) => { const r = window.__dev.run; r.results = []; for (let i = 0; i < n; i++) r.results.push({ stageIndex:i, mode:i === a ? 'ACCELERATED' : 'FULL', score:900000, durationMs:120000 }); r.currentStage = n; }, [n, accelAt]);
   if (want('res')){

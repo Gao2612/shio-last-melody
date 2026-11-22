@@ -79,3 +79,41 @@ test('剧情变量与结局无关：任何好感度下，结局只由加速记�
     assert.equal('affection' in run || 'flags' in run || 'storyFlags' in run, false, 'RunState 中没有剧情变量');
   }
 });
+
+// ---------- V0.8.4 正式剧本的事件 ----------
+function harness2(story, flags = {}){
+  const calls = [], h = harness(story, { flags });
+  h.eng.o.fx = new Proxy({ voice:() => {} }, { get:(t, k) => t[k] || ((...a) => calls.push([k, ...a])) });
+  return { ...h, calls };
+}
+test('路线：只显示当前路线的内容（m = 恋人线，f = 闺蜜线），共用内容两条线都有', () => {
+  const story = [say('共用'), say('只在恋人线', { route:'m' }), say('只在闺蜜线', { route:'f' }), { t:'play' }];
+  assert.deepEqual(harness(story, { flags:{ route:'m' } }).run().lines, ['共用', '只在恋人线']);
+  assert.deepEqual(harness(story, { flags:{ route:'f' } }).run().lines, ['共用', '只在闺蜜线']);
+});
+test('插曲：暂停剧情交给游戏演奏，结束后恢复画面并接着读；回放时跳过演奏', () => {
+  let resume = null;
+  const story = [{ t:'bg', id:'street-day' }, { t:'char', outfit:'casual', pose:'stand', expr:'smile' }, { t:'npc', id:'chen', on:true }, { t:'interlude', id:'I-1' }, say('弹完了。'), { t:'play' }];
+  const h = harness2(story, { route:'m' });
+  h.eng.o.onInterlude = (id, done) => { resume = { id, done }; };
+  h.eng.start({ id:'t', story }, 0); clearTimeout(h.eng.timers.card); h.eng.step();
+  assert.equal(resume.id, 'I-1'); assert.equal(h.eng.active, false, '演奏期间剧情停住');
+  h.calls.length = 0; resume.done();
+  assert.ok(h.calls.some(c => c[0] === 'scene' && c[1] === 'street-day'), '恢复背景');
+  assert.ok(h.calls.some(c => c[0] === 'sprite' && c[1] && c[1].expr === 'smile'), '恢复立绘');
+  assert.ok(h.calls.some(c => c[0] === 'npc' && c[1] === 'chen' && c[2] === true), '恢复人影');
+  assert.equal(h.eng.line.ev.text, '弹完了。');
+  const r = harness(story, { flags:{ route:'m' } }); r.eng.o.onInterlude = () => { throw new Error('回放不应演奏插曲'); };
+  assert.deepEqual(r.run({ replay:true }).lines, ['弹完了。']);
+});
+test('录音段落：其间不显示立绘，结束后恢复；结局剧情以 end 结束', () => {
+  let ended = null;
+  const story = [{ t:'char', outfit:'casual', pose:'stand', expr:'neutral' }, { t:'rec', on:true }, { t:'char', expr:'smile' }, say('喂，听得到吗？', { rec:true }), { t:'rec', on:false }, say('……'), { t:'end' }];
+  const h = harness2(story); h.eng.o.onEnd = (st) => { ended = st; };
+  const out = h.run();
+  assert.deepEqual(out.lines, ['喂，听得到吗？', '……']);
+  const recOn = h.calls.findIndex(c => c[0] === 'rec' && c[1] === true), recOff = h.calls.findIndex(c => c[0] === 'rec' && c[1] === false);
+  assert.ok(!h.calls.slice(recOn, recOff).some(c => c[0] === 'sprite' && c[1]), '录音中不画立绘');
+  assert.ok(h.calls.slice(recOff).some(c => c[0] === 'sprite' && c[1] && c[1].expr === 'smile'), '录音结束后恢复（带录音中最后的表情）');
+  assert.ok(ended && ended.id === 't');
+});

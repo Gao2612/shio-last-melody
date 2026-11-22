@@ -11,6 +11,13 @@
  *   {t:'if', flag, op?, value, goto}        条件跳转；op ∈ >= > <= < == !=（默认 >=）
  *   {t:'choice', options:[{ text, goto?, set?:{flag:增量} }]}   选项
  *   say / narr 的 voice 字段                 语音文件 id（assets/voice/{id}.*）
+ * V0.8.4 追加（正式剧本，由 tools/story/convert.cjs 从 story-drafts/ 生成到 src/script.js）：
+ *   任何事件的 route:'m' | 'f'              只在对应路线显示（剧情变量 route：周目开始时选择，m = 恋人线，f = 闺蜜线）
+ *   {t:'day', n, place}                      顶栏的日子与地点（章内跨越多天）
+ *   {t:'npc', id, on}                        配角的人影（id:null = 全部收起）；say 的 npc 字段 = 说话的配角
+ *   {t:'rec', on}                            录音段落：只放声音，不显示汐的立绘；其间的台词带 rec:true
+ *   {t:'interlude', id}                      插曲：暂停剧情去演奏，结束后恢复画面并继续
+ *   {t:'end'}                                结局剧情结束（之后显示结局画面）
  * 剧情变量只影响剧情演出与对白，【不会】传给 rules.js：周目、加速与结局判定只由 RunState 决定（有测试）。
  */
 (function(root){
@@ -22,6 +29,8 @@ class StoryEngine {
     this.choosing = false; this.replay = false; this.labels = {};
   }
   get flags(){ return this.replay ? (this.replayFlags ||= {}) : this.o.flags(); }
+  /** 当前路线（没有选过时按恋人线显示，只会在旧存档或测试里出现） */
+  get route(){ return this.flags.route === 'f' ? 'f' : 'm'; }
   jumpTo(label){ const k = this.labels[label]; if (k == null) throw new Error(`剧情脚本跳转到不存在的标签「${label}」（${this.stage.id}）`); this.i = k; }
   test(ev){
     const v = Number(this.flags[ev.flag] || 0), w = Number(ev.value || 0);
@@ -37,7 +46,8 @@ class StoryEngine {
   /** opts.replay：档案中的剧情回放（不写已读、不改剧情变量，遇到 play 时结束） */
   start(stage, index, opts = {}){
     const e = this.o.els; this.stop();
-    Object.assign(this, { stage, index, i:0, line:null, active:true, choosing:false, replay:!!opts.replay, replayFlags:opts.replay ? {} : null, labels:{} });
+    Object.assign(this, { stage, index, i:0, line:null, active:true, choosing:false, replay:!!opts.replay, replayFlags:opts.replay ? { ...this.o.flags() } : null, labels:{}, rec:false,
+      state:{ bg:stage.scene || null, bgm:null, amb:null, cg:null, spec:null, npcs:new Set() } });
     stage.story.forEach((ev, k) => { if (ev.t === 'label') this.labels[ev.id] = k; });
     e.text.textContent = ''; e.name.textContent = ''; e.dialog.classList.remove('done', 'narr'); e.dialog.classList.add('idle');
     this.o.fx.sprite(null); this.o.fx.cg(null); this.o.fx.cam({ zoom:1, x:0, y:0, ms:0 }); this.o.fx.fade('clear', 0);
@@ -47,19 +57,30 @@ class StoryEngine {
   step(){
     if (!this.active) return;
     const s = this.stage, fx = this.o.fx, fast = this.skip;
+    const st = this.state;
     while (this.i < s.story.length){
       const idx = this.i++, ev = s.story[idx];
+      if (ev.route && ev.route !== this.route) continue;   // 另一条路线的内容
       switch (ev.t){
-        case 'bg': fx.scene(ev.id); break;
+        case 'bg': fx.scene(ev.id); st.bg = ev.id; this.o.onBg?.(ev.id); break;
         case 'cam': fx.cam({ ...ev, ms:fast ? 0 : ev.ms }); break;
         case 'fade': fx.fade(ev.to, fast ? 0 : ev.ms); break;
         case 'shake': if (!fast) fx.shake(); break;
-        case 'cg': fx.cg(ev.id); break;
-        case 'cgoff': fx.cg(null); break;
-        case 'amb': fx.amb(ev.id); break;
-        case 'bgm': fx.bgm?.(ev.id); break;
-        case 'char': fx.sprite({ expr:ev.expr, pose:ev.pose, outfit:ev.outfit }, ev.at); break;
-        case 'hide': fx.sprite(null); break;
+        case 'cg': fx.cg(ev.id); st.cg = ev.id; break;
+        case 'cgoff': if (st.cg){ fx.cg(null); st.cg = null; } break;
+        case 'amb': fx.amb(ev.id); st.amb = ev.id; break;
+        case 'bgm': fx.bgm?.(ev.id); st.bgm = ev.id; break;
+        case 'char': st.spec = { ...(st.spec || {}), ...Object.fromEntries(['expr', 'pose', 'outfit'].filter(k => ev[k]).map(k => [k, ev[k]])) }; if (!this.rec) fx.sprite({ ...st.spec }, ev.at); break;
+        case 'hide': st.spec = null; fx.sprite(null); break;
+        case 'npc': if (ev.id == null){ st.npcs.clear(); fx.npc?.(null); } else if (ev.on === false){ st.npcs.delete(ev.id); fx.npc?.(ev.id, false); } else if (!st.npcs.has(ev.id)){ st.npcs.add(ev.id); fx.npc?.(ev.id, true); } break;
+        case 'day': this.o.onDay?.(ev.n, ev.place); break;
+        case 'rec': this.rec = !!ev.on; fx.rec?.(this.rec); if (!this.rec && st.spec) fx.sprite({ ...st.spec }); break;
+        case 'interlude':
+          if (this.replay || !this.o.onInterlude) break;   // 回放时不演奏插曲，直接读后面的对白
+          this.line = null; this.active = false; fx.talk(false); fx.voice?.(null);
+          this.o.onInterlude(ev.id, () => { this.active = true; this.restore(); this.step(); });
+          return;
+        case 'end': this.line = null; this.active = false; fx.talk(false); this.o.onEnd?.(this.stage, this.index); return;
         case 'wait': if (!fast){ this.timers.wait = setTimeout(() => this.step(), ev.ms || 400); return; } break;
         case 'label': break;
         case 'jump': this.jumpTo(ev.to); break;
@@ -70,6 +91,14 @@ class StoryEngine {
         case 'play': this.line = null; this.active = false; fx.talk(false); fx.voice?.(null); if (this.replay) this.o.onReplayEnd?.(this.index); else this.o.onPlay(this.index); return;
       }
     }
+  }
+  /** 插曲演奏之后恢复剧情画面：背景、音乐、环境音、CG、立绘、人影、录音状态 */
+  restore(){
+    const fx = this.o.fx, st = this.state;
+    if (st.bg) fx.scene(st.bg, true);
+    fx.bgm?.(st.bgm || null); fx.amb(st.amb || null); fx.cg(st.cg || null);
+    fx.npc?.(null); for (const id of st.npcs) fx.npc?.(id, true);
+    fx.rec?.(this.rec); if (st.spec && !this.rec) fx.sprite({ ...st.spec }); else fx.sprite(null);
   }
   /** 选项：停止自动 / 快进，等玩家选择。选择结果写入文本记录 */
   choose(ev, key){
@@ -90,11 +119,12 @@ class StoryEngine {
   textOf(ev){ const tx = root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text; return ev.t === 'narr' ? tx : (root.ShioI18n && !root.ShioI18n.lang.startsWith('zh') && root.ShioI18n.lang !== 'ja' ? `“${tx}”` : `「${tx}」`); }
   show(ev, key){
     const e = this.o.els, narr = ev.t === 'narr', who = ev.who === '@player' ? this.o.playerName() : ev.who, wasRead = this.o.read.has(key);
-    this.line = { ev, key, wasRead, shio:ev.who === '汐' };
+    this.line = { ev, key, wasRead, shio:ev.who === '汐' && !ev.rec };
     if (!this.replay){ this.o.read.add(key); this.o.saveRead(); }
     this.o.fx.voice?.(ev.voice || null);
     this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:ev.voice || null }); if (this.log.length > 300) this.log.shift();
-    e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr);
+    e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr); e.dialog.classList.toggle('rec', !!ev.rec);
+    this.o.fx.npcSpeaking?.(ev.npc || null);
     const prevName = e.name.textContent;
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');
     if (e.name.textContent && e.name.textContent !== prevName){ e.name.classList.remove('swap'); void e.name.offsetWidth; e.name.classList.add('swap'); }   // 换人说话时名字滑入

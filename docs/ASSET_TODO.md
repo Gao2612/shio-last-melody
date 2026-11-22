@@ -25,6 +25,22 @@
 
 每个到位的素材都要在 `assets/LICENSES.md` 登记作者、授权范围、日期。
 
+## 正式剧本（V0.8.4）带来的新需求
+
+剧本已转进游戏（`story-drafts/` → `src/script.js`）。下面这些在到位前用占位，游戏可以正常游玩：
+
+| # | 素材 | 数量 | 规格 / 命名 | 现在的占位 |
+|---|---|---|---|---|
+| B2 | 新背景 | 8 张 | `bg_{id}.webp`（2560×1440）：`train-dusk` 电车车厢、`station-piano` 车站旧钢琴、`street-day` 商店街、`seaside-day` 海边白天、`shio-room` 汐的房间、`hospital-room` 病房 / 诊室、`hospital-roof` 医院天台、`backstage` Live House 后台。构图说明写在各场景第一次出现处 | 车站傍晚、车站傍晚、唱片店、春天海边、唱片店、医院走廊、医院走廊、终演舞台（`src/assets.js` 的 `SCENE_STANDIN`） |
+| C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | 不显示 |
+| A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | 用日常服代替（`OUTFIT_STANDIN`） |
+| A6 | 配角立绘：陈砚舟、林知衡、许静禾 | 每人约 4–6 张 | 先生决定暂用黑色人影 | 程序绘制的人影 |
+| E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | 合成音 + 生成谱面（比正式版短） |
+| E4 | 汐的配音 | 约 1,135 条（两条线合计） | `assets/voice/{id}.ogg`；剧本定稿后录制 | 无配音 |
+| I3 | 剧本英文 / 日文翻译 | 约 5.5 万字中文 | 加进翻译流程（繁体已自动转换） | 显示中文原文 |
+
+**美术与剧本不一致，待先生决定**：`bg_empty-room` 与 `cg_ending_bad` 按规格书画的是「黄昏病房」，而 Bad End 剧本把这一段写成在汐家里的房间听录音（桌上的电脑、旧收音机）。要么改剧本（在病房里听），要么补汐房间的背景并重画 `cg_ending_bad`。
+
 ## 立绘缺口（目前由相近的正式立绘代替）
 
 游戏不会混入 SVG Rig：缺少的组合会自动换成最接近的正式立绘（`src/assets.js` 的 `resolveSprite`）。补上下表的文件（1500×2700 透明 PNG，放进 `assets/characters/shio/` 后运行 `npm run manifest`）就会改用准确的表情 / 姿势。

@@ -2,8 +2,10 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 global.window = globalThis;
-require('../src/data.js'); require('../src/timing.js'); require('../src/audio.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
-const { stages, endings, chartFor } = globalThis.ShioData;
+require('../src/script.js'); require('../src/data.js'); require('../src/timing.js'); require('../src/audio.js'); require('../src/character.js'); require('../src/assets.js'); const R = require('../src/rules.js');
+const { stages, endings, endingStory, interludes, interludeChart, chartFor } = globalThis.ShioData;
+const EVENTS = ['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play', 'label', 'jump', 'set', 'if', 'choice', 'day', 'npc', 'rec', 'interlude', 'end'];
+const allStories = () => [...stages.map(s => [s.id, s.story]), ...Object.entries(endingStory || {}).map(([k, v]) => [`ending-${k}`, v])];
 const A = globalThis.ShioAssets;
 
 test('关卡数量与核心规则一致，终章为第 120 天', () => {
@@ -20,11 +22,12 @@ test('每章剧情以 play 事件结束，且只有一个 play', () => {
 });
 
 test('剧情引用的场景、服装、姿势、表情都在素材清单中', () => {
-  for (const s of stages){
-    assert.ok(A.SCENES[s.scene], `${s.id} scene ${s.scene}`);
-    for (const e of s.story){
+  for (const s of stages) assert.ok(A.SCENES[s.scene], `${s.id} scene ${s.scene}`);
+  for (const [id, story] of allStories()){
+    const s = { id };
+    for (const e of story){
       if (e.t === 'bg') assert.ok(A.SCENES[e.id], `${s.id} bg ${e.id}`);
-      assert.ok(['say', 'narr', 'char', 'hide', 'bg', 'cam', 'fade', 'shake', 'cg', 'cgoff', 'amb', 'bgm', 'wait', 'play', 'label', 'jump', 'set', 'if', 'choice'].includes(e.t), `${s.id} 未知事件 ${e.t}`);
+      assert.ok(EVENTS.includes(e.t), `${s.id} 未知事件 ${e.t}`);
       if (e.t === 'bgm') assert.ok(e.id === null || globalThis.ShioAudio.BGM_IDS.includes(e.id), `${s.id} bgm ${e.id}`);
       if (e.t === 'char'){
         assert.ok(A.EXPRESSIONS.includes(e.expr), `${s.id} expr ${e.expr}`);
@@ -35,6 +38,37 @@ test('剧情引用的场景、服装、姿势、表情都在素材清单中', ()
     }
   }
   for (const k of ['HAPPY', 'BAD']) assert.ok(A.SCENES[endings[k].scene], k);
+});
+
+test('正式剧本：路线、人影、插曲、跳转目标与日期都有效', () => {
+  assert.ok(globalThis.ShioScript, '没有加载 src/script.js');
+  for (const [id, story] of allStories()){
+    const labels = new Set(story.filter(e => e.t === 'label').map(e => e.id));
+    let day = 0;
+    for (const e of story){
+      if (e.route) assert.ok(e.route === 'm' || e.route === 'f', `${id} 路线 ${e.route}`);
+      if (e.t === 'npc' && e.id != null) assert.ok(A.npcMarkup(e.id), `${id} 人影 ${e.id}`);
+      if (e.t === 'say' && e.npc) assert.ok(A.npcMarkup(e.npc), `${id} 说话的配角 ${e.npc}`);
+      if (e.t === 'interlude'){ assert.ok(interludes[e.id], `${id} 插曲 ${e.id}`); assert.ok(interludeChart(e.id, 'normal').length > 0, `${id} 插曲谱面 ${e.id}`); }
+      if (e.t === 'jump') assert.ok(labels.has(e.to), `${id} 跳转 ${e.to}`);
+      if (e.t === 'if') assert.ok(labels.has(e.goto), `${id} 条件跳转 ${e.goto}`);
+      if (e.t === 'choice') for (const o of e.options){ assert.ok(o.text, id); if (o.goto) assert.ok(labels.has(o.goto), `${id} 选项跳转 ${o.goto}`); }
+      if (e.t === 'day'){ assert.ok(e.n >= day && e.n >= 1 && e.n <= 120, `${id} 日期倒退或越界：${e.n}`); day = e.n; }
+      if (e.t === 'say' || e.t === 'narr') assert.ok(e.text && e.text.length <= (e.t === 'say' ? 40 : 80), `${id} 台词为空或过长：${e.text}`);   // 对白 40 字、旁白 80 字以内（对白框三行）
+    }
+    if (id.startsWith('ending-')){ assert.equal(story.at(-1).t, 'end', id); assert.ok(!story.some(e => e.t === 'play'), `${id} 结局里不能演奏`); }
+  }
+  // 每章的日子不超过这一章演奏的日子；六首插曲都在剧本里出现
+  for (const s of stages) for (const e of s.story) if (e.t === 'day') assert.ok(e.n <= s.day, `${s.id} 第 ${e.n} 天晚于演奏日第 ${s.day} 天`);
+  const used = new Set(allStories().flatMap(([, st]) => st.filter(e => e.t === 'interlude').map(e => e.id)));
+  assert.deepEqual([...used].sort(), Object.keys(interludes).sort());
+});
+
+test('正式剧本：两条路线都能读到，且共用的台词没有路线标记', () => {
+  for (const s of stages){
+    const m = s.story.filter(e => e.route === 'm').length, f = s.story.filter(e => e.route === 'f').length;
+    if (s.id !== 'prologue') assert.ok(m > 0 && f > 0, `${s.id} 缺少某条路线的差分`);
+  }
 });
 
 test('官方占位谱面：三个难度全部通过校验、非空，且长按不与同轨音符重叠', () => {
@@ -98,5 +132,8 @@ test('正式素材：剧情 / 标题 / 结算请求的立绘都能用正式立�
   for (const s of stages){ let c = { outfit:'casual', pose:'stand', expr:'neutral' }; for (const e of s.story) if (e.t === 'char'){ c = { outfit:e.outfit || c.outfit, pose:e.pose || c.pose, expr:e.expr }; req.push(c); } }
   for (const o of ['casual', 'summer', 'stage']) for (const e of ['laugh', 'smile', 'sadsmile', 'pout']) req.push({ outfit:o, pose:'stand', expr:e });   // 结算反应
   for (const c of req) if (outfitsWithArt.has(c.outfit)) assert.ok(A2.resolveSprite(c.outfit, c.pose, c.expr), `${c.outfit}_${c.pose}_${c.expr} 会退回 Rig`);
-  if ([...have].some(p => p.startsWith('assets/cg/'))) for (const s of stages) for (const e of s.story) if (e.t === 'cg') assert.ok(A2.cgPath(e.id), `${s.id} cg ${e.id} 没有文件`);
+  // 还没交付的 CG（docs/ASSET_TODO.md 登记）：剧情里照常引用，没有文件时不显示
+  const PENDING_CG = new Set(['night_sea_memory']);
+  if ([...have].some(p => p.startsWith('assets/cg/'))) for (const s of stages) for (const e of s.story) if (e.t === 'cg' && !PENDING_CG.has(e.id)) assert.ok(A2.cgPath(e.id), `${s.id} cg ${e.id} 没有文件`);
+  for (const id of PENDING_CG) assert.ok(!A2.cgPath(id), `${id} 已经有文件了：从 PENDING_CG 里删掉`);
 });

@@ -94,6 +94,30 @@
       ]}
   ];
 
+  // 正式剧本（V0.8.4）：src/script.js 由 tools/story/convert.cjs 从 story-drafts/ 生成。
+  // 没有加载这个文件时（谱面编辑器、排行榜服务端）沿用上面的试玩剧本。
+  const SCRIPT = root.ShioScript && root.ShioScript.stages ? root.ShioScript : null;
+  if (SCRIPT) for (const s of stages){
+    if (SCRIPT.stages[s.id]) s.story = SCRIPT.stages[s.id];
+    if (SCRIPT.blurbs && SCRIPT.blurbs[s.id]) s.blurb = SCRIPT.blurbs[s.id];
+  }
+
+  // 插曲（V0.8.4）：剧情中可以选择「一起弹」的小曲。不是关卡、不能加速、不影响结局与周目。
+  // 正式乐曲（assets/music/{id}.ogg）与谱面到位前，用合成音与生成谱面占位（占位比正式版短）。
+  const interludes = {
+    'I-1':{ id:'interlude-1', title:'便利店的门铃', stage:'daily', bpm:128, beats:40, key:4, tier:1, melody:[0,4,7,12,7,4,9,7], scene:'street-day' },
+    'I-2':{ id:'interlude-2', title:'潮间带的老唱片', stage:'daily', bpm:96, beats:36, key:-3, tier:1, melody:[0,3,7,10,7,5,3,0], scene:'shio-room' },
+    'I-3':{ id:'interlude-3', title:'一个人的半首歌', stage:'rain', bpm:84, beats:32, key:0, tier:0, melody:[0,2,4,7,4,2,0,-3], scene:'station-piano' },
+    'I-4':{ id:'interlude-4', title:'蝉与冰棍', stage:'summer', bpm:140, beats:44, key:7, tier:2, melody:[0,7,9,12,9,7,4,2], scene:'train-dusk' },
+    'I-5':{ id:'interlude-5', title:'夜海', stage:'summer', bpm:88, beats:36, key:-5, tier:1, melody:[0,5,7,10,7,5,3,-2], scene:'summer-night' },
+    'I-6':{ id:'interlude-6', title:'后台的练习', stage:'finale', bpm:112, beats:28, key:0, tier:1, melody:[0,2,4,7,4,2,0,-3], scene:'backstage' }
+  };
+  for (const [no, d] of Object.entries(interludes)){
+    const st = stages.find(x => x.id === d.stage);
+    Object.assign(d, { no, interlude:true, chapter:st.chapter, chapterEn:st.chapterEn, color:st.color, theme:st.theme, artist:'汐', difficulty:Math.max(1, d.tier), day:st.day, place:st.place,
+      sections:[{ beat:0, energy:.25 }, { beat:Math.floor(d.beats / 2), energy:.45 }, { beat:d.beats - 6, energy:.3 }] });
+  }
+
   // 结局文本：来自开发说明书 3.4 节与 V0.1 原文
   const endings = {
     HAPPY: { title:'春天仍会到来', en:'The Last Melody', scene:'seaside-spring',
@@ -112,6 +136,16 @@
     B:{ expr:'smile', text:'有几个地方慢了半拍。没关系，我也常常这样。' }, C:{ expr:'sadsmile', text:'磕磕绊绊的，但你把它听完了。' },
     fail:{ expr:'pout', text:'再来一次嘛。我可以等。' }, skip:{ expr:'sadsmile', text:'……这一首，下次再听吧。' }
   };
+
+  // 正式剧本的结局是一段完整的剧情（SCRIPT.endings），结局画面只保留汐最后的两句话
+  const endingStory = SCRIPT && SCRIPT.endings ? SCRIPT.endings : null;
+  if (endingStory) for (const k of Object.keys(endings)) if (endingStory[k]) endings[k].lines = endings[k].lines.filter(l => typeof l !== 'string');
+
+  /** 结算时汐的一句话：正式剧本按章节写了各自的台词（表情沿用上面的默认值） */
+  function reaction(stageIndex, key){
+    const base = reactions[key] || reactions.B, per = SCRIPT && SCRIPT.reactions && stages[stageIndex] && SCRIPT.reactions[stages[stageIndex].id];
+    return per && per[key] ? { expr:base.expr, text:per[key] } : base;
+  }
 
   const DIFFICULTIES = [ { id:'easy', label:'Easy', zh:'轻松', plus:0 }, { id:'normal', label:'Normal', zh:'标准', plus:2 }, { id:'hard', label:'Hard', zh:'挑战', plus:5 } ];
 
@@ -138,8 +172,11 @@
   function officialHash(index, diff = 'normal'){ const o = OFFICIAL && OFFICIAL.charts && OFFICIAL.charts[`${stages[index].id}/${diff}`]; return o ? o.chartHash : null; }
 
   /** 占位谱面生成器（V0.1–V0.3）。content/charts/ 的初始文件由它生成（tools/build-charts.cjs --seed）。 */
-  function generatedChart(index, diff = 'normal'){
-    const s = stages[index], notes = [], hard = diff === 'hard', easy = diff === 'easy', busy = {};
+  function generatedChart(index, diff = 'normal'){ return generatedChartFor(stages[index], index, diff); }
+  /** 插曲的占位谱面：用同一个生成器，复杂度按插曲的 tier（0–2） */
+  function interludeChart(no, diff = 'normal'){ const d = interludes[no]; return d ? generatedChartFor(d, d.tier, diff) : []; }
+  function generatedChartFor(s, index, diff = 'normal'){
+    const notes = [], hard = diff === 'hard', easy = diff === 'easy', busy = {};
     // 音弧期间（键盘：左手按住 A、右手用 ← → 跟随）只在左手的 D / F 轨道放音符
     let arcUntil = -1;
     const lane = (want, beat) => {
@@ -164,5 +201,5 @@
   }
   const level = (index, diff) => stages[index].difficulty * 2 + (DIFFICULTIES.find(d => d.id === diff) || DIFFICULTIES[1]).plus;
 
-  root.ShioData = { stages, endings, reactions, DIFFICULTIES, chartFor, chartSource, officialHash, generatedChart, level };
+  root.ShioData = { stages, endings, endingStory, reactions, reaction, interludes, interludeChart, scenes:SCRIPT ? SCRIPT.scenes : {}, DIFFICULTIES, chartFor, chartSource, officialHash, generatedChart, level };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -117,11 +117,26 @@ const fx = {
     const el = $('sprite');
     if (!spec){ el.classList.remove('on'); this.spec = null; window.ShioCharacter.stop(el); window.ShioMotion?.detach(el); return; }
     const cur = this.spec || {}, next = { outfit:spec.outfit || cur.outfit || 'casual', pose:spec.pose || cur.pose || 'stand', expr:spec.expr || 'neutral' };
+    if (el.classList.contains('on') && cur.outfit === next.outfit && cur.pose === next.pose && cur.expr === next.expr && el.classList.contains('near') === (at === 'near')) return;   // 没有变化：不重画
     this.spec = next; A.renderSprite(el, next);
     el.classList.toggle('near', at === 'near'); el.classList.add('on');
     el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
   },
   talk(on){ window.ShioCharacter.setTalking($('sprite'), on); window.ShioMotion?.setTalking($('sprite'), on); },
+  /** 配角的人影：id:null 全部收起；最多三人，依次站在左侧、右侧、左后 */
+  npc(id, on = true){
+    const box = $('npcs');
+    if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); return; }
+    let el = box.querySelector(`.npc[data-id="${id}"]:not([data-leaving])`);
+    if (!on){ if (el){ el.classList.remove('on'); el.dataset.leaving = '1'; setTimeout(() => el.remove(), 450); } return; }
+    if (el) return;
+    el = document.createElement('div'); el.className = 'npc'; el.dataset.id = id;
+    el.dataset.slot = String(box.querySelectorAll('.npc:not([data-leaving])').length);
+    el.innerHTML = A.npcMarkup(id); box.append(el); requestAnimationFrame(() => el.classList.add('on'));
+  },
+  npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
+  /** 录音段落：汐的立绘收起，对白带「录音」标记 */
+  rec(on){ stageEl.classList.toggle('recording', !!on); if (on) this.sprite(null); },
   cg(id){ if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
   voice(id){ Au.voice(id); },
@@ -226,7 +241,7 @@ function renderTitle(){
   setTimeout(() => (menu.querySelector(fresh && !run.completed ? 'button' : 'button:nth-child(2):not(:disabled)') || menu.querySelector('button')).focus(), 60);
 }
 function continueRun(){
-  if (run.completed){ showEnding(); return; }
+  if (run.completed){ showEnding({ page:true }); return; }
   const i = run.currentStage;
   if (R.isStageAccelerated(run, i)){ if (i === R.FINALE_INDEX) openSelect('story', i, 'title'); else skipAccelerated(i); return; }   // 崩溃恢复
   startStory(i);
@@ -243,8 +258,22 @@ const story = new window.StoryEngine({
   els:{ root:stageEl, dialog:$('dialog'), name:$('dlgName'), text:$('dlgText'), card:$('chapterCard'), btnAuto:$('btnAuto'), btnSkip:$('btnSkipRead') },
   fx, settings:() => settings, playerName, read, saveRead:() => S.saveRead(read), toast, onPlay:(i) => openSelect('story', i, 'story'),
   flags:() => storyFlags, saveFlags:() => S.saveStoryFlags(run.runId, storyFlags),
-  choice:showChoices, onReplayEnd:() => { Au.voice(null); openPage('archive'); toast('回放结束'); }
+  choice:showChoices, onReplayEnd:() => { Au.voice(null); openPage('archive'); toast('回放结束'); },
+  onDay:setStoryDay, onInterlude:playInterlude, onBg:(id) => { if (story.stage && story.stage.ending && A.SCENES[id]) $('storyPlace').textContent = A.SCENES[id].label.replace(/ · /g, '　'); }, onEnd:(st) => { if (st.ending) showEnding({ page:true }); }
 });
+/** 顶栏的日子与地点：正式剧本里一章会跨越多天（结局里不显示「还剩」） */
+function setStoryDay(n, place){
+  const ending = !!(story.stage && story.stage.ending);
+  $('storyDay').textContent = `第 ${n} 天`; tide($('storyTide'), n); $('storyLeft').textContent = ending ? '' : `还剩 ${Math.max(0, 121 - n)} 天`;
+  if (place) $('storyPlace').textContent = place.replace(/ · /g, '　');
+}
+/** 周目开始时选择主人公的性别：男性 = 恋人线，女性 = 闺蜜线。存在剧情变量里（只影响对白，不影响结局），周目内不变 */
+function chooseRoute(then){
+  const pick = (r) => { storyFlags.route = r; S.saveStoryFlags(run.runId, storyFlags); closeModal(); setTimeout(then, 160); };
+  modal({ title:'这一周目的你', cls:'route-modal', closeable:false,
+    body:'<p>主人公的性别会决定你和汐的关系：选择男性时，你们会成为恋人；选择女性时，你们会成为挚友。</p><p class="fineprint">这一周目内不会改变，开始新的周目时可以重新选择。两种选择都不影响结局。</p>',
+    actions:[{ text:'男性 · 恋人', kind:'primary', action:() => pick('m') }, { text:'女性 · 挚友', kind:'primary', action:() => pick('f') }] });
+}
 /** 剧情选项：按钮列表，键盘 ↑ ↓ / 手柄十字键移动，Enter / A 确认 */
 function showChoices(options, done){
   const box = $('choices'); box.replaceChildren(); box.hidden = false; $('dialog').classList.add('idle');
@@ -267,12 +296,21 @@ $('choices').addEventListener('keydown', e => {
   items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); Au.sfx('move');
 });
 function startStory(i){
+  if (!storyFlags.route){ chooseRoute(() => startStory(i)); return; }
   closeModal(); Au.preview(null); Au.bgm(null);   // 剧情的 BGM 由脚本的 {t:'bgm'} 事件决定
   const s = stages[i];
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
   $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
   $('choices').hidden = true; fx.scene(s.scene); accent(s); show('story'); story.start(s, i);
+}
+function startEndingStory(k){
+  const e = D.endings[k], key = k === 'HAPPY' ? 'ending-happy' : 'ending-bad', info = D.scenes[key] || {}, last = stages[stages.length - 1];
+  const st = { id:key, ending:k, chapter:k === 'HAPPY' ? 'Happy End' : 'Bad End', title:e.title, day:120, place:info.place || '', scene:e.scene, story:D.endingStory[k] };
+  closeModal(); Au.preview(null); Au.bgm(null); story.stage = st;
+  $('storyChapter').textContent = st.chapter; setStoryDay(120, st.place);
+  $('ccDay').textContent = st.chapter; $('ccChapter').textContent = t('尾声'); $('ccTitle').textContent = st.title;
+  $('choices').hidden = true; fx.scene(st.scene); accent(last); show('story'); story.start(st, stages.length);
 }
 /** 档案 → 剧情回放：不影响周目、已读记录与剧情变量 */
 function replayStory(i){
@@ -412,12 +450,12 @@ function skipAccelerated(i){
 function startPlay(p){
   closeModal(); Au.preview(null); fx.amb(null); fx.bgm(null);
   if (p.mode === 'story' && run.completed) return;
-  const s = stages[p.index];
-  play = { ...p, chart:chartOf(p.index, p.diff) };
+  const il = p.mode === 'interlude', s = il ? D.interludes[p.no] : stages[p.index];
+  play = { ...p, chart:il ? D.interludeChart(p.no, p.diff) : chartOf(p.index, p.diff) };
   if (p.mode === 'story' && DEV_AUTOPLAY && !run.modifiedChart){ run.modifiedChart = true; save(); }
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
-  $('phTitle').textContent = s.title; $('phChapter').innerHTML = `<span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span><span>${esc(p.mode === 'free' ? '自由演奏' : s.chapter)}</span>`;
-  $('phJacket').innerHTML = A.jacketMarkup(s, p.index, false); accent(s);
+  $('phTitle').textContent = s.title; $('phChapter').innerHTML = `<span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span><span>${esc(p.mode === 'free' ? '自由演奏' : il ? `${t('插曲')} · ${t(s.chapter)}` : s.chapter)}</span>`;
+  $('phJacket').innerHTML = A.jacketMarkup(stages[p.index], p.index, false); accent(stages[p.index]);
   $('phMode').hidden = !p.accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
@@ -447,9 +485,28 @@ function recordBest(result){
 }
 function onPlayComplete(result){
   const p = play;
+  if (p.mode === 'interlude'){ showInterludeResult(result); return; }
   if (p.mode === 'free'){ const nb = result.clear ? recordBest(result) : null; showResult({ free:true, fail:!result.clear, stageIndex:p.index, result, newBest:nb }); return; }
   if (!result.clear){ R.addAttemptTime(run, result.durationMs); retryCount++; save(); showResult({ fail:true, stageIndex:p.index, result }); return; }
   finishStage({ ...result, durationMs:result.durationMs + (run.pendingAttemptMs || 0), retryCount, chartHash:R.chartHash(p.chart), difficultyId:p.diff }, { index:p.index, diff:p.diff, played:true, newBest:recordBest(result) });
+}
+/** 插曲：剧情中选择「一起弹」时演奏，结束后回到剧情原处。成绩只记个人最佳，不进周目与排行榜 */
+let interludeDone = null;
+function playInterlude(no, done){
+  const d = D.interludes[no]; if (!d){ done(); return; }
+  interludeDone = done;
+  startPlay({ mode:'interlude', no, index:Math.max(0, stages.findIndex(s => s.id === d.stage)), diff:settings.difficulty || 'normal' });
+}
+function showInterludeResult(result){
+  const d = D.interludes[play.no];
+  if (result.clear){ S.recordBest(best, d.id, play.diff, result); S.saveBest(best); checkAchievements(); }
+  modal({ title:d.title, cls:'interlude-modal', closeable:false,
+    body:`<p class="il-score"><b>${score7(result.score)}</b><span>${gradeOf(result.score)}</span></p><p class="fineprint">插曲不影响周目与结局。</p>`,
+    actions:[{ text:'再来一次', kind:'ghost', action:() => { closeModal(); startPlay(play); } }, { text:'继续故事', kind:'primary', action:finishInterlude }] });
+}
+function finishInterlude(){
+  closeModal(); engine.stop(); const done = interludeDone; interludeDone = null;
+  accent(stages[play.index]); show('story'); done && done();
 }
 let resumeTimer = 0;
 function pauseMenu(){
@@ -457,11 +514,12 @@ function pauseMenu(){
   clearInterval(resumeTimer); engine.pause(); $('phCount').textContent = '';
   const p = play;
   const leave = (fn) => { closeModal(); const ms = engine.abort(); if (p.mode === 'story'){ R.addAttemptTime(run, ms); retryCount++; save(); } fn(); };
-  const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
+  const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1], il = p.mode === 'interlude', song = il ? D.interludes[p.no] : stages[p.index];
   modal({ title:'暂停', closeable:false, cls:'pause-modal',
-    body:`<p class="pz-song"><b>${esc(stages[p.index].title)}</b><span class="res-diff d-${d.id}">${esc(d.label)} ${D.level(p.index, p.diff)}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>
+    body:`<p class="pz-song"><b>${esc(song.title)}</b><span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span></p><p>暂停期间不计时。</p>${p.mode === 'story' ? '<p class="fineprint">重新开始或返回选曲时，已经演奏的时间会计入这一首的有效用时。</p>' : ''}<div class="pz-vol">${[['volMusic', '乐曲'], ['volSfx', '音效']].map(([k, n]) => `<label><span>${esc(t(n))}</span><input type="range" min="0" max="1" step="0.05" data-vol="${k}" value="${settings[k]}"><output>${Math.round(settings[k] * 100)}%</output></label>`).join('')}</div>
       <div class="pz-offset"><span>${esc(t('判定偏移'))}</span><button type="button" class="pz-step" data-step="-5" aria-label="${esc(t('判定更早 5 ms'))}">−</button><output id="pzOffset">${fmtOffset(settings.offsetMs)}</output><button type="button" class="pz-step" data-step="5" aria-label="${esc(t('判定更晚 5 ms'))}">+</button><small>${esc(t('正值让判定更晚，继续演奏后生效'))}</small></div>`,
-    actions:[{ text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) }, { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
+    actions:[il ? { text:'回到剧情', kind:'ghost', action:() => leave(finishInterlude) } : { text:'返回选曲', kind:'ghost', action:() => leave(() => openSelect(p.mode, p.index)) },
+      { text:'重新开始', kind:'ghost', action:() => leave(() => startPlay(p)) }, { text:'继续演奏', kind:'primary', action:resumePlay }] });
   $('modalBody').querySelectorAll('[data-vol]').forEach(r => { r.oninput = () => { settings[r.dataset.vol] = Number(r.value); S.saveSettings(settings); applySettings(); r.nextElementSibling.textContent = `${Math.round(r.value * 100)}%`; }; });
   // 判定偏移：与设置页同一个值（−150…150 ms，步长 5）。引擎每次判定时读取，继续演奏后的下一个音符起生效；成绩照常计算
   $('modalBody').querySelectorAll('.pz-step').forEach(b => { b.onclick = () => {
@@ -549,7 +607,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
       return `<li class="${cls}"><i></i><span>${esc(x.chapter)}</span></li>`; }).join('')}</ol>`;
   }
   // 汐的一句话：只是演出，不读取也不改变周目状态
-  const re = D.reactions[fail ? 'fail' : skipped ? 'skip' : grade] || D.reactions.B;
+  const re = D.reaction(stageIndex, fail ? 'fail' : skipped ? 'skip' : grade);
   fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`;
   const actions = $('resActions'); actions.replaceChildren();
   const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}${kind === 'primary' ? ' cta' : ''}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
@@ -586,8 +644,10 @@ function rollNum(el, to, delayMs, durMs, fmt, onLand){
 // =====================================================================
 // 结局
 // =====================================================================
-function showEnding(){
+/** 结局：正式剧本先播放一段结局剧情（{t:'end'} 结束后回到这里显示结局画面）；从标题「继续」时直接显示结局画面 */
+function showEnding(opts = {}){
   if (!run.completed || !run.ending){ renderTitle(); return; }
+  if (!opts.page && D.endingStory && D.endingStory[run.ending]){ startEndingStory(run.ending); return; }
   const e = D.endings[run.ending], happy = run.ending === 'HAPPY';
   story.stop(); fx.sprite(null); fx.cam({ ms:0 }); fx.scene(e.scene); fx.cg(happy ? 'ending_happy' : 'ending_bad'); fx.amb(happy ? 'sea' : null); fx.bgm(happy ? 'spring' : 'silence');
   stageEl.classList.remove('ending-happy', 'ending-bad'); stageEl.classList.add(happy ? 'ending-happy' : 'ending-bad');

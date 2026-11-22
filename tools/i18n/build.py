@@ -22,10 +22,15 @@ def write(lang, mapping):
     print(f'{lang}: {len(mapping)} 条')
 write('en', {zh: v[0] for zh, v in seen.items()})
 write('ja', {zh: v[1] for zh, v in seen.items()})
+# 正式剧本的文本（tools/story/convert.cjs 生成的清单）：繁体中文自动转换；英文 / 日文等翻译稿到位后再加
+script = []
+try:
+    with open(os.path.join(os.path.dirname(__file__), 'script_texts.json'), encoding='utf-8') as f: script = [x for x in json.load(f) if x not in seen]
+except FileNotFoundError: pass
 try:
     from opencc import OpenCC
     cc = OpenCC('s2twp'); tw = {}
-    for zh in seen:
+    for zh in list(seen) + script:
         v = cc.convert(zh)
         for a, b in ZH_TW_FIX.items(): v = v.replace(cc.convert(a), b)
         v = re.sub(r'\{(\w+)\}', lambda m: '{' + m.group(1) + '}', v)

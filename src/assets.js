@@ -146,8 +146,15 @@ const SCENES = {
   'station-dusk':{ label:'海滨车站 · 傍晚', tone:'dark' }, 'record-shop':{ label:'唱片店 · 午后', tone:'light' }, 'hospital-rain':{ label:'医院走廊 · 雨', tone:'light' },
   'summer-night':{ label:'海边步道 · 夏夜', tone:'dark' }, 'stage-finale':{ label:'Live House · 终演', tone:'dark' }, 'seaside-spring':{ label:'海边 · 春天', tone:'light' }, 'empty-room':{ label:'病房 · 黄昏', tone:'dark' }
 };
+// 正式剧本新增的场景：正式背景到位前，用最接近的现有背景占位（docs/ASSET_TODO.md）
+const SCENE_STANDIN = { 'train-dusk':'station-dusk', 'station-piano':'station-dusk', 'street-day':'record-shop', 'seaside-day':'seaside-spring',
+  'shio-room':'record-shop', 'hospital-room':'hospital-rain', 'hospital-roof':'hospital-rain', 'backstage':'stage-finale' };
+Object.assign(SCENES, { 'train-dusk':{ label:'电车车厢 · 黄昏', tone:'dark' }, 'station-piano':{ label:'车站的旧钢琴', tone:'dark' }, 'street-day':{ label:'商店街 · 白天', tone:'light' },
+  'seaside-day':{ label:'海边 · 白天', tone:'light' }, 'shio-room':{ label:'汐的房间', tone:'light' }, 'hospital-room':{ label:'病房', tone:'light' },
+  'hospital-roof':{ label:'医院天台', tone:'light' }, 'backstage':{ label:'Live House 后台', tone:'dark' } });
 const sceneCache = {};
 function sceneMarkup(id){
+  if (SCENE_STANDIN[id] && !firstExisting([`assets/bg/bg_${id}.webp`, `assets/bg/bg_${id}.jpg`])) id = SCENE_STANDIN[id];
   const base = id.replace(/^title-.*/, 'title');
   const img = firstExisting([`assets/bg/bg_${id}.webp`, `assets/bg/bg_${id}.jpg`, `assets/bg/bg_${base}.webp`, `assets/bg/bg_${base}.jpg`]);
   if (img) return `<div class="scene-img" style="background-image:url('${img}')"></div>`;
@@ -195,8 +202,12 @@ function resolveSprite(outfit, pose, expr){
   // 最后：这套服装里情绪最中性的一张
   for (const e of ['neutral', 'smile', 'listening', 'shy', 'sadsmile', 'determined', 'laugh', 'sad', 'tired', 'teary'])
     for (const p of poses){ const f = spriteFile(outfit, p, e); if (f) return f; }
-  return [...manifest].find(x => x.startsWith(`assets/characters/shio/shio_${outfit}_`) && /_[a-z]+\.png$/.test(x) && !x.includes('_base') && !x.includes('_face_')) || null;
+  const any = [...manifest].find(x => x.startsWith(`assets/characters/shio/shio_${outfit}_`) && /_[a-z]+\.png$/.test(x) && !x.includes('_base') && !x.includes('_face_'));
+  if (any) return any;
+  // 这套服装还没有任何正式立绘：用最接近的服装代替（病号服 + 开衫 → 日常服），不混入 SVG Rig
+  return OUTFIT_STANDIN[outfit] ? resolveSprite(OUTFIT_STANDIN[outfit], pose, expr) : null;
 }
+const OUTFIT_STANDIN = { hospital:'casual' };
 function spriteMarkup(spec){
   const dir = 'assets/characters/shio/', { outfit = 'casual', pose = 'stand', expr = 'neutral' } = spec;
   const base = `${dir}shio_${outfit}_${pose}_base.png`, face = `${dir}shio_${pose}_face_${expr}.png`;
@@ -214,7 +225,20 @@ function renderSprite(container, spec, opts){
 }
 const cgPath = (id) => firstExisting([`assets/cg/cg_${id}.webp`, `assets/cg/cg_${id}.jpg`]);
 
-root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
+// ---------- 配角：黑色人影（占位，正式立绘到位前使用；只有轮廓，用名字和台词区分） ----------
+// 店长陈砚舟：肩宽、短发、开衫；主治医生林知衡：修长、长外套；汐的母亲许静禾：齐肩短发、肩线柔和
+const NPC_SHAPES = {
+  chen:{ head:'M146 70 Q150 18 205 16 Q262 18 262 78 Q266 128 236 160 Q206 184 176 160 Q146 132 146 70 Z', body:'M70 300 Q86 236 160 214 L176 178 L234 178 L248 214 Q326 236 338 300 L350 560 Q356 740 340 900 L64 900 Q50 740 58 560 Z' },
+  lin:{ head:'M156 76 Q158 24 206 20 Q254 22 256 80 Q258 132 230 162 Q206 182 182 162 Q154 134 156 76 Z', body:'M96 292 Q108 232 168 212 L184 178 L228 178 L244 212 Q304 232 316 292 L330 560 L362 900 L50 900 L82 560 Z' },
+  xu:{ head:'M136 92 Q132 22 206 18 Q280 22 276 94 Q280 170 252 196 L240 160 Q206 188 172 160 L160 196 Q132 170 136 92 Z', body:'M102 310 Q114 244 170 222 L184 184 L228 184 L242 222 Q298 244 310 310 L320 560 Q330 740 316 900 L96 900 Q82 740 92 560 Z' }
+};
+function npcMarkup(id){
+  const sh = NPC_SHAPES[id]; if (!sh) return '';
+  return `<svg viewBox="0 0 410 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="npcg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".55" stop-color="#0b0f19"/><stop offset="1" stop-color="#07090f" stop-opacity=".2"/></linearGradient></defs>` +
+    `<g fill="url(#npcg-${id})"><path d="${sh.body}"/><path d="${sh.head}"/></g></svg>`;
+}
+
+root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, npcMarkup, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
   logoPath:() => firstExisting(['assets/logo/shio-logo.png', 'assets/logo/shio-logo.webp']),
   get EXPRESSIONS(){ return root.ShioCharacter.EXPRESSIONS; }, get POSES(){ return root.ShioCharacter.POSES; }, get OUTFITS(){ return root.ShioCharacter.OUTFITS; } };
 })(typeof window !== 'undefined' ? window : globalThis);
