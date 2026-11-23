@@ -30,15 +30,9 @@ jobs:
           pip install python-docx==1.2.0
           git worktree add "$RUNNER_TEMP/tag" "$TAG"
           python3 tools/story/export_docx.py "$TAG" "docs/releases/ShioLastMelody-${TAG}-script.docx" --src "$RUNNER_TEMP/tag/story-drafts"
-      - name: 发布说明
-        id: notes
-        shell: bash
+      # 只上传附件、更新说明文字：不用 softprops/action-gh-release，它更新已有 Release 时会带上当前分支作为目标提交，被 GitHub 拒绝
+      - name: 附到 Release
         run: |
-          f="docs/releases/${TAG}.md"
-          if [ -f "$f" ]; then echo "path=$f" >> "$GITHUB_OUTPUT"; fi
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.TAG }}
-          body_path: ${{ steps.notes.outputs.path }}
-          fail_on_unmatched_files: true
-          files: docs/releases/ShioLastMelody-${{ env.TAG }}-script.docx
+          gh release upload "$TAG" "docs/releases/ShioLastMelody-${TAG}-script.docx" --clobber --repo "$GITHUB_REPOSITORY"
+          if [ -f "docs/releases/${TAG}.md" ]; then gh release edit "$TAG" --notes-file "docs/releases/${TAG}.md" --repo "$GITHUB_REPOSITORY"; fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
