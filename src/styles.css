@@ -797,7 +797,7 @@ select option{background:#151d29;color:var(--c-fg)}
 .choices.picked .chosen::after{opacity:1}
 .choices.picked::before{opacity:0;transition:opacity .28s ease-in}
 .replays{display:flex;flex-wrap:wrap;gap:.4em 1.2em;margin-bottom:1em}
-.cg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
+.cg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}   /* 3 列：8 格（含闺蜜线结局 CG）在 1366×768 下也放得进一屏 */
 .cg-thumb{margin:0}
 .cg-thumb img,.cg-missing{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:1px solid var(--c-line)}
 .cg-missing{display:flex;align-items:center;justify-content:center;color:var(--c-fg-3);font-size:.8em;background:rgba(244,246,248,.04)}
