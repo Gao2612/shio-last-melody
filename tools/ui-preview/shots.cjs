@@ -38,6 +38,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const adv = async n => { for (let i = 0; i < n; i++){ await p.keyboard.press('Enter'); await sleep(500); } };
     await p.evaluate(() => { const r = window.__dev.run; r.results = []; r.currentStage = 0; window.__dev.startStory(0); }); await sleep(3800);
     await adv(2); await sleep(1500); await shot('s1_story');
+    { const b = await p.evaluate(() => { const r = document.getElementById('btnSkipRead').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.mouse.move(b[0], b[1]); await sleep(400); await shot('s1b_hud_hover'); await p.mouse.move(5, 5); }
     await p.keyboard.press('l'); await sleep(600); await shot('s2_log'); await p.keyboard.press('Escape'); await sleep(400);
     await p.evaluate(() => window.__dev.showChoices(['我会去听你的演出。', '先别想那么多，把今天过完。', '……'], () => {})); await sleep(900); await shot('s3_choices');
     await p.keyboard.press('ArrowDown'); await sleep(200); await shot('s3b_choices_focus'); await p.keyboard.press('2'); await sleep(300);

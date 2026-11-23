@@ -61,11 +61,11 @@
         <div class="hw-days"><span id="storyDay"></span><div class="tide story-tide" id="storyTide"></div><span class="hw-left" id="storyLeft"></span></div>
       </div>
       <div class="hud-actions">
-        <button class="hud-btn" id="btnLog" title="文本记录（L）">记录</button>
-        <button class="hud-btn" id="btnAuto" title="自动播放（A）">自动</button>
-        <button class="hud-btn" id="btnSkipRead" title="只跳过已读文本，不会跳过任何演奏（按住 Ctrl）">已读快进</button>
-        <button class="hud-btn" id="btnHide" title="隐藏界面（H / 右键）">隐藏</button>
-        <button class="hud-btn" id="btnStoryMenu" title="菜单（Esc）">菜单</button>
+        <button class="hud-btn" id="btnLog" aria-label="文本记录（L）"><svg class="hud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19v-3.5H4z"/><path d="M8 9h8M8 12h5"/></svg><span class="hud-tip">记录<kbd>L</kbd></span></button>
+        <button class="hud-btn" id="btnAuto" aria-label="自动播放（A）"><svg class="hud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg><span class="hud-tip">自动<kbd>A</kbd></span></button>
+        <button class="hud-btn" id="btnSkipRead" aria-label="只跳过已读文本，不会跳过任何演奏（按住 Ctrl）"><svg class="hud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5v11l7-5.5zM12.5 6.5v11l7-5.5z"/></svg><span class="hud-tip">已读快进<kbd>Ctrl</kbd></span></button>
+        <button class="hud-btn" id="btnHide" aria-label="隐藏界面（H / 右键）"><svg class="hud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 19.5l15-15"/></svg><span class="hud-tip">隐藏<kbd>H</kbd></span></button>
+        <button class="hud-btn" id="btnStoryMenu" aria-label="菜单（Esc）"><svg class="hud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span class="hud-tip">菜单<kbd>Esc</kbd></span></button>
       </div>
     </header>
     <div class="choices ui" id="choices" role="menu" aria-label="选项" hidden></div>
