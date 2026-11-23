@@ -12,6 +12,7 @@
 | 2026-11-23 00:03 | 0:00 组 | 剧情（正式剧本接入后第一次）：配角人影、录音段落、路线选择、对白、文本记录、章节卡 | Firewatch、Gone Home、Ace Attorney、Game Developer 的字幕实践（详见下方） | 录音段落：标记移到名字旁、中日文不再用假斜体、在场人影退后（`891f416`） | 1 条（P8 换日时的日期 / 地点字幕） |
 | 2026-11-23 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停；插曲的演奏 / 暂停 / 结果（第一次截图检查） | Deemo、Sayonara Wild Hearts、Melatonin、Xbox 无障碍指南 102（详见下方） | 插曲结果写出新纪录 / 个人最佳、插曲暂停的说明更正（`9b4df16`） | 无 |
 | 2026-11-23 12:03 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure）、结局画面（两条线的 Happy End、Bad End、结局剧情到结局页的过渡） | Spiritfarer、Cytus II、To the Moon、「游戏结束画面」的设计讨论（详见下方） | 结局页再次打开时淡入顺序正确、英文结局台词的引号与字距（`e969a99`） | 1 条（P9 Happy End 的文字压在 CG 人物脸上） |
+| 2026-11-23 18:03 | 18:00 组 | 整页（设置 / 章节 / 排行榜 / 档案）、弹层、跨画面一致性、当天回顾 | Xbox 无障碍指南 112、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性（详见下方） | 档案的 CG 格改为 3 列，8 格放得进一屏（`382343f`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -181,6 +182,22 @@
 - **新方案**：P9（见 `PROPOSALS.md`）。
 - **下次建议**：18:00 回顾：今天四轮的改动放在一起看一致性；P8、P9 等先生决定。
 
+### 2026-11-23 18:03 · 整页、弹层与当天回顾
+
+- **参考**（只用了搜索结果的文字说明；没有网站被挡）：
+  - Xbox 无障碍指南 112：分页切换键统一，焦点到最后一项后回到第一项。<https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/112>
+  - BugNet《How to design a good options menu》：设置尽量即时生效、即时预览（我们的设置预览已经这样做）。<https://bugnet.io/blog/how-to-design-a-good-options-menu>
+  - Game Developer 设置清单：开始游戏前就能进设置、鼠标和手柄都能用、暂停里能改设置（我们都有）。<https://gamedeveloper.com/design/create-better-game-settings-options-handy-checklist->
+  - Indieklem《How to keep your interface consistent》：同一种按钮形状、图标风格、大小统一。<https://indieklem.substack.com/p/7-how-to-keep-your-interface-consistent>
+- **发现**：
+  1. 档案的 CG 格：加入闺蜜线结局 CG 后变成 8 格，2 列时最后一行掉出一屏（1920×1080 与 1366×768 都是）。
+  2. 当天回顾：剧情顶栏改成图标后，整页的「‹ 返回」仍是文字按钮——整页空间充足、只有一个按钮，文字更清楚，保持不变；演奏的暂停键本来就是图标，与剧情顶栏一致。
+  3. 设置、章节、排行榜在两种分辨率下没有问题；英文下「缺失」的只有还没翻译的剧本文字（已知）。
+- **改动**（`382343f`）：CG 格改为 3 列，8 格三行放得下，下面的「曲目记录 / 足迹」露出标题，提示还能往下滚。
+- **当天回顾**：今天的改动——录音段落；插曲结果；结局页（后来改为片尾滚动，P9）；换日字幕（P8）；人影比例、说话人高亮与上跳；剧情立绘留白与三分法站位；顶栏图标；Bad End 背景；手机消息画面示例（P10，待确认）。
+- **验证**：106 个测试通过；对比图 `docs/ui-iterations/2026-11-23/1800_archive_cg_grid.jpg`（左改前，右改后）。
+- **下次建议**：0:00 剧情组：检查站位移动与说话人上跳在真实剧情里的节奏（配角频繁进出的场景，如 2-3）。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -193,3 +210,4 @@
 - 2026-11-23：Firewatch（看不见的说话人）、Gone Home（录音日记字幕）、Ace Attorney（日期与地点开场）、Game Developer 字幕实践（通行做法）
 - 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
 - 2026-11-23：Spiritfarer（告别的节奏）、Cytus II（结算里角色按评级说话）、To the Moon（片尾后的收尾）、游戏结束画面的设计讨论（通行做法）
+- 2026-11-23：Xbox 无障碍指南 112（分页与焦点）、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性
