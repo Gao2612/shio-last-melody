@@ -88,9 +88,10 @@ function presence(name){
 }
 function show(name){
   screen = name; stageEl.dataset.screen = name; presence(name);
-  if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
+  if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording', 'daycap'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
   if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');
+  if (name !== 'ending' && endRoll) finishEndRoll(false);   // 离开结局页时结束滚动：从排行榜回来时按钮仍在
 }
 
 // =====================================================================
@@ -267,11 +268,21 @@ const story = new window.StoryEngine({
   choice:showChoices, onReplayEnd:() => { Au.voice(null); openPage('archive'); toast('回放结束'); },
   onDay:setStoryDay, onInterlude:playInterlude, onBg:(id) => { if (story.stage && story.stage.ending && A.SCENES[id]) $('storyPlace').textContent = A.SCENES[id].label.replace(/ · /g, '　'); }, onEnd:(st) => { if (st.ending) showEnding({ page:true }); }
 });
-/** 顶栏的日子与地点：正式剧本里一章会跨越多天（结局里不显示「还剩」） */
-function setStoryDay(n, place){
-  const ending = !!(story.stage && story.stage.ending);
+/** 顶栏的日子与地点：正式剧本里一章会跨越多天（结局里不显示「还剩」）。
+ *  换日发生在场景之间的黑场里时，画面中央打出一行「第 N 天 / 地点」，剧情停 DAY_HOLD 毫秒（P8）。
+ *  章节开头由章节卡显示日期；结局、已读快进时不打字幕。返回剧情需要停留的毫秒数 */
+const DAY_HOLD = 1900;
+let storyDayNow = 0, dayCaptionTimer = 0;
+function setStoryDay(n, place, fast){
+  const ending = !!(story.stage && story.stage.ending), changed = n !== storyDayNow; storyDayNow = n;
   $('storyDay').textContent = `第 ${n} 天`; tide($('storyTide'), n); $('storyLeft').textContent = ending ? '' : `还剩 ${Math.max(0, 121 - n)} 天`;
   if (place) $('storyPlace').textContent = place.replace(/ · /g, '　');
+  if (!changed || ending || fast || $('blackout').style.opacity !== '1') return 0;
+  $('dcDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(n)}天` : `第 ${n} 天`;
+  $('dcPlace').textContent = place ? place.replace(/ · /g, '　') : '';
+  const c = $('dayCaption'); clearTimeout(dayCaptionTimer); c.classList.add('on'); stageEl.classList.add('daycap');   // 字幕期间收起对白框与顶栏
+  dayCaptionTimer = setTimeout(() => { c.classList.remove('on'); stageEl.classList.remove('daycap'); }, DAY_HOLD - 480);
+  return DAY_HOLD;
 }
 /** 周目开始时选择主人公的性别：男性 = 恋人线，女性 = 闺蜜线。存在剧情变量里（只影响对白，不影响结局），周目内不变 */
 function chooseRoute(then){
@@ -662,19 +673,44 @@ function showEnding(opts = {}){
   stageEl.classList.remove('ending-happy', 'ending-bad'); stageEl.classList.add(happy ? 'ending-happy' : 'ending-bad');
   $('endEyebrow').textContent = e.en; $('endTitle').textContent = e.title;
   const box = $('endLines'); box.replaceChildren();
-  const step = settings.reduceEffects ? .3 : 1.6;
-  e.lines.forEach((l, k) => { const p = document.createElement('p'); if (typeof l === 'string') p.textContent = l; else { p.className = 'voice'; p.textContent = l.text; } p.style.animationDelay = `${.6 + k * step}s`; box.append(p); });
-  const t = .6 + e.lines.length * step;
-  const tag = $('endTagline'), stats = $('endStats'), actions = $('endActions');
-  // 这三块是固定元素：第二次打开结局页（例如回到标题后按「继续」）时淡入动画不会自己重播，会在台词之前就出现
-  for (const el of [tag, stats, actions]){ el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-  tag.textContent = e.tagline; tag.style.animationDelay = `${t}s`;
-  stats.innerHTML = `<div><small>总有效用时</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速的曲目</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div>`;
-  stats.style.animationDelay = `${t + .8}s`;
-  actions.replaceChildren(); actions.style.animationDelay = `${t + 1.2}s`;
+  e.lines.forEach(l => { const p = document.createElement('p'); if (typeof l === 'string') p.textContent = l; else { p.className = 'voice'; p.textContent = l.text; } box.append(p); });
+  $('endTagline').textContent = e.tagline;
+  $('endStats').innerHTML = `<div><small>总有效用时</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速的曲目</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div>`;
+  const actions = $('endActions'); actions.replaceChildren();
   [['回到标题', 'text', renderTitle], ['排行榜', 'text', () => openPage('rank', 'ending')], ['开始新的周目', 'primary', confirmNewRun]].forEach(([txt, kind, fn]) => { const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = txt; b.onclick = fn; actions.append(b); });
-  show('ending');
+  show('ending'); startEndRoll();
 }
+
+/** 结局页的片尾滚动（P9）：CG 先单独停 ROLL_DELAY，标题、汐的话与署名从下往上匀速滚过，滚完后底部出现结尾一句、统计与按钮。
+ *  按 Enter / 空格 / Esc、点击画面或「跳过」都直接到最后；低演出模式不滚动（文字静止在上半部分，按钮立即出现） */
+const ROLL_DELAY = 2400, ROLL_SPEED = .07;   // 速度：每秒滚过画面高度的 7%
+let endRoll = null, endRollAt = 0, endRollRaf = 0;
+function startEndRoll(){
+  if (endRoll){ endRoll.onfinish = null; endRoll.cancel(); endRoll = null; }
+  cancelAnimationFrame(endRollRaf); stageEl.classList.remove('roll-done');
+  const inner = $('endRollInner');
+  if (settings.reduceEffects){ inner.style.transform = ''; finishEndRoll(); return; }
+  const H = $('endRoll').clientHeight; inner.style.transform = `translateY(${H}px)`;   // 先放到可见区域正下方：CG 单独停留时一个字也不露出
+  endRollAt = performance.now();
+  // 下一帧再量高度：界面文字在插入后才换成译文（英文标题会换行，比中文高）
+  endRollRaf = requestAnimationFrame(() => {
+    if (screen !== 'ending') return;
+    const h = inner.offsetHeight;
+    endRoll = inner.animate([{ transform:`translateY(${H}px)` }, { transform:'translateY(-100%)' }],
+      { duration:(H + h) / (stageEl.clientHeight * ROLL_SPEED) * 1000, delay:Math.max(0, ROLL_DELAY - (performance.now() - endRollAt)), easing:'linear', fill:'both' });
+    endRoll.onfinish = () => finishEndRoll();
+  });
+}
+/** 滚完或跳过：底部出现结尾一句、统计与按钮。跳过时滚动的文字先淡出（CSS），再归位到最后 */
+function finishEndRoll(focus = true){
+  cancelAnimationFrame(endRollRaf);
+  const a = endRoll; endRoll = null;
+  if (a){ a.onfinish = null; setTimeout(() => a.finish(), 700); }
+  stageEl.classList.add('roll-done');
+  if (focus && screen === 'ending') $('endActions').querySelector('.btn.primary')?.focus({ preventScroll:true });
+}
+/** 刚进入结局页的一小段时间里不接受跳过：避免推进最后一句台词的那次按键（或长按）直接把片尾跳掉 */
+function skipEndRoll(){ if (endRoll && performance.now() - endRollAt > 700) finishEndRoll(); }
 
 // =====================================================================
 // 整页：章节 / 排行榜 / 档案 / 设置
@@ -906,6 +942,7 @@ $('btnSkipRead').onclick = () => story.setSkip(!story.skip);
 $('btnHide').onclick = () => story.setHidden(true);
 $('btnStoryMenu').onclick = storyMenu;
 $('btnPause').onclick = pauseMenu;
+$('endSkip').onclick = () => skipEndRoll(); document.querySelector('.screen[data-screen="ending"]').addEventListener('click', e => { if (endRoll && !e.target.closest('button')) skipEndRoll(); });
 $('selBack').onclick = backFromSelect; $('selPlay').onclick = startFromSelect; $('selAccel').onclick = askAccelerate;
 $('deckPrev').onclick = () => pick(sel.index - 1); $('deckNext').onclick = () => pick(sel.index + 1);
 $('btnCalibrate').onclick = calibrate; $('btnEditor').onclick = showEditor; $('btnWipe').onclick = confirmWipe;
@@ -930,6 +967,7 @@ window.addEventListener('keydown', e => {
     if (k === 'Escape'){ if (screen === 'play' && engine.paused) resumePlay(); else if (modalCloseable) closeModal(); }
     return;
   }
+  if (screen === 'ending' && endRoll){ if (!e.repeat && (k === 'Enter' || k === ' ' || k === 'Escape')){ e.preventDefault(); skipEndRoll(); } return; }
   if (screen === 'play'){ if (k === 'Escape' || k.toLowerCase() === 'p'){ e.preventDefault(); pauseMenu(); } return; }
   if (screen === 'story'){
     if (document.activeElement?.closest('#choices')) return;   // 选项按钮自己处理 Enter / 空格 / ↑ ↓

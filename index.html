@@ -54,6 +54,7 @@
 
   <!-- 剧情 -->
   <section class="screen" data-screen="story" aria-label="剧情">
+    <div class="day-caption" id="dayCaption" aria-hidden="true"><b id="dcDay"></b><span id="dcPlace"></span></div>
     <header class="hud-top ui">
       <div class="hud-where">
         <div class="hw-line"><b id="storyChapter"></b><span class="hw-place" id="storyPlace"></span></div>
@@ -157,14 +158,21 @@
 
   <!-- 结局 -->
   <section class="screen" data-screen="ending" aria-label="结局">
-    <div class="ending-wrap">
-      <div class="eyebrow" id="endEyebrow"></div>
-      <h1 id="endTitle"></h1>
-      <div class="end-lines" id="endLines"></div>
+    <!-- 片尾滚动：标题、汐的话与署名从下往上滚过；滚完后底部出现结尾一句、统计与按钮 -->
+    <div class="end-roll" id="endRoll">
+      <div class="ending-wrap" id="endRollInner">
+        <div class="eyebrow" id="endEyebrow"></div>
+        <h1 id="endTitle"></h1>
+        <div class="end-lines" id="endLines"></div>
+        <div class="end-credit"><b>SHIO · Last Melody</b><span>Shio Project</span><span>感谢游玩</span></div>
+      </div>
+    </div>
+    <div class="end-band">
       <div class="end-tagline" id="endTagline"></div>
       <div class="end-stats" id="endStats"></div>
       <div class="end-actions" id="endActions"></div>
     </div>
+    <button type="button" class="btn text end-skip" id="endSkip">跳过</button>
   </section>
 
   <!-- 章节 -->

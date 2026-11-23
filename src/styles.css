@@ -283,6 +283,16 @@ html:lang(en) .dialog.rec .dlg-text{font-style:italic}
 .dialog.done .dlg-next::after{animation:ripple 1.6s ease-out infinite}
 @keyframes ripple{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.2);opacity:0}}
 .stage.reduce-fx .dlg-next::after{animation:none}
+/* 换日字幕（P8）：场景之间的黑场里，画面中央的「第 N 天」与地点，下面一道潮线 */
+.day-caption{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);z-index:var(--z-hud);text-align:center;color:#eef1f4;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+.day-caption.on{opacity:1}
+.day-caption b{display:block;font-family:var(--f-display);font-size:2.3em;font-weight:600;letter-spacing:.42em;text-indent:.42em}
+.day-caption span{display:block;margin-top:1em;font-size:var(--fs-small);letter-spacing:.32em;text-indent:.32em;color:color-mix(in srgb,var(--tint) 80%,#fff)}
+.day-caption span:empty{display:none}
+.day-caption::after{content:"";display:block;width:6.5em;height:.46em;margin:1.2em auto 0;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.3em .46em repeat-x;mask:var(--wave) 0 50%/1.3em .46em repeat-x;opacity:.7}
+.stage.daycap .dialog,.stage.daycap .hud-top{opacity:0;transition:opacity .3s ease}
+.stage.reduce-fx .day-caption{transition:none}
+html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en) .day-caption span{letter-spacing:.1em;text-indent:.1em}
 .chapter-card{position:absolute;inset:0;z-index:var(--z-card);display:grid;place-items:center;background:var(--c-paper);color:var(--c-ink);opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
 .chapter-card.show{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
 .cc-inner{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:1.8em;font-family:var(--f-display)}
@@ -495,22 +505,48 @@ html:lang(en) .dialog.rec .dlg-text{font-style:italic}
 .stage.reduce-fx .play-seq *,.stage.reduce-fx .play-seq *::after{animation:none!important}
 .stage.reduce-fx .sel-info>*,.stage.reduce-fx .play-hud,.stage.reduce-fx .dlg-name,.stage.reduce-fx .ph-count,.stage.reduce-fx .modal-layer,.stage.reduce-fx .modal,.stage.reduce-fx .choices button,.stage.reduce-fx .choices::before{animation:none!important}
 
-/* ---------- 结局 ---------- */
-[data-screen="ending"]{display:grid;place-items:center}
-.stage[data-screen="ending"].ending-happy .scene-shade{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(250,247,246,.72))}
-.stage[data-screen="ending"].ending-bad .scene-shade{background:linear-gradient(180deg,rgba(10,14,22,.4),rgba(10,14,22,.82))}
-.ending-wrap{width:62%;text-align:center;color:var(--c-ink)}
+/* ---------- 结局：片尾滚动（P9） ---------- */
+/* CG 先单独停一会儿；标题、汐的话与署名从下往上滚过（上下边缘羽化），滚完后底部一条渐变里出现结尾一句、统计与按钮 */
+[data-screen="ending"]{display:block}
+.stage[data-screen="ending"].ending-happy .scene-shade{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(250,247,246,.3))}
+.stage[data-screen="ending"].ending-bad .scene-shade{background:linear-gradient(180deg,rgba(10,14,22,.3),rgba(10,14,22,.55))}
+.end-roll{position:absolute;left:0;right:0;top:0;bottom:22%;overflow:hidden;-webkit-mask:linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%)}
+.end-roll .ending-wrap{position:absolute;left:18%;right:18%;top:0;will-change:transform;transition:opacity .6s ease}
+.stage.roll-done:not(.reduce-fx) .end-roll .ending-wrap{opacity:0}   /* 跳过时滚动中的文字淡出 */
+.end-roll::before{content:"";position:absolute;inset:0 12%;opacity:1;transition:opacity 1.2s var(--ease)}   /* 滚动期间中间一列淡淡的晕染，文字经过深色的衣服、头发时也读得清；滚完淡出 */
+.ending-happy .end-roll::before{background:linear-gradient(90deg,rgba(250,247,246,0),rgba(250,247,246,.5) 28%,rgba(250,247,246,.5) 72%,rgba(250,247,246,0))}
+.ending-bad .end-roll::before{background:linear-gradient(90deg,rgba(10,14,22,0),rgba(10,14,22,.45) 28%,rgba(10,14,22,.45) 72%,rgba(10,14,22,0))}
+.stage.roll-done .end-roll::before{opacity:0}
+.ending-wrap{text-align:center;color:var(--c-ink)}
 .ending-bad .ending-wrap{color:#e9edf0}
-.ending-wrap .eyebrow{font-family:var(--f-num);font-style:italic;font-size:1.15em;color:inherit;opacity:.65}
-.ending-wrap h1{margin:.3em 0 .9em;font-family:var(--f-display);font-size:3.8em;letter-spacing:.24em;font-weight:600}
-.end-lines p{margin:.7em 0;font-family:var(--f-display);font-size:1.22em;line-height:1.85;letter-spacing:.06em;opacity:0;animation:reveal 1.4s var(--ease) both}
+.ending-happy .end-roll{text-shadow:0 0 .4em rgba(255,255,255,.95),0 0 1.2em rgba(255,255,255,.75)}
+.ending-bad .end-roll{text-shadow:0 0 .4em rgba(0,0,0,.85),0 0 1.2em rgba(0,0,0,.6)}
+.ending-wrap .eyebrow{font-family:var(--f-num);font-style:italic;font-size:1.15em;color:inherit;opacity:.7}
+.ending-wrap h1{margin:.3em 0 1.6em;font-family:var(--f-display);font-size:3.8em;letter-spacing:.24em;font-weight:600}
+.end-lines p{margin:1.6em 0;font-family:var(--f-display);font-size:1.22em;line-height:1.85;letter-spacing:.06em}
 .end-lines p.voice{font-size:1.4em}
 .end-lines p.voice::before{content:"「";opacity:.6}.end-lines p.voice::after{content:"」";opacity:.6}
-.end-tagline{margin-top:1.4em;font-family:var(--f-display);font-size:1.1em;letter-spacing:.3em;opacity:0;animation:reveal 1.6s var(--ease) both}
-.end-stats{display:flex;justify-content:center;gap:3.2em;margin-top:1.8em;font-size:var(--fs-small);opacity:0;animation:reveal 1s var(--ease) both}
+.end-credit{margin-top:7em;font-family:var(--f-display);font-size:.95em;letter-spacing:.3em;opacity:.8}
+.end-credit b{display:block;margin-bottom:1.1em;font-family:var(--f-num);font-style:italic;font-weight:400;font-size:1.35em;letter-spacing:.14em}
+.end-credit span{display:block;margin-top:.7em}
+.end-band{position:absolute;left:0;right:0;bottom:0;padding:5em 0 2.4em;text-align:center;color:var(--c-ink);opacity:0;visibility:hidden;transform:translateY(.8em);transition:opacity 1s var(--ease),transform 1s var(--ease),visibility 0s 1s}
+.ending-happy .end-band{background:linear-gradient(180deg,rgba(250,247,246,0),rgba(250,247,246,.82) 48%)}
+.ending-bad .end-band{color:#e9edf0;background:linear-gradient(180deg,rgba(10,14,22,0),rgba(10,14,22,.86) 48%)}
+.stage.roll-done .end-band{opacity:1;visibility:visible;transform:none;transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.end-tagline{font-family:var(--f-display);font-size:1.1em;letter-spacing:.3em}
+.end-stats{display:flex;justify-content:center;gap:3.2em;margin-top:1.3em;font-size:var(--fs-small)}
 .end-stats small{display:block;opacity:.65;letter-spacing:.08em}
 .end-stats b{font-family:var(--f-num);font-weight:400;font-size:1.6em;font-variant-numeric:tabular-nums}
-.end-actions{margin-top:1.8em;display:flex;justify-content:center;align-items:center;gap:2.2em;opacity:0;animation:reveal 1s var(--ease) both}
+.end-actions{margin-top:1.4em;display:flex;justify-content:center;align-items:center;gap:2.2em}
+.end-skip{position:absolute;right:4.5%;bottom:5%;font-size:var(--fs-small);transition:opacity .4s ease,visibility 0s}
+.ending-bad .end-skip{--fg:rgba(233,237,240,.7)}
+.stage.roll-done .end-skip{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+/* 低演出模式：不滚动，标题与台词静止在上半部分，按钮立即出现 */
+.stage.reduce-fx .end-roll{display:grid;align-items:center;-webkit-mask:none;mask:none}
+.stage.reduce-fx .end-roll .ending-wrap{position:static;margin:0 auto;width:62%;transform:none!important}
+.stage.reduce-fx .end-credit{display:none}
+.stage.reduce-fx .end-roll::before{display:none}
+.stage.reduce-fx .end-band{transition:none}
 .ending-happy .btn.primary{--hi:var(--c-sea-deep);--fg:var(--c-ink);text-shadow:none}
 .ending-happy .btn.text{--fg:var(--c-ink-2)}
 .ending-happy .btn.text:hover,.ending-happy .btn.text:focus-visible{--fg:var(--c-ink)}

@@ -52,6 +52,9 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const until = async n => { for (let k = 0; k < 90; k++){ if (await p.evaluate(() => window.__dev.story.i) > n) break; await p.keyboard.press('Enter'); await sleep(280); } await sleep(1900); };
     await p.evaluate(() => { const r = window.__dev.run; r.results = []; r.currentStage = 1; window.__dev.startStory(1); }); await sleep(2600);
     await until(10); await shot('s8_npc');
+    // 换日字幕（P8）：从这一章里第一次黑场转场开始走，黑场里出现「第 N 天 / 地点」
+    await p.evaluate(() => { const st = window.__dev.story, a = st.stage.story; st.i = a.findIndex((e, k) => k > 20 && e.t === 'fade' && e.to === 'black'); st.step(); }); await sleep(1500); await shot('s12_daycap');
+    await sleep(2200); await shot('s12b_after_daycap');
     await p.evaluate(() => { delete window.__dev.storyFlags.route; const r = window.__dev.run; r.results = []; r.currentStage = 0; window.__dev.startStory(0); }); await sleep(1200); await shot('s9_route');
     await p.evaluate(r => { window.__dev.storyFlags.route = r; window.__dev.closeModal(); }, process.env.ROUTE === 'f' ? 'f' : 'm'); await sleep(400);
     await p.evaluate(() => window.__dev.startEndingStory('BAD')); await sleep(2600);
@@ -66,15 +69,18 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => window.__dev.closeModal()); await sleep(300);
   }
   if (want('end')){
-    // 结局画面（两条路线的 Happy End、Bad End）与「结局剧情最后一句 → 结局画面」的过渡
+    // 结局画面（片尾滚动）：CG 单独停留、滚动中、按 Enter 跳到最后；两条路线的 Happy End、Bad End；结局剧情最后一句 → 结局画面
     const done = k => p.evaluate(k => { const r = window.__dev.run; r.completed = true; r.ending = k; r.fastStages = k === 'BAD' ? [2] : []; r.results = [0, 1, 2, 3, 4].map(i => ({ stageIndex:i, mode:k === 'BAD' && i === 2 ? 'ACCELERATED' : 'FULL', score:900000, durationMs:60000 })); }, k);
-    await done('HAPPY'); await p.evaluate(() => { window.__dev.storyFlags.route = 'm'; window.__dev.showEnding({ page:true }); }); await sleep(13000); await shot('e1_happy_m');
-    await p.evaluate(() => { window.__dev.storyFlags.route = 'f'; window.__dev.showEnding({ page:true }); }); await sleep(13000); await shot('e2_happy_f');
-    await done('BAD'); await p.evaluate(() => window.__dev.showEnding({ page:true })); await sleep(13000); await shot('e3_bad');
+    const page = async (n, ending, route) => {
+      await done(ending); await p.evaluate(r => { window.__dev.storyFlags.route = r; window.__dev.showEnding({ page:true }); }, route);
+      await sleep(1500); await shot(`${n}a_cg`); await sleep(8000); await shot(`${n}b_roll`);
+      await p.keyboard.press('Enter'); await sleep(1600); await shot(`${n}c_end`);
+    };
+    await page('e1_happy_m', 'HAPPY', 'm'); await page('e2_happy_f', 'HAPPY', 'f'); await page('e3_bad', 'BAD', 'm');
     await done('HAPPY'); await p.evaluate(() => { window.__dev.storyFlags.route = 'm'; window.__dev.startEndingStory('HAPPY'); }); await sleep(2600);
     await p.evaluate(() => { const st = window.__dev.story; st.i = st.stage.story.length - 2; st.step(); }); await sleep(1800); await shot('e4_story_last');
     for (let k = 0; k < 4 && await p.evaluate(() => window.__shio.screen) === 'story'; k++){ await p.keyboard.press('Enter'); await sleep(350); }
-    await sleep(400); await shot('e5_to_page'); await sleep(2200); await shot('e5b_to_page');
+    await sleep(400); await shot('e5_to_page'); await sleep(14000); await shot('e5b_rolling');
     await p.evaluate(r => { window.__dev.storyFlags.route = r; }, process.env.ROUTE === 'f' ? 'f' : 'm');
   }
   if (want('btn')){

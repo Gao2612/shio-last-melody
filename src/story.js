@@ -74,7 +74,7 @@ class StoryEngine {
         case 'char': st.spec = { ...(st.spec || {}), ...Object.fromEntries(['expr', 'pose', 'outfit'].filter(k => ev[k]).map(k => [k, ev[k]])) }; if (!this.rec) fx.sprite({ ...st.spec }, ev.at); break;
         case 'hide': st.spec = null; fx.sprite(null); break;
         case 'npc': if (ev.id == null){ st.npcs.clear(); fx.npc?.(null); } else if (ev.on === false){ st.npcs.delete(ev.id); fx.npc?.(ev.id, false); } else if (!st.npcs.has(ev.id)){ st.npcs.add(ev.id); fx.npc?.(ev.id, true); } break;
-        case 'day': this.o.onDay?.(ev.n, ev.place); break;
+        case 'day': { const hold = this.o.onDay?.(ev.n, ev.place, fast); if (hold > 0 && !fast){ this.timers.wait = setTimeout(() => this.step(), hold); return; } break; }   // 换日字幕：界面返回需要停留的毫秒数
         case 'rec': this.rec = !!ev.on; fx.rec?.(this.rec); if (!this.rec && st.spec) fx.sprite({ ...st.spec }); break;
         case 'interlude':
           if (this.replay || !this.o.onInterlude) break;   // 回放时不演奏插曲，直接读后面的对白

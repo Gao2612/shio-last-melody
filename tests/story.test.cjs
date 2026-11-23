@@ -117,6 +117,21 @@ test('录音段落：其间不显示立绘，结束后恢复；结局剧情以 e
   assert.ok(ended && ended.id === 't');
 });
 
+test('换日字幕：界面要求停留时剧情等一会儿再继续；已读快进时不停', () => {
+  const story = [{ t:'day', n:9, place:'商店街' }, say('到了。'), { t:'play' }];
+  const days = [], h = harness(story);
+  h.eng.o.onDay = (n, place, fast) => { days.push([n, place, fast]); return fast ? 0 : 1900; };
+  h.eng.start({ id:'t', story }, 0); clearTimeout(h.eng.timers.card); h.eng.step();
+  assert.deepEqual(days, [[9, '商店街', false]]);
+  assert.equal(h.eng.line, null, '字幕停留期间还没有显示下一句');
+  assert.ok(h.eng.timers.wait, '停留用计时器'); clearTimeout(h.eng.timers.wait); h.eng.step();
+  assert.equal(h.eng.line.ev.text, '到了。');
+  const fast = harness(story); const seen = [];
+  fast.eng.o.onDay = (n, place, f) => { seen.push(f); return f ? 0 : 1900; };
+  assert.deepEqual(fast.run({ skip:true }).lines, ['到了。'], '快进时直接往下读');
+  assert.deepEqual(seen, [true]);
+});
+
 // ---------- 已读记录：稳定编号（tools/story/ids.cjs → src/script.js 的 id） ----------
 const { assignIds, ID_RE } = require('../tools/story/ids.cjs');
 

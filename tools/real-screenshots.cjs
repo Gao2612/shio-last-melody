@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let line = 0, done = {}, accelAt = ROUTE === 'bad' ? 1 : -1, last = -1; const t0 = Date.now();
   while (Date.now() - t0 < 1500000){
     const s = await scr(), cur = await w.evaluate(() => window.__shio.run.currentStage);
-    if (s === 'ending'){ await sleep(9500); await shot(`14_ending_${ROUTE}`); break; }
+    if (s === 'ending'){ await sleep(9500); await shot(`14_ending_${ROUTE}`); await w.keyboard.press('Enter'); await sleep(1800); await shot(`14b_ending_end_${ROUTE}`); break; }   // 片尾滚动中按 Enter 跳到最后，按钮才出现
     if (s === 'story'){
       line++;
       // 选项：插曲第一次选「一起弹」（截图），之后选「下次吧」；其他选项选第一个
