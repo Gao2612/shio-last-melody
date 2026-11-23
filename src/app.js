@@ -775,8 +775,8 @@ function renderOnlineRank(){
 /** 全部 CG（按剧情顺序，结局 CG 在最后）与所在章节：从各章剧本里的 {t:'cg'} 事件收集 */
 const CG_STAGE = {};
 const CG_ALL = (() => { const out = []; const walk = (v, si) => { if (Array.isArray(v)) v.forEach(x => walk(x, si)); else if (v && typeof v === 'object'){ if (v.t === 'cg' && v.id && !out.includes(v.id)){ out.push(v.id); CG_STAGE[v.id] = si; } Object.values(v).forEach(x => walk(x, si)); } };
-  stages.forEach((s, i) => walk(s.story, i)); for (const id of ['ending_happy', 'ending_bad']) if (!out.includes(id)) out.push(id); return out; })();
-const cgCaption = id => id === 'ending_happy' ? D.endings.HAPPY.title : id === 'ending_bad' ? D.endings.BAD.title : CG_STAGE[id] != null ? stages[CG_STAGE[id]].chapter : '';
+  stages.forEach((s, i) => walk(s.story, i)); for (const id of ['ending_happy', 'ending_happy_f', 'ending_bad']) if (!out.includes(id)) out.push(id); return out; })();
+const cgCaption = id => (id === 'ending_happy' || id === 'ending_happy_f') ? D.endings.HAPPY.title : id === 'ending_bad' ? D.endings.BAD.title : CG_STAGE[id] != null ? stages[CG_STAGE[id]].chapter : '';
 function renderArchive(){
   const ends = [];   // 只列出已经抵达过的结局，不预告还没见过的
   if (seen.happy) ends.push(`<li><b>${esc(D.endings.HAPPY.title)}</b><span>Happy End　抵达 ${seen.happy} 次</span></li>`);

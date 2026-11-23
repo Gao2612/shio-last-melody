@@ -15,6 +15,7 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/bg/bg_title.webp',
   'assets/cg/cg_ending_bad.webp',
   'assets/cg/cg_ending_happy.webp',
+  'assets/cg/cg_ending_happy_f.webp',
   'assets/cg/cg_finale_stage.webp',
   'assets/cg/cg_prologue_meet.webp',
   'assets/cg/cg_rain_corridor.webp',
