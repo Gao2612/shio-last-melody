@@ -239,6 +239,7 @@
 "汐声 · SHIO / LAST MELODY": "SHIO · Last Melody",
 "汐川市立医院": "Shiokawa City Hospital",
 "汐川市立医院 · 雨": "Shiokawa City Hospital · Rain",
+"汐的房间 · 黄昏": "Shio's room · Dusk",
 "汐的病情没有得到逆转。她在医院，走完了生命最后的旅程。": "Shio's illness could not be reversed. She spent the last of her journey in the hospital.",
 "汐（临时立绘）": "Shio (placeholder art)",
 "海与城市 · 傍晚": "Sea and city · Evening",

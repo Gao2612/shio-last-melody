@@ -144,7 +144,7 @@ const BUILDERS = {
 const SCENES = {
   'title':{ label:'海与城市 · 清晨', tone:'light' }, 'title-rain':{ label:'海与城市 · 雨', tone:'light' }, 'title-dusk':{ label:'海与城市 · 傍晚', tone:'dark' }, 'title-night':{ label:'海与城市 · 夜', tone:'dark' },
   'station-dusk':{ label:'海滨车站 · 傍晚', tone:'dark' }, 'record-shop':{ label:'唱片店 · 午后', tone:'light' }, 'hospital-rain':{ label:'医院走廊 · 雨', tone:'light' },
-  'summer-night':{ label:'海边步道 · 夏夜', tone:'dark' }, 'stage-finale':{ label:'Live House · 终演', tone:'dark' }, 'seaside-spring':{ label:'海边 · 春天', tone:'light' }, 'empty-room':{ label:'病房 · 黄昏', tone:'dark' }
+  'summer-night':{ label:'海边步道 · 夏夜', tone:'dark' }, 'stage-finale':{ label:'Live House · 终演', tone:'dark' }, 'seaside-spring':{ label:'海边 · 春天', tone:'light' }, 'empty-room':{ label:'汐的房间 · 黄昏', tone:'dark' }
 };
 // 正式剧本新增的场景：正式背景到位前，用最接近的现有背景占位（docs/ASSET_TODO.md）
 const SCENE_STANDIN = { 'train-dusk':'station-dusk', 'station-piano':'station-dusk', 'street-day':'record-shop', 'seaside-day':'seaside-spring',

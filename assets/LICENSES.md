@@ -31,7 +31,7 @@
 | assets/bg/bg_summer-night.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
 | assets/bg/bg_stage-finale.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
 | assets/bg/bg_seaside-spring.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
-| assets/bg/bg_empty-room.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
+| assets/bg/bg_empty-room.webp | 本项目 | 项目内使用，经项目方确认 | 2026-11-23 | 场景背景：汐的房间·黄昏（Bad End，Issue #3）；目前由对话里收到的 1672×941 图放大到 2560×1440，待换原图 |
 
 | assets/cg/cg_prologue_meet.webp | 本项目 | 项目内使用，经项目方确认 | 2026-11-20 | 主线 CG |
 | assets/cg/cg_rain_corridor.webp | 本项目 | 项目内使用，经项目方确认 | 2026-11-20 | 主线 CG |

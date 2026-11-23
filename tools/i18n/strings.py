@@ -122,6 +122,7 @@ S = [
 ('医院走廊 · 雨', 'Hospital corridor · Rain', '病院の廊下 · 雨'),
 ('海边 · 春天', 'Seaside · Spring', '海辺 · 春'),
 ('病房 · 黄昏', 'Hospital room · Dusk', '病室 · 黄昏'),
+('汐的房间 · 黄昏', "Shio's room · Dusk", '汐の部屋 · 黄昏'),
 ('Live House · 终演', 'Live house · Final show', 'ライブハウス · 最終公演'),
 ('四个月', 'Four months', '四か月'),
 ('四个月的旅程', 'A four-month journey', '四か月の旅'),
