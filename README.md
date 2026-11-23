@@ -49,6 +49,16 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 
 ## 画面
 
+![标题画面](docs/screenshots/readme/1_title.jpg)
+
+| 剧情（第三章 · 夏夜的烟花） | 选曲 |
+|---|---|
+| ![剧情](docs/screenshots/readme/2_story.jpg) | ![选曲](docs/screenshots/readme/3_select.jpg) |
+| **演奏** | **结算** |
+| ![演奏](docs/screenshots/readme/4_play.jpg) | ![结算](docs/screenshots/readme/5_result.jpg) |
+
+<sub>测试包实机截图，1920×1080，2026-11-23。乐曲、谱面仍是临时素材。</sub>
+
 标题（背景与汐随章节变化）→ 新周目选择主人公性别 → 剧情（中途有插曲演奏）→ 选曲（封面、试听、三个难度）→ 演奏（立体轨道：地面 / 长按 / 天空 / 音弧）→ 结算（评级、汐的一句话）→ … → 结局剧情 → 结局（像电影片尾一样滚动）。
 旁支：自由演奏、章节（120 天时间轴）、排行榜（本地；联网榜接口已就绪）、档案（成就、CG、回放）、设置（含实时预览、延迟校准、低演出模式）。
 
@@ -134,7 +144,7 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 - `docs/STEAM.md` / `docs/RELEASE.md` / `docs/SECURITY.md` / `docs/ANDROID.md`：Steam 上架、发布流程、安全、安卓测试版。
 - `docs/I18N.md` / `docs/LIVE2D.md` / `docs/CHART_EDITOR.md`：多语言、立绘动态效果（不是 Live2D）、谱面编辑器。
 - `docs/releases/`：每个版本的发布说明（Release 页面与 Word 附件）。
-- `docs/screenshots/`：各版本的实机截图。
+- `docs/screenshots/`：各版本的实机截图；`readme/` 是 README 用的五张（每次大改界面后更新）。
 - `docs/devlog/`：每轮开发的变更说明。
 - `CLAUDE.md`、`.claude/skills/`：给 Claude Code 的项目说明，以及已审查、固定版本的 UI / 动效 / 游戏完成度 skill（`ui-motion`、`game-detail-bar`、`frontend-design`）。
 
