@@ -14,6 +14,8 @@
 推荐用 GitHub Actions：推送 `v*` 标签（如 `v1.0.0`）会在三个系统上分别构建，另外构建安卓测试版 APK，产物在运行页面的 Artifacts 中，并自动上传到 GitHub Releases（0.x 标为预览版）。
 也可以在 Actions →「Desktop build」→ Run workflow 里填写标签（如 `v0.8.4`）手动发布：构建完成后会在这次的提交上创建该标签和 Release。
 Release 页面的说明取自 `docs/releases/<标签>.md`；`docs/releases/ShioLastMelody-<标签>-*.docx`（发布说明与缺失清单）会作为附件一起上传。
+发布时还会由 `story-drafts/` 导出**完整剧本**（`ShioLastMelody-<标签>-script.docx`，`tools/story/export_docx.py`，需要 `pip install python-docx`）一起附上；本机预览：`python3 tools/story/export_docx.py v0.8.4 剧本.docx`。
+已经发布的版本要补附剧本时，运行 Actions →「Release assets」并填写标签：只附剧本（取该标签上的剧本），不重新打包安装包。
 
 ## 代码签名（需要购买证书）
 

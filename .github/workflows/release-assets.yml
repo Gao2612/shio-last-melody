@@ -1,0 +1,44 @@
+# 补传 Release 附件：给已经发布的版本附上完整剧本（Word），不重新打包安装包。
+# 剧本内容取自该版本标签上的 story-drafts/，导出工具取自当前分支（tools/story/export_docx.py）。
+# 版本没有发布过时直接失败，不会新建 Release。以后的版本由 desktop.yml 的 release 任务自动附上剧本，不需要这个。
+name: Release assets
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '已发布的版本标签（如 v0.8.4）'
+        required: true
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 确认这个版本已经发布
+        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 导出完整剧本（取该版本标签上的剧本）
+        run: |
+          pip install python-docx==1.2.0
+          git worktree add "$RUNNER_TEMP/tag" "$TAG"
+          python3 tools/story/export_docx.py "$TAG" "docs/releases/ShioLastMelody-${TAG}-script.docx" --src "$RUNNER_TEMP/tag/story-drafts"
+      - name: 发布说明
+        id: notes
+        shell: bash
+        run: |
+          f="docs/releases/${TAG}.md"
+          if [ -f "$f" ]; then echo "path=$f" >> "$GITHUB_OUTPUT"; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          body_path: ${{ steps.notes.outputs.path }}
+          fail_on_unmatched_files: true
+          files: docs/releases/ShioLastMelody-${{ env.TAG }}-script.docx

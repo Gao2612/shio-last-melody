@@ -8,3 +8,6 @@ dist/
 release/
 __pycache__/
 *.pyc
+
+# 发布时由 tools/story/export_docx.py 导出（CI 生成，不提交）
+docs/releases/*-script.docx

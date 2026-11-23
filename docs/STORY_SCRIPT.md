@@ -103,3 +103,7 @@
 - 读档时 `src/save.js` 的 `migrateRead` 用 `src/read-legacy.js` 把旧序号换成稳定编号。这张表在加入编号时从 0.8.4 的剧本生成（`tools/story/freeze-read-legacy.cjs`），记下 0.8.4 剧本每个位置上是哪一句。
 - 这张表是**冻结的**：旧存档里的序号永远指向 0.8.4 的位置，所以之后改剧本**不要重新生成它**（工具在文件已存在时会拒绝）。之后改过字的句子，迁移过来是未读，和新存档的行为一样。`npm run story` 会报告表里还有多少句在当前剧本中（`readLegacy`）。
 - `shio.read.v1` 不改不删（退回 0.8.4 时仍然可用），每次读档都换算后并入，结果相同，重复并入不影响。指向非文本事件的旧序号（更早的试玩剧本留下的）会丢弃。
+
+## 导出 Word 剧本
+
+`python3 tools/story/export_docx.py <版本标签> <输出.docx>`（需要 `pip install python-docx`）把 `story-drafts/` 的分场文件按剧情顺序排成一份 Word：封面与阅读说明、目录、全部场景（恋人线 / 闺蜜线的段落分别用浅蓝 / 浅米底色标出，选项、分支、合流、演出指令各有样式）、两个结局，后附设定、结算台词、候选差分与备用歌词。每行原文都会输出。发布时 CI 自动导出并附到 Release（`docs/RELEASE.md`）。新增场景文件时，要同时加进脚本里的 `SCENES` 列表（`tests/release.test.cjs` 会检查）。

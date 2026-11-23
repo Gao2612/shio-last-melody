@@ -12,6 +12,8 @@
 | macOS | `ShioLastMelody-<版本>-mac-x64.dmg` / `-mac-arm64.dmg` | Intel / Apple 芯片 |
 | Linux | `.AppImage` / `.tar.gz` | |
 | 安卓（测试版） | `ShioLastMelody-<版本>-android-test.apk` | 侧载安装；没有 Steam 与联网排行榜，升级前要先卸载旧版（见 `docs/ANDROID.md`） |
+| 剧本 | `ShioLastMelody-v<版本>-script.docx` | 完整剧本（Word）：全部场景、两条路线的差分、选项分支、两个结局与附录 |
+| 说明 | `ShioLastMelody-v<版本>-notes.docx` | 发布说明与「还缺什么」清单 |
 
 主要平台是 **Steam（PC）**：桌面游戏用 Electron 打包，键盘 / 手柄操作。电脑版的存档写在用户数据目录（`%APPDATA%\ShioLastMelody\save\`、`~/Library/Application Support/ShioLastMelody/save/`、`~/.config/ShioLastMelody/save/`），原子写入并保留备份。
 目前**没有代码签名**：Windows 会出现 SmartScreen 提示，macOS 需要右键「打开」（证书与公证见 `docs/RELEASE.md`）。
@@ -56,6 +58,7 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 - 新周目开始时选择主人公的性别：**男性 = 恋人线，女性 = 闺蜜线**（挚友），周目内不变，不影响结局。
 - 配角（唱片店老板陈砚舟、主治医生林知衡、汐的母亲许静禾）暂以黑色人影出场；录音段落不显示立绘；剧情中途有 6 首插曲，可以演奏或跳过，不影响周目与结局。
 - 流程：`story-drafts/*.md`（作者的稿子）→ `npm run story`（`tools/story/convert.cjs`，同时检查 ★ 台词、分支合流、路线标记、对白长度）→ `src/script.js`。脚本语法见 `docs/STORY_SCRIPT.md`。
+- 发布时由同一批稿子导出完整剧本的 Word 版（`tools/story/export_docx.py`），附在每个 Release 里。
 - 剧本的英文 / 日文还没有翻译（繁体自动转换）；配音只配汐，等剧本定稿后录制。
 
 ## 发行
@@ -128,7 +131,7 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 node --test tests/*.test.cjs
 ```
 
-102 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档（含已读记录迁移）、内容数据一致性（含剧本：路线、人影、插曲、日期、对白长度）、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档、改键、成就、剧情分支与新事件、已读记录的稳定编号、联网榜校验与服务端、桌面版安全设置、安卓测试版配置。
+102 项：核心规则与结局（T01–T10、T12、存档迁移）、原 V0.1 测试、本地榜与读档（含已读记录迁移）、内容数据一致性（含剧本：路线、人影、插曲、日期、对白长度）、引擎冒烟、时间轴（BPM 变化 / Offset）、音弧跟随判定、手柄映射、谱面文件与谱师规范检查、构建产物一致性、桌面版存档、改键、成就、剧情分支与新事件、已读记录的稳定编号、联网榜校验与服务端、桌面版安全设置、安卓测试版配置、Release 附件（完整剧本）。
 
 ## 现状与注意
 
