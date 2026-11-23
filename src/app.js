@@ -130,7 +130,7 @@ const fx = {
   /** 配角的人影：id:null 全部收起；最多三人，依次站在左侧、右侧、左后 */
   npc(id, on = true){
     const box = $('npcs');
-    if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); return; }
+    if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); this.who = null; stageEl.classList.remove('spk-npc', 'spk-shio'); return; }
     let el = box.querySelector(`.npc[data-id="${id}"]:not([data-leaving])`);
     if (!on){ if (el){ el.classList.remove('on'); el.dataset.leaving = '1'; setTimeout(() => el.remove(), 450); } return; }
     if (el) return;
@@ -139,6 +139,16 @@ const fx = {
     el.innerHTML = A.npcMarkup(id); box.append(el); requestAnimationFrame(() => el.classList.add('on'));
   },
   npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
+  /** 多人同屏时谁在说话（'shio' 或配角 id）：说话的人正常亮度、其他人略暗；轮到新的人说话时，说话的人轻轻上跳一下。
+   *  只剩一个人时没有变化；低演出模式只变暗不跳。左右震动留给惊讶等情绪（脚本的 shake） */
+  speaker(who){
+    const prev = this.who; this.who = who;
+    stageEl.classList.toggle('spk-npc', !!who && who !== 'shio'); stageEl.classList.toggle('spk-shio', who === 'shio');
+    const crowd = ($('sprite').classList.contains('on') ? 1 : 0) + $('npcs').querySelectorAll('.npc.on:not([data-leaving])').length;
+    if (!who || who === prev || crowd < 2 || settings.reduceEffects) return;
+    const el = who === 'shio' ? $('sprite') : $('npcs').querySelector(`.npc[data-id="${who}"]:not([data-leaving])`);
+    if (el){ el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
+  },
   /** 录音段落：汐的立绘收起，对白带「录音」标记 */
   rec(on){ stageEl.classList.toggle('recording', !!on); if (on) this.sprite(null); },
   cg(id){

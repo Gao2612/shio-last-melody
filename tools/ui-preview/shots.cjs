@@ -52,6 +52,10 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const until = async n => { for (let k = 0; k < 90; k++){ if (await p.evaluate(() => window.__dev.story.i) > n) break; await p.keyboard.press('Enter'); await sleep(280); } await sleep(1900); };
     await p.evaluate(() => { const r = window.__dev.run; r.results = []; r.currentStage = 1; window.__dev.startStory(1); }); await sleep(2600);
     await until(10); await shot('s8_npc');
+    // 多人同屏：再加一个人影，分别让配角和汐说话
+    await p.evaluate(() => { const f = window.__dev.fx; f.npc('xu', true); }); await sleep(700);
+    await p.evaluate(() => { const f = window.__dev.fx; f.npcSpeaking('xu'); f.speaker('xu'); }); await sleep(900); await shot('s8b_npc_speaks');
+    await p.evaluate(() => { const f = window.__dev.fx; f.npcSpeaking(null); f.speaker('shio'); }); await sleep(900); await shot('s8c_shio_speaks');
     // 换日字幕（P8）：从这一章里第一次黑场转场开始走，黑场里出现「第 N 天 / 地点」
     await p.evaluate(() => { const st = window.__dev.story, a = st.stage.story; st.i = a.findIndex((e, k) => k > 20 && e.t === 'fade' && e.to === 'black'); st.step(); }); await sleep(1500); await shot('s12_daycap');
     await sleep(2200); await shot('s12b_after_daycap');

@@ -128,6 +128,7 @@ class StoryEngine {
     this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:ev.voice || null }); if (this.log.length > 300) this.log.shift();
     e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr); e.dialog.classList.toggle('rec', !!ev.rec);
     this.o.fx.npcSpeaking?.(ev.npc || null);
+    if (ev.npc || (ev.who === '汐' && !ev.rec)) this.o.fx.speaker?.(ev.npc || 'shio');   // 多人同屏时标出说话的人；旁白与主人公的台词不改变
     const prevName = e.name.textContent;
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');
     if (e.name.textContent && e.name.textContent !== prevName){ e.name.classList.remove('swap'); void e.name.offsetWidth; e.name.classList.add('swap'); }   // 换人说话时名字滑入
