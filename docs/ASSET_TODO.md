@@ -41,7 +41,7 @@
 
 **闺蜜线的 Happy End CG（已解决，Issue #2）**：`cg_ending_happy_f.webp`（女性主人公）已于 2026-11-23 入库，闺蜜线结局页自动使用它，恋人线仍用 `cg_ending_happy`；档案里两张都有格子。
 
-**Bad End 的地点（已解决，Issue #3）**：`cg_ending_bad` 与 `bg_empty-room` 都已改为汐的房间（2026-11-23），顶栏地点改为「汐的房间 · 黄昏」。`bg_empty-room` 目前是对话里收到的 1672×941 图放大到 2560×1440，略软，**待换原图**。
+**Bad End 的地点（已解决，Issue #3）**：`cg_ending_bad` 与 `bg_empty-room` 都已改为汐的房间（2026-11-23），顶栏地点改为「汐的房间 · 黄昏」。`bg_empty-room` 目前是对话里收到的 1672×941 图放大到 2560×1440，略软。2026-11-23 决定与 `shio-room`、`cg_ending_bad` 一起**按同一机位重画**，要求见 [`art-briefs/SHIO_ROOM.md`](art-briefs/SHIO_ROOM.md)。
 
 ## 立绘缺口（目前由相近的正式立绘代替）
 

@@ -203,7 +203,7 @@
 | `bg_summer-night.webp` | 海辺の遊歩道・夏の夜（花火なしの版） / 海边步道·夏夜（不含烟花版） | 第三章 |
 | `bg_stage-finale.webp` | ライブハウス「余響」・終演 / Live House「余响」·终演 | 終章 |
 | `bg_seaside-spring.webp` | 春の海辺 / 春天的海边 | Happy End |
-| `bg_empty-room.webp` | 黄昏の汐の部屋（`cg_ending_bad` と同じ部屋、ヘッドホンなし） / 黄昏时汐的房间（与 `cg_ending_bad` 同一个房间，椅子上没有耳机；桌上有电脑和贴着胶带的旧收音机）。2026-11-23 入库，**待换 2560×1440 原图** | Bad End |
+| `bg_empty-room.webp` | 黄昏の汐の部屋（`cg_ending_bad` と同じ部屋、ヘッドホンなし） / 黄昏时汐的房间（与 `cg_ending_bad` 同一个房间，椅子上没有耳机；桌上有电脑和贴着胶带的旧收音机）。2026-11-23 入库（临时）。**与 `bg_shio-room`、`cg_ending_bad` 同一机位重画**，見 / 见 [`art-briefs/SHIO_ROOM.md`](art-briefs/SHIO_ROOM.md) | Bad End |
 
 置き場所 / 放置位置：`assets/bg/`（`.jpg` も可 / 也可用 `.jpg`）
 時間帯差分（駅の昼・夜など）は P1。/ 时段差分（车站白天、夜晚等）为 P1。
