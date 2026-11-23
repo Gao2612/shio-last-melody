@@ -665,11 +665,13 @@ function showEnding(opts = {}){
   const step = settings.reduceEffects ? .3 : 1.6;
   e.lines.forEach((l, k) => { const p = document.createElement('p'); if (typeof l === 'string') p.textContent = l; else { p.className = 'voice'; p.textContent = l.text; } p.style.animationDelay = `${.6 + k * step}s`; box.append(p); });
   const t = .6 + e.lines.length * step;
-  const tag = $('endTagline'); tag.textContent = e.tagline; tag.style.animationDelay = `${t}s`;
-  const stats = $('endStats');
+  const tag = $('endTagline'), stats = $('endStats'), actions = $('endActions');
+  // 这三块是固定元素：第二次打开结局页（例如回到标题后按「继续」）时淡入动画不会自己重播，会在台词之前就出现
+  for (const el of [tag, stats, actions]){ el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  tag.textContent = e.tagline; tag.style.animationDelay = `${t}s`;
   stats.innerHTML = `<div><small>总有效用时</small><b>${fmt(run.totalEffectiveMs)}</b></div><div><small>加速的曲目</small><b>${run.fastStages.length}</b></div><div><small>主线完成度</small><b>100%</b></div>`;
   stats.style.animationDelay = `${t + .8}s`;
-  const actions = $('endActions'); actions.replaceChildren(); actions.style.animationDelay = `${t + 1.2}s`;
+  actions.replaceChildren(); actions.style.animationDelay = `${t + 1.2}s`;
   [['回到标题', 'text', renderTitle], ['排行榜', 'text', () => openPage('rank', 'ending')], ['开始新的周目', 'primary', confirmNewRun]].forEach(([txt, kind, fn]) => { const b = document.createElement('button'); b.className = `btn ${kind}`; b.textContent = txt; b.onclick = fn; actions.append(b); });
   show('ending');
 }

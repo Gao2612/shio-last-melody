@@ -779,5 +779,8 @@ html:lang(en) .pause-modal h2::before{font-size:6.6cqh}
 /* 宽字距只适合汉字：英文收窄，日文取中间值（按钮、汐的名字、结算状态） */
 html:lang(en) .btn,html:lang(en) .btn.primary,html:lang(en) .btn.big{letter-spacing:.06em}
 html:lang(en) .res-voice b,html:lang(en) .res-status{letter-spacing:.12em}
+/* 结局页：英文用 “ ” 引号（与剧情对白一致），结尾一句不按中文的字距拉开 */
+html:lang(en) .end-lines p.voice::before{content:"“"}html:lang(en) .end-lines p.voice::after{content:"”"}
+html:lang(en) .end-tagline{letter-spacing:.1em}
 html:lang(ja) .btn.primary,html:lang(ja) .btn.big{letter-spacing:.16em}
 html:lang(ja) .res-voice b{letter-spacing:.3em}
