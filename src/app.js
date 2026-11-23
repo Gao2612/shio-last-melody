@@ -119,24 +119,29 @@ const fx = {
   shake(){ if (settings.reduceEffects) return; const s = $('sprite'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); },
   sprite(spec, at){
     const el = $('sprite');
-    if (!spec){ el.classList.remove('on'); this.spec = null; window.ShioCharacter.stop(el); window.ShioMotion?.detach(el); return; }
+    if (!spec){ el.classList.remove('on'); this.spec = null; window.ShioCharacter.stop(el); window.ShioMotion?.detach(el); this.staging(); return; }
     const cur = this.spec || {}, next = { outfit:spec.outfit || cur.outfit || 'casual', pose:spec.pose || cur.pose || 'stand', expr:spec.expr || 'neutral' };
     if (el.classList.contains('on') && cur.outfit === next.outfit && cur.pose === next.pose && cur.expr === next.expr && el.classList.contains('near') === (at === 'near')) return;   // 没有变化：不重画
     this.spec = next; A.renderSprite(el, next);
-    el.classList.toggle('near', at === 'near'); el.classList.add('on');
+    el.classList.toggle('near', at === 'near'); el.classList.add('on'); this.staging();
     el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
   },
   talk(on){ window.ShioCharacter.setTalking($('sprite'), on); window.ShioMotion?.setTalking($('sprite'), on); },
   /** 配角的人影：id:null 全部收起；最多三人，依次站在左侧、右侧、左后 */
   npc(id, on = true){
     const box = $('npcs');
-    if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); this.who = null; stageEl.classList.remove('spk-npc', 'spk-shio'); return; }
+    if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); this.who = null; stageEl.classList.remove('spk-npc', 'spk-shio'); this.staging(); return; }
     let el = box.querySelector(`.npc[data-id="${id}"]:not([data-leaving])`);
-    if (!on){ if (el){ el.classList.remove('on'); el.dataset.leaving = '1'; setTimeout(() => el.remove(), 450); } return; }
+    if (!on){ if (el){ el.classList.remove('on'); el.dataset.leaving = '1'; setTimeout(() => el.remove(), 450); } this.staging(); return; }
     if (el) return;
     el = document.createElement('div'); el.className = 'npc'; el.dataset.id = id;
     el.dataset.slot = String(box.querySelectorAll('.npc:not([data-leaving])').length);
-    el.innerHTML = A.npcMarkup(id); box.append(el); requestAnimationFrame(() => el.classList.add('on'));
+    el.innerHTML = A.npcMarkup(id); box.append(el); requestAnimationFrame(() => el.classList.add('on')); this.staging();
+  },
+  /** 站位（三分法）：汐和一位配角同屏时，配角站左三分线、汐让到右三分线；两位配角时汐在中间、配角在两侧；配角离开后汐回到中间 */
+  staging(){
+    const n = $('npcs').querySelectorAll('.npc:not([data-leaving])').length;
+    stageEl.classList.toggle('pair', n === 1 && $('sprite').classList.contains('on'));
   },
   npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
   /** 多人同屏时谁在说话（'shio' 或配角 id）：说话的人正常亮度、其他人略暗；轮到新的人说话时，说话的人轻轻上跳一下。

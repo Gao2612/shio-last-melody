@@ -58,10 +58,10 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .cg.on ~ .sprite,.cg.on ~ .npcs{opacity:0;transition:opacity .5s ease}
 /* 配角的黑色人影（V0.8.4 占位）：只有轮廓，说话的那位轮廓边缘提亮 */
 .npcs{position:absolute;inset:0;pointer-events:none}
-.npc{position:absolute;bottom:-10.6%;height:102%;aspect-ratio:410/900;opacity:0;transform:translateY(1.5%);transition:opacity .45s ease,transform .6s var(--ease),filter .4s ease;filter:drop-shadow(0 0 .25em color-mix(in srgb,var(--tint) 22%,transparent))}
+.npc{position:absolute;bottom:-10.6%;height:102%;aspect-ratio:410/900;opacity:0;transform:translateY(1.5%);transition:opacity .45s ease,transform .6s var(--ease),filter .4s ease,left .7s var(--ease);filter:drop-shadow(0 0 .25em color-mix(in srgb,var(--tint) 22%,transparent))}
 .npc svg{display:block;width:100%;height:100%}
 .npc[data-slot="0"]{left:9%}
-.npc[data-slot="1"]{right:9%}
+.npc[data-slot="1"]{left:64.8%}
 .npc[data-slot="2"]{left:1%;height:98%;z-index:-1}
 .npc.on{opacity:.94;transform:none}
 .npc.speaking{filter:drop-shadow(0 0 .35em color-mix(in srgb,var(--tint) 60%,transparent)) drop-shadow(0 0 1.2em color-mix(in srgb,var(--tint) 22%,transparent))}
@@ -105,6 +105,9 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 /* 各画面的场景状态 */
 .stage[data-screen="title"] .sprite{left:66%;height:118%;bottom:-16%}
 .stage[data-screen="story"] .sprite{bottom:-16%}   /* 剧情：头顶上方留出约 10% 的空间（常见做法：最高的人物离画面上边约 10%），眼睛约在 21% 高度，下边在膝盖附近 */
+/* 两人对话（汐 + 一位配角）：各站一条三分线（配角中心约 33%，汐中心约 67%），像《Mask of the Rose》那样第二个人从另一侧进来 */
+.stage[data-screen="story"].pair .sprite{left:67%}
+.stage.pair .npc:not([data-leaving]){left:20.4%}
 .stage[data-screen="result"] .sprite{left:76%}
 .stage[data-screen="select"] .bg,.stage[data-screen="chapter"] .bg,.stage[data-screen="rank"] .bg,.stage[data-screen="archive"] .bg,.stage[data-screen="settings"] .bg{filter:blur(12px) saturate(.9);transform:scale(1.06)}
 .stage[data-screen="select"] .scene-shade{background:linear-gradient(180deg,rgba(9,13,22,.5),rgba(9,13,22,.74))}
