@@ -284,8 +284,9 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .dlg-name.player{color:var(--c-fg)}
 .dlg-text{position:absolute;left:16%;right:16%;top:calc(31% + 1em);margin:0;font-family:var(--f-display);font-size:calc(var(--fs-dialog) * var(--text-scale,1));line-height:calc(1.85 - (var(--text-scale,1) - 1) * 1.1);   /* 文字放大时行距略收，最长的旁白在 130% 下也能放进三行 */letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 /* 录音段落：名字旁的小标记，文字略淡，像隔着耳机听 */
-.dlg-rec{display:none}
-.dialog.rec .dlg-rec{display:inline-flex;align-items:center;gap:.5em;font-size:var(--fs-note);letter-spacing:.24em;color:color-mix(in srgb,var(--tint) 70%,#fff);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dlg-rec,.dlg-msg{display:none}
+.dialog.msg .dlg-msg,.dialog.rec .dlg-rec{display:inline-flex;align-items:center;gap:.5em;font-size:var(--fs-note);letter-spacing:.24em;color:color-mix(in srgb,var(--tint) 70%,#fff);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dialog.msg .dlg-msg::before{content:"";width:.62em;height:.5em;border:1.5px solid var(--tint);border-radius:.16em .16em .16em 0;box-shadow:0 0 .4em color-mix(in srgb,var(--tint) 60%,transparent)}   /* 手机消息：小对话框形状；不用玫红 */
 .dialog.rec .dlg-rec::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--tint);box-shadow:0 0 .5em var(--tint)}   /* 不用玫红：玫红只表示加速 */
 .dialog.rec .dlg-text{color:color-mix(in srgb,var(--c-fg) 82%,var(--tint))}
 /* 中文、日文字体没有斜体，浏览器只会把字形硬拉斜；英文按字幕惯例用斜体表示画面外的声音 */

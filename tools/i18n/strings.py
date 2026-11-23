@@ -27,6 +27,7 @@ S = [
 ('Ver {v} · 浏览器开发版', 'Ver {v} · browser dev build', 'Ver {v} · ブラウザ開発版'),
 ('Ver {v} · 浏览器开发版（自动演奏）', 'Ver {v} · browser dev build (autoplay)', 'Ver {v} · ブラウザ開発版（オートプレイ）'),
 ('跳过', 'Skip', 'スキップ'),
+('消息', 'Message', 'メッセージ'),
 ('感谢游玩', 'Thank you for playing', 'プレイしていただき、ありがとうございました'),
 ('Ver {v} · Android 测试版', 'Ver {v} · Android test build', 'Ver {v} · Android テスト版'),
 ('Ver {v} · 开发版', 'Ver {v} · dev build', 'Ver {v} · 開発版'),

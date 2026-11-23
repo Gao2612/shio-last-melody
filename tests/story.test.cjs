@@ -132,6 +132,15 @@ test('换日字幕：界面要求停留时剧情等一会儿再继续；已读�
   assert.deepEqual(seen, [true]);
 });
 
+test('手机消息：〔消息〕台词不标出说话人、不改立绘；对白框标为 msg', () => {
+  const story = [{ t:'char', outfit:'casual', pose:'stand', expr:'neutral' }, say('想。但今天可能只能聊一会儿。', { msg:true }), say('到了。'), { t:'play' }];
+  const h = harness2(story); const out = h.run();
+  assert.deepEqual(out.lines, ['想。但今天可能只能聊一会儿。', '到了。']);
+  const msgAt = h.calls.findIndex(c => c[0] === 'speaker');
+  assert.equal(h.calls.filter(c => c[0] === 'speaker').length, 1, '只有当面说的那句标出说话人');
+  assert.ok(msgAt >= 0);
+});
+
 // ---------- 已读记录：稳定编号（tools/story/ids.cjs → src/script.js 的 id） ----------
 const { assignIds, ID_RE } = require('../tools/story/ids.cjs');
 

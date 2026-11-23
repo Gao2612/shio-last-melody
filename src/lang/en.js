@@ -255,6 +255,7 @@
 "海边步道 · 夏夜": "Seaside promenade · Summer night",
 "海风掠过夏天的最后一晚。烟花留下短暂的余光。": "Sea wind on the last night of summer. Fireworks leave a brief afterglow.",
 "海风里，夹着一段很轻、很轻的旋律。": "Carried on the sea wind is a very, very soft melody.",
+"消息": "Message",
 "游戏": "Game",
 "漏掉的音符较多：可以换一个更低的难度，或在「设置」里把音符速度调慢": "Many notes were missed: try a lower difficulty, or slow the note speed in Settings",
 "演奏": "Play",

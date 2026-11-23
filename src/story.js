@@ -122,13 +122,13 @@ class StoryEngine {
   textOf(ev){ const tx = root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text; return ev.t === 'narr' ? tx : (root.ShioI18n && !root.ShioI18n.lang.startsWith('zh') && root.ShioI18n.lang !== 'ja' ? `“${tx}”` : `「${tx}」`); }
   show(ev, key){
     const e = this.o.els, narr = ev.t === 'narr', who = ev.who === '@player' ? this.o.playerName() : ev.who, wasRead = this.o.read.has(key);
-    this.line = { ev, key, wasRead, shio:ev.who === '汐' && !ev.rec };
+    this.line = { ev, key, wasRead, shio:ev.who === '汐' && !ev.rec && !ev.msg };
     if (!this.replay){ this.o.read.add(key); this.o.saveRead(); }
     this.o.fx.voice?.(ev.voice || null);
     this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:ev.voice || null }); if (this.log.length > 300) this.log.shift();
-    e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr); e.dialog.classList.toggle('rec', !!ev.rec);
+    e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr); e.dialog.classList.toggle('rec', !!ev.rec); e.dialog.classList.toggle('msg', !!ev.msg);
     this.o.fx.npcSpeaking?.(ev.npc || null);
-    if (ev.npc || (ev.who === '汐' && !ev.rec)) this.o.fx.speaker?.(ev.npc || 'shio');   // 多人同屏时标出说话的人；旁白与主人公的台词不改变
+    if (ev.npc || (ev.who === '汐' && !ev.rec && !ev.msg)) this.o.fx.speaker?.(ev.npc || 'shio');   // 多人同屏时标出说话的人；旁白与主人公的台词不改变
     const prevName = e.name.textContent;
     e.name.textContent = narr ? '' : who; e.name.classList.toggle('player', ev.who === '@player');
     if (e.name.textContent && e.name.textContent !== prevName){ e.name.classList.remove('swap'); void e.name.offsetWidth; e.name.classList.add('swap'); }   // 换人说话时名字滑入

@@ -73,7 +73,7 @@ function parseScene(name){
   }
   const scene = { id:name, title, day, place, bg:loc ? first(loc[2]) : null, bgm:loc ? word(first(loc[3])) : null, amb:loc ? AMB[word(first(loc[4]))] || null : null, shio, meta:{}, events:[] };
   // 正文的说话行总数（CG 收起时机用）
-  const speakRe = /^(\S+?)(〔([男女])〕)?(（([a-z]+)）)?：(.*)$/;
+  const speakRe = /^(\S+?)(〔([男女])〕)?(〔消息〕)?(（([a-z]+)）)?：(.*)$/;   // 〔消息〕：手机消息（不显示立绘与人影，名字旁标「消息」）
   const total = lines.filter(l => speakRe.test(l.trim()) && !/^- /.test(l) && !/^本场字数/.test(l.trim())).length;
   const ev = [], push = (e, route) => { if (route) e.route = route; ev.push(e); return e; };
   let block = null, rec = false, cgLeft = 0, spoken = 0, pendingInterlude = null, opts = null, curBg = scene.bg, curPose = shio && shio.pose;
@@ -126,6 +126,7 @@ function parseScene(name){
     }
     if ((m = s.match(/^\[CG\]\s*([a-z0-9_]+)/))){ push({ t:'cg', id:m[1] }, block); cgLeft = total - spoken > CG_KEEP_TAIL ? CG_LINES : 0; if (!cgLeft) cgLeft = -1; continue; }
     if ((m = s.match(/^\[插曲\]\s*(I-\d)/))){ pendingInterlude = m[1]; continue; }
+    if (s === '[汐离场]'){ push({ t:'hide' }, block); continue; }   // 汐不在场（例如只在发消息）：收起立绘；下一个 [表情] 再出现
     if (s === '[演奏]'){ if (cgLeft) push({ t:'cgoff' }); push({ t:'play' }); continue; }
     if (/^\[录音开始\]/.test(s)){ rec = true; push({ t:'rec', on:true }, block); continue; }
     if (s === '[录音结束]'){ rec = false; push({ t:'rec', on:false }, block); continue; }
@@ -133,17 +134,18 @@ function parseScene(name){
     if ((m = s.match(/^\[(结局标题|标题画面文案)\]\s*(.+)$/))){ scene.meta[m[1]] = m[2]; continue; }
     if (/^\[/.test(s)){ err(file, n, `不认识的标记：${s}`); continue; }
     if ((m = s.match(speakRe))){
-      const [, who, , inl, , expr, text] = m, route = inl ? (inl === '男' ? 'm' : 'f') : block;
+      const [, who, , inl, msgTag, , expr, text] = m, route = inl ? (inl === '男' ? 'm' : 'f') : block, msg = !!msgTag;
+      if (msg && who === '旁白') err(file, n, '旁白不能标〔消息〕');
       if (block && inl && route !== block) err(file, n, '行内路线标记与所在段落矛盾');
       if (!text.trim()){ err(file, n, '空台词'); continue; }
       if (who !== '旁白' && text.length > 40) err(file, n, `台词超过 40 字（${text.length}）`);
       if (expr && !EXPR.has(expr)) err(file, n, `表情不在列表里：${expr}`);
       if (who === '旁白') push({ t:'narr', text, ...(rec ? { rec:true } : {}) }, route);
-      else if (who === '我') push({ t:'say', who:'@player', text }, route);
+      else if (who === '我') push({ t:'say', who:'@player', text, ...(msg ? { msg:true } : {}) }, route);
       else if (who === '汐'){
-        if (expr && !rec) push({ t:'char', expr }, route);
-        push({ t:'say', who:'汐', text, ...(rec ? { rec:true } : {}) }, route);
-      } else if (NPC[who]){ push({ t:'npc', id:NPC[who], on:true }, route); push({ t:'say', who, npc:NPC[who], text }, route); }
+        if (expr && !rec && !msg) push({ t:'char', expr }, route);
+        push({ t:'say', who:'汐', text, ...(rec ? { rec:true } : {}), ...(msg ? { msg:true } : {}) }, route);
+      } else if (NPC[who]){ if (msg) push({ t:'say', who, text, msg:true }, route); else { push({ t:'npc', id:NPC[who], on:true }, route); push({ t:'say', who, npc:NPC[who], text }, route); } }
       else { err(file, n, `不认识的说话人：${who}`); continue; }
       spoken++;
       if (cgLeft > 0 && --cgLeft === 0) push({ t:'cgoff' });
