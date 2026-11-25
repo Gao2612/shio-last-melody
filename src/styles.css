@@ -314,6 +314,7 @@ html:lang(en) .dialog.rec .dlg-text{font-style:italic}
 .day-caption span:empty{display:none}
 .day-caption::after{content:"";display:block;width:6.5em;height:.46em;margin:1.2em auto 0;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.3em .46em repeat-x;mask:var(--wave) 0 50%/1.3em .46em repeat-x;opacity:.7}
 .stage.daycap .dialog,.stage.daycap .hud-top{opacity:0;transition:opacity .3s ease}
+.stage:has(.modal-layer:not([hidden]) .log-modal) .dialog{opacity:0;transition:opacity .2s ease}   /* 文本记录打开时收起对话框：面板只盖住半边，露出被切开的半句台词；记录里本来就有这一句 */
 .stage.reduce-fx .day-caption{transition:none}
 html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en) .day-caption span{letter-spacing:.1em;text-indent:.1em}
 .chapter-card{position:absolute;inset:0;z-index:var(--z-card);display:grid;place-items:center;background:var(--c-paper);color:var(--c-ink);opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
