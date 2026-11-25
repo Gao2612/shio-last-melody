@@ -403,7 +403,7 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 .ph-right{margin-left:auto;margin-right:.6em;text-align:right}
 .ph-score{font-family:var(--f-num);font-size:2.5em;line-height:1;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 .ph-right small{font-family:var(--f-num);font-size:var(--fs-small);color:var(--c-fg-2);font-variant-numeric:tabular-nums}
-.ph-combo{position:absolute;left:0;right:0;top:57%;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:var(--z-hud)}
+.ph-combo{position:absolute;left:0;right:0;top:57%;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:var(--z-hud);opacity:.6}   /* 连击数字压在轨道中段、音符经过的地方：半透明，后面的音符透得出来；数字本身仍看得清（只用余光看） */
 .ph-combo b{font-family:var(--f-num);font-style:italic;font-size:3.8em;line-height:1;font-weight:400;text-shadow:0 0 .4em rgba(143,208,239,.7)}
 .ph-combo span{margin-top:.3em;font-family:var(--f-num);font-style:italic;font-size:1.3em;letter-spacing:.2em;color:var(--c-sea);min-height:1.4em}
 .ph-combo span.pop{animation:pop .26s var(--ease)}

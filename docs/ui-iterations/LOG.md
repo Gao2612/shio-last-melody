@@ -16,6 +16,7 @@
 | 2026-11-25 12:06 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、两条线的 Happy End、Bad End、剧情到结局页的过渡 | 节奏游戏结算画面对比页（IIDX、DDR、pop'n music、SDVX、DJMAX RESPECT、太鼓）、Sugary Spire 的评级反应（详见下方） | 英文结局标题字距收窄、两行均分（`d3dd4a0`） | 无 |
 | 2026-11-25 18:02 | 18:00 组 | （没有执行：通知送到时我没有接着跑，下一次直接接 0:00 组） | — | — | — |
 | 2026-11-26 00:03 | 0:00 组 | 剧情：对白、顶栏、文本记录、选项、菜单、提示条、章节卡、配角人影、录音、换日字幕、路线选择 | 对话框可读性的通行做法（Abratabia 对话 UI 指南、Kotaku 谈难读的游戏文字）；Restless、A Short Hike 对比文章被网络规则挡住（详见下方） | 文本记录打开时收起对话框（`41b4f35`） | 无 |
+| 2026-11-26 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停；插曲的演奏 / 暂停 / 结果 | Beat Saber（大按钮）、Spin Rhythm XD（难度加机制不加按键）、Rhythm Quest 开发日志 73、Game Developer「余光 HUD」、Rock Band 3 HUD 分析、osu!mania 连击位置讨论（详见下方） | 连击数字半透明，不再盖住经过的音符（`本次提交`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -227,6 +228,20 @@
 - **验证**：107 个测试通过；在预览里实测对话框不透明度：打开记录前 1、打开时 0、关闭后 1；1920×1080 中文、1366×768 英文截图没有溢出、重叠或报错。对比图 `docs/ui-iterations/2026-11-26/0000_log_before_after.jpg`。
 - **下次建议**：配角立绘到位后，重看多人同屏时的说话高亮与站位。
 
+### 2026-11-26 06:03 · 选曲、演奏 HUD、暂停（含插曲）
+
+- **参考**（都只看到搜索结果的文字；Game Developer 网站被网络规则挡住，没有打开原文）：
+  - [Game Developer：为余光设计 HUD](https://gamedeveloper.com/design/perceiving-without-looking-designing-huds-for-peripheral-vision)：节奏游戏里眼睛盯着中间一小块，其他信息要能用余光读。
+  - [osu! 论坛：连击数字在轨道上](https://osu.ppy.sh/community/forums/posts/2916340)：玩家要求把压在轨道上的连击数字移到一边。
+  - [Rock Band 3 HUD 分析](https://gamedeveloper.com/design/rock-band-3-hud-analysis)：分数离谱面太远时读不到。
+  - [Rhythm Quest 开发日志 73](https://ddrkirbyisq.medium.com/rhythm-quest-devlog-73-multiple-difficulties-song-select-menu-0d40f661531e)（选关页直接换难度，我们已经有）、[Beat Saber](https://Www.Wikipedia.org/wiki/Beat_Saber) 的大按钮、[Spin Rhythm XD](https://uploadvr.com/spin-rhythm-xd-vr-review)（难度靠加机制）——选曲页已经符合，不用改。
+- **发现**：
+  1. 连击数字和判定字（「15 / PURE」）是实心白字，正好压在轨道中段、音符经过判定线之前的位置；连拍截图里点击音符从数字下面经过时被盖住一角（长按音符的头画在数字上面，不受影响）。
+  2. 选曲、暂停、插曲结果两种分辨率、中英文都没有溢出、重叠或报错。英文下「缺失」的只有插曲标题、章节简介（剧本内容，已知）。
+- **改动**：连击与判定字整体不透明度 0.6，数字仍然看得清，后面的音符透得出来。位置不变（移到一边会改变演奏画面的布局，不在小改动的范围内）。
+- **验证**：107 个测试通过；演奏中连拍 16 帧对照（同一帧先实心、再半透明）；1920×1080 中文、1366×768 英文截图。对比图 `docs/ui-iterations/2026-11-26/0600_combo_before_after.jpg`。
+- **下次建议**：正式谱面到位后，看密集段落里连击数字是否还碍事；如果仍碍事，再考虑写方案（移到判定线下方或两侧）。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -240,6 +255,7 @@
 - 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
 - 2026-11-23：Spiritfarer（告别的节奏）、Cytus II（结算里角色按评级说话）、To the Moon（片尾后的收尾）、游戏结束画面的设计讨论（通行做法）
 - 2026-11-23：Xbox 无障碍指南 112（分页与焦点）、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性
+- 2026-11-26：Game Developer 余光 HUD、Rock Band 3 HUD 分析、osu!mania 连击位置讨论、Rhythm Quest 开发日志 73、Beat Saber、Spin Rhythm XD
 - 2026-11-26：Abratabia 对话 UI 指南、Kotaku 难读文字（通行做法）；Restless、A Short Hike 文章被挡；Coffee Talk、Venba 没找到资料
 - 2026-11-25：节奏游戏结算画面对比页（IIDX、DDR、pop'n music、SDVX、DJMAX RESPECT、太鼓、Lanota）、Sugary Spire 评级反应；Rhythm Doctor、Muse Dash 没找到资料
 
