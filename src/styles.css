@@ -545,7 +545,8 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 .ending-happy .end-roll{text-shadow:0 0 .4em rgba(255,255,255,.95),0 0 1.2em rgba(255,255,255,.75)}
 .ending-bad .end-roll{text-shadow:0 0 .4em rgba(0,0,0,.85),0 0 1.2em rgba(0,0,0,.6)}
 .ending-wrap .eyebrow{font-family:var(--f-num);font-style:italic;font-size:1.15em;color:inherit;opacity:.7}
-.ending-wrap h1{margin:.3em 0 1.6em;font-family:var(--f-display);font-size:3.8em;letter-spacing:.24em;font-weight:600}
+.ending-wrap h1{margin:.3em 0 1.6em;font-family:var(--f-display);font-size:3.8em;letter-spacing:.24em;font-weight:600;text-indent:.24em;text-wrap:balance}
+html:lang(en) .ending-wrap h1{letter-spacing:.1em;text-indent:.1em}   /* 拉丁字母用中文那样的宽字距会把标题挤成两行、末词单独掉下去；字距收窄，换行时两行均分 */
 .end-lines p{margin:1.6em 0;font-family:var(--f-display);font-size:1.22em;line-height:1.85;letter-spacing:.06em}
 .end-lines p.voice{font-size:1.4em}
 .end-lines p.voice::before{content:"「";opacity:.6}.end-lines p.voice::after{content:"」";opacity:.6}

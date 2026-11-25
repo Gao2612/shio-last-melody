@@ -13,6 +13,7 @@
 | 2026-11-23 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停；插曲的演奏 / 暂停 / 结果（第一次截图检查） | Deemo、Sayonara Wild Hearts、Melatonin、Xbox 无障碍指南 102（详见下方） | 插曲结果写出新纪录 / 个人最佳、插曲暂停的说明更正（`9b4df16`） | 无 |
 | 2026-11-23 12:03 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure）、结局画面（两条线的 Happy End、Bad End、结局剧情到结局页的过渡） | Spiritfarer、Cytus II、To the Moon、「游戏结束画面」的设计讨论（详见下方） | 结局页再次打开时淡入顺序正确、英文结局台词的引号与字距（`e969a99`） | 1 条（P9 Happy End 的文字压在 CG 人物脸上） |
 | 2026-11-23 18:03 | 18:00 组 | 整页（设置 / 章节 / 排行榜 / 档案）、弹层、跨画面一致性、当天回顾 | Xbox 无障碍指南 112、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性（详见下方） | 档案的 CG 格改为 3 列，8 格放得进一屏（`382343f`） | 无 |
+| 2026-11-25 12:06 | 12:00 组 | 结算（完成 / 失败 / 跳过 / 全 Pure + 成就）、两条线的 Happy End、Bad End、剧情到结局页的过渡 | 节奏游戏结算画面对比页（IIDX、DDR、pop'n music、SDVX、DJMAX RESPECT、太鼓）、Sugary Spire 的评级反应（详见下方） | 英文结局标题字距收窄、两行均分（`本次提交`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -198,6 +199,19 @@
 - **验证**：106 个测试通过；对比图 `docs/ui-iterations/2026-11-23/1800_archive_cg_grid.jpg`（左改前，右改后）。
 - **下次建议**：0:00 剧情组：检查站位移动与说话人上跳在真实剧情里的节奏（配角频繁进出的场景，如 2-3）。
 
+### 2026-11-25 12:06 · 结算、结局画面
+
+- **参考**：
+  - [节奏游戏结算画面对比](https://tina-otoge.github.io/result-screens)：判定明细常收在按钮后面（pop'n music、DJMAX RESPECT、Lanota）；角色按通关 / 评级给反应（pop'n music 胜负、太鼓开心 / 难过、SDVX 只在 AAA 以上出现）；IIDX 的背景随评级变化。我们的结算已经把汐的一句话按评级换，判定明细直接平铺，屏幕放得下，不需要再收起。
+  - [Sugary Spire 的评级页](https://sugaryspire.wiki.gg/wiki/Ranks)：每个评级配一个角色反应——同上，已有。
+  - Rhythm Doctor、Muse Dash 的结算没有找到可用的文字说明（搜索结果是其他游戏），不计入。
+- **发现**：
+  1. 英文 Happy End 片尾标题「Spring Will Still Come」沿用中文的 0.24em 字距，在 1366 和 1920 下都被挤成两行，「Come」单独掉到第二行；字距也让标题整体略偏左（末字后面多出一段字距）。
+  2. 其余画面（结算三种状态、成就横幅、Bad End、闺蜜线结局）两种分辨率、中英文都没有溢出、重叠或报错。英文下「缺失」的只有预览编造的成就名和还没翻译的结局剧情（已知）。
+- **改动**：结局标题加 `text-indent` 抵消末尾字距、`text-wrap:balance`；英文字距收到 0.1em。中文画面不变。
+- **验证**：107 个测试通过；对比图 `docs/ui-iterations/2026-11-25/1200_end_title_before_after.jpg`。
+- **下次建议**：片尾加入制作人员名单后（先生之后提供），再检查长名单的滚动速度与英文职位名的换行。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -211,6 +225,7 @@
 - 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
 - 2026-11-23：Spiritfarer（告别的节奏）、Cytus II（结算里角色按评级说话）、To the Moon（片尾后的收尾）、游戏结束画面的设计讨论（通行做法）
 - 2026-11-23：Xbox 无障碍指南 112（分页与焦点）、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性
+- 2026-11-25：节奏游戏结算画面对比页（IIDX、DDR、pop'n music、SDVX、DJMAX RESPECT、太鼓、Lanota）、Sugary Spire 评级反应；Rhythm Doctor、Muse Dash 没找到资料
 
 ## 2026-11-23 · 人物身高（先生交给我定）
 
