@@ -112,7 +112,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.keyboard.press('ArrowRight'); await sleep(400); await crop('pause_key', '.pause-modal .modal-actions', 40, 30);
   }
   if (want('pages')){
-    await p.evaluate(() => { window.__dev.unlock(4); window.__dev.renderTitle(); }); await sleep(1200);
+    await p.evaluate(() => { window.__dev.closeModal(); window.__dev.unlock(4); window.__dev.renderTitle(); }); await sleep(1200);   // 先关掉 btn 组留下的暂停弹层（预览直接跳回标题，不经过游戏里的流程）
     const menu = t => p.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
     await menu('Settings'); await sleep(900); await shot('g1_settings'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Chapter'); await sleep(900); await shot('g2_chapter'); await p.keyboard.press('Escape'); await sleep(600);
