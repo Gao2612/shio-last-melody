@@ -8,7 +8,7 @@
 
 ## 怎么用
 
-每张图 = **基础提示词** + **服装** + **这一行的追加描述**，三段按顺序拼起来；负面提示词在文件末尾。病号服还没有设计稿，建议先出 `hospital_stand_neutral` 当设计稿，定下来再出其他病号服差分。
+每张图 = **基础提示词** + **服装** + **这一行的追加描述**，三段按顺序拼起来；负面提示词在文件末尾。病号服用普通医院的通用款，不需要另外的设计稿。
 
 - **ChatGPT / OpenAI 生图**（汐现有的 14 张就是用它生成的，见 `assets/LICENSES.md`）：先把一张现有立绘作为参考图一起发过去，写「保持同一个角色、同样的画风和比例，只改姿势 / 表情」。它不认负面提示词这一栏，把「避免：……」那句放在提示词最后即可。可以直接要求透明背景。
 - **Stable Diffusion**：英文三段拼成正向提示词，负面提示词用末尾的 SD 版；用参考图（IP-Adapter / reference）锁定长相。
@@ -95,11 +95,11 @@
 | 34 | `shio_casual_hold_teary.png` | 剧本 1 次 | 双手在胸前拿着一支小小的手持录音笔（银灰色，没有任何标志），像刚录完一段声音；眼眶含泪但没有流下来，忍着。 | holding a small handheld voice recorder (plain silver-gray, no logo) in both hands at chest height, as if she has just recorded a sound; eyes brimming with tears that have not fallen, holding them back. |
 | 35 | `shio_casual_stand_sadsmile.png` | 标题第二章、结算 C；**本地已有** | 基本站姿：身体正对画面，双臂自然下垂（日常服可以双手插在外套口袋里）；勉强的笑：嘴角在笑，眉头和眼神却带着难过。 | basic standing pose, facing the viewer, arms relaxed at her sides (hands may rest in the jacket pockets); a forced smile: lips smiling while her brows and eyes look sad. |
 
-## 病号服 + 开衫（还没有设计稿） `hospital`（28 张）
+## 病号服（通用款） `hospital`（28 张）
 
-**服装（中文）**：浅蓝白细条纹的睡衣式病号服（上衣与长裤），外面披一件燕麦色宽松针织开衫，白色软底鞋；仍然戴着耳机。只表现到疲惫、朴素，不画输液管、病床、伤口等医疗画面
+**服装（中文）**：普通医院的通用病号服：浅蓝白竖条纹的上衣和长裤，宽松、没有任何医院名称或标志，白色软底拖鞋；仍然戴着耳机。只表现到朴素、有点疲惫，不画输液管、病床、伤口等医疗画面
 
-**Outfit (English)**: light blue-and-white thin-striped pajama-style hospital wear (top and trousers) under a loose oatmeal knit cardigan, soft white slip-on shoes; she still wears her headphones. Keep it plain and gentle: no IV lines, no hospital bed, no wounds or medical equipment
+**Outfit (English)**: a standard generic hospital patient outfit: loose light-blue-and-white vertically striped top and trousers with no hospital name or logo, soft white slippers; she still wears her headphones. Keep it plain and gentle: no IV lines, no hospital bed, no wounds or medical equipment
 
 | # | 文件名 | 用到 | 中文追加描述 | English addition |
 |---|---|---|---|---|
