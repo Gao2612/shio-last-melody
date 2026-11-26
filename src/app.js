@@ -26,6 +26,8 @@ const achvQueue = []; let achvBusy = false;
 const ACHV_ICON = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/><path d="M20 10.5l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L20 24.3l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg>';
 function popAchievements(list){ achvQueue.push(...list); if (!achvBusy) nextAchievement(); }
 function nextAchievement(){
+  // 结局页的 CG 与片尾滚动期间先不弹：横幅会压在结局 CG 上、打断片尾；滚完（或跳过）再依次弹出
+  const st = $('stage'); if (achvQueue.length && st.dataset.screen === 'ending' && !st.classList.contains('roll-done')){ achvBusy = true; setTimeout(nextAchievement, 800); return; }
   const a = achvQueue.shift(), el = $('achvPop');
   if (!a){ achvBusy = false; return; }
   achvBusy = true;

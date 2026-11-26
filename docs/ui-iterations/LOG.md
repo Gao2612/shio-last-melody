@@ -17,6 +17,7 @@
 | 2026-11-25 18:02 | 18:00 组 | （没有执行：通知送到时我没有接着跑，下一次直接接 0:00 组） | — | — | — |
 | 2026-11-26 00:03 | 0:00 组 | 剧情：对白、顶栏、文本记录、选项、菜单、提示条、章节卡、配角人影、录音、换日字幕、路线选择 | 对话框可读性的通行做法（Abratabia 对话 UI 指南、Kotaku 谈难读的游戏文字）；Restless、A Short Hike 对比文章被网络规则挡住（详见下方） | 文本记录打开时收起对话框（`41b4f35`） | 无 |
 | 2026-11-26 06:03 | 6:00 组 | 选曲、演奏 HUD、暂停；插曲的演奏 / 暂停 / 结果 | Beat Saber（大按钮）、Spin Rhythm XD（难度加机制不加按键）、Rhythm Quest 开发日志 73、Game Developer「余光 HUD」、Rock Band 3 HUD 分析、osu!mania 连击位置讨论（详见下方） | 连击数字半透明，不再盖住经过的音符（`8f65ce5`） | 无 |
+| 2026-11-26 12:00（先生要求的全量一次） | 全部 4 组 | 剧情、选曲与演奏、结算与结局、整页与弹层 | Xbox 无障碍指南 114（设置的实时预览）、PC Gamer 无障碍功能、视觉小说 CG 鉴赏页做法、Persona 5 菜单可读性、Arcaea / Cytus II / Phigros 选曲、视觉小说文本记录的做法（详见下方） | 结局 CG 与片尾期间成就横幅排队、结局页横幅移到右上角（`本次提交`）；预览脚本两处修正（`fac5877`） | 无 |
 
 ### 2026-11-21 21:30 试跑 · 整页与弹层
 
@@ -242,6 +243,24 @@
 - **验证**：107 个测试通过；演奏中连拍 16 帧对照（同一帧先实心、再半透明）；1920×1080 中文、1366×768 英文截图。对比图 `docs/ui-iterations/2026-11-26/0600_combo_before_after.jpg`。
 - **下次建议**：正式谱面到位后，看密集段落里连击数字是否还碍事；如果仍碍事，再考虑写方案（移到判定线下方或两侧）。
 
+### 2026-11-26 12:00 · 全量（四组画面全部）
+
+先生要求：定时任务从每天四次改为每天 0 点一次、每次全量；今天只做中午这一次全量。
+
+- **参考**（搜索结果文字）：
+  - 整页：[Xbox 无障碍指南 114](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114)（设置旁边实时预览改动的效果）、[PC Gamer：常被忽略的无障碍功能](https://www.pcgamer.com/5-often-overlooked-videogame-accessibility-features/)（没有预览时玩家要在菜单和游戏间来回切换）——我们的设置预览栏已经做到；视觉小说 CG 鉴赏页（[Ren'Py 文档](https://translations.launchpad.net/renpy-doc/6.16/+pots/rooms/de)、[独立游戏开发日志](https://erodhcandc.itch.io/wings-of-angels/devlog/499569/wings-of-angels-now-has-a-working-cg-gallery-and-more)）：结局各解锁一张 CG、按路线锁定的格子会让玩家困惑——我们的占位格不剧透、两条线的结局 CG 各有一格。
+  - 结算与结局：[Persona 5 菜单可读性](https://www.pcgamer.com/games/rpg/persona-series-director-says-atluss-flashy-menus-are-actually-really-annoying-to-design)（华丽的菜单一开始难以阅读，花了很多时间调）。
+  - 选曲：Arcaea、Cytus II、Phigros（[Arcaea](https://en.wikipedia.com/wiki/Arcaea)、[Phigros 曲目](https://zh.moegirl.org.cn/Phigros/%E6%9B%B2%E7%9B%AE%E5%88%97%E8%A1%A8)）：封面为主、未解锁曲目要说明条件——我们的「未到达 / 已演奏 / 加速通过」标签已经有。
+  - 剧情：视觉小说的文本记录（[itch.io 的 VN 界面与无障碍](https://itch.io/blog/895918/visual-novel-ui-and-accessibility)、[Dialog History 开发日志](https://nqn.itch.io/flies-flies-flies/devlog/545895/dialog-history)）：玩家走神时靠记录补读——今天 0 点已改记录打开时收起对话框。
+- **发现**：
+  1. **结局时弹成就横幅**：最终演奏和结局一起解锁的成就，横幅会弹在结局 CG 上、跟着片尾一起出现；片尾结束后，右下角的横幅正好压住「开始新的周目」按钮。
+  2. 预览脚本的两处问题（不是游戏问题）：整页组截到了上一组留下的暂停弹层（已修，`fac5877`）；多组一起截时选曲会被前面的组改成「已演奏 / 未到达」，演奏截不到——写进 `docs/UI_ITERATION.md`：`sel,play,il` 单独截。
+  3. 其余画面（剧情 18 张、选曲 / 演奏 / 插曲 9 张、结算 4 张、结局 11 张、整页 7 张、按钮 13 张，各两种分辨率）没有溢出、重叠或报错；英文下「缺失」的都是剧本内容（等剧本翻译）和预览编造的文字。
+- **改动**：成就横幅在结局页的 CG 与片尾滚动期间排队，片尾结束（或跳过）后再依次弹出；结局页的横幅改到右上角。结算页等其他画面不变。
+- **验证**：107 个测试通过；预览里实测：片尾滚动中横幅不显示，按 Enter 跳过后显示（1920×1080 中文、1366×768 英文）。对比图 `docs/ui-iterations/2026-11-26/1200_achv_ending_before_after.jpg`。
+- **今天的回顾**：0 点文本记录收起对话框、6 点连击数字半透明、12 点结局的成就横幅；没有新方案。
+- **下次建议**（明晚 0 点起每天一次全量）：片尾加入制作人员名单后看长名单；正式谱面到位后看连击数字。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -255,6 +274,7 @@
 - 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
 - 2026-11-23：Spiritfarer（告别的节奏）、Cytus II（结算里角色按评级说话）、To the Moon（片尾后的收尾）、游戏结束画面的设计讨论（通行做法）
 - 2026-11-23：Xbox 无障碍指南 112（分页与焦点）、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性
+- 2026-11-26：Xbox 无障碍指南 114、PC Gamer 无障碍功能、Ren'Py CG 鉴赏、Persona 5 菜单可读性、Arcaea / Cytus II / Phigros 选曲、VN 文本记录
 - 2026-11-26：Game Developer 余光 HUD、Rock Band 3 HUD 分析、osu!mania 连击位置讨论、Rhythm Quest 开发日志 73、Beat Saber、Spin Rhythm XD
 - 2026-11-26：Abratabia 对话 UI 指南、Kotaku 难读文字（通行做法）；Restless、A Short Hike 文章被挡；Coffee Talk、Venba 没找到资料
 - 2026-11-25：节奏游戏结算画面对比页（IIDX、DDR、pop'n music、SDVX、DJMAX RESPECT、太鼓、Lanota）、Sugary Spire 评级反应；Rhythm Doctor、Muse Dash 没找到资料
