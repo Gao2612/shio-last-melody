@@ -62,7 +62,7 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .npc svg{display:block;width:100%;height:100%}
 /* 身高（docs/CAST_SPRITES.md）：所有人同一比例尺、同一条地面线，只是头顶高低不同。
    人影头顶在画面高度的 -bottom 处；汐 158 cm 头顶在 15.2%，每 1 cm ≈ 0.633% 画面高度 */
-.npc[data-id="lin"]{bottom:-5.1%}    /* 林知衡 174 cm */
+.npc[data-id="lin"]{bottom:-10.8%}   /* 林知衡（女）165 cm */
 .npc[data-id="chen"]{bottom:-7.6%}   /* 陈砚舟 170 cm */
 .npc[data-id="xu"]{bottom:-16.5%}    /* 许静禾 156 cm */
 .npc[data-slot="0"]{left:9%}
@@ -109,7 +109,7 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 
 /* 各画面的场景状态 */
 .stage[data-screen="title"] .sprite{left:66%;height:118%;bottom:-16%}
-.stage[data-screen="story"] .sprite{bottom:-16%;height:103%}   /* 剧情：最高的人（林知衡 174 cm）头顶离画面上边约 5%，汐（158 cm）头顶约在 15%，眼睛约在 25% 高度；下边在膝盖附近 */
+.stage[data-screen="story"] .sprite{bottom:-16%;height:103%}   /* 剧情：比例按最高 174 cm 留了约 5% 的头顶空间（现在最高的是陈砚舟 170 cm，约 7.6%），汐（158 cm）头顶约在 15%，眼睛约在 25% 高度；下边在膝盖附近 */
 /* 两人对话（汐 + 一位配角）：各站一条三分线（配角中心约 33%，汐中心约 67%），像《Mask of the Rose》那样第二个人从另一侧进来 */
 .stage[data-screen="story"].pair .sprite{left:67%}
 .stage.pair .npc:not([data-leaving]){left:20.4%}

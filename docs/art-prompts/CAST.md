@@ -63,17 +63,17 @@
 
 ## 林知衡 `lin`（4 张）
 
-43 岁，汐的主治医生。身高 174 cm（全员最高，稳重靠站姿，不靠体格）。只在医院出场，所以只有一套衣服。
+43 岁，女性，汐的主治医生。身高 165 cm（比汐高 7 cm；稳重靠站姿，不靠体格）。只在医院出场，所以只有一套衣服。
 
-**人物描述（中文）**：43 岁的男性医生，身材修长，站姿笔直，身高 174 cm。戴一副细框眼镜，目光沉稳、专注。说话克制、具体，给人可以信任的感觉。发型不限，可以自由发挥，但同一个人的所有图要保持同一个发型。
+**人物描述（中文）**：43 岁的女性医生，身材修长，站姿笔直，身高 165 cm。戴一副细框眼镜，目光沉稳、专注；不化浓妆。说话克制、具体，给人可以信任的感觉。头发利落（例如低马尾或齐肩短发），同一个人的所有图要保持同一个发型。
 
-**Character (English)**: a 43-year-old male attending physician, slim, upright posture, 174 cm. Thin-framed glasses, calm and attentive eyes. Restrained, precise and trustworthy. Any hairstyle is fine, but keep the same hairstyle across all of this character's images.
+**Character (English)**: a 43-year-old female attending physician, slim, upright posture, 165 cm. Thin-framed glasses, calm and attentive eyes, minimal makeup. Restrained, precise and trustworthy. Neat hair (e.g. a low ponytail or shoulder-length bob); keep the same hairstyle across all of this character's images.
 
 **服装（按场景）**
 
 | 服装 | 用在哪些场景 | 中文 | English |
 |---|---|---|---|
-| `coat` 白大褂 | 第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 干净的白大褂（敞开），里面浅蓝色衬衫，可以系一条深藏青色领带，灰色西裤，黑色皮鞋；胸前口袋别一支笔和一张没有文字的工作牌 | a clean white doctor's coat worn open, light blue shirt, optional dark navy tie, gray slacks, black leather shoes; a pen and a blank ID badge (no text) on the chest pocket |
+| `coat` 白大褂 | 第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 干净的白大褂（敞开），里面浅蓝色衬衫或浅色针织衫，深灰色长裤，黑色低跟皮鞋；胸前口袋别一支笔和一张没有文字的工作牌 | a clean white doctor's coat worn open, light blue blouse or light knit top, dark gray trousers, black low-heeled shoes; a pen and a blank ID badge (no text) on the chest pocket |
 
 | # | 文件名 | 场景 / 服装 | 中文追加描述 | English addition |
 |---|---|---|---|---|
