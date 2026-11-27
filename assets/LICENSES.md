@@ -181,3 +181,13 @@
 | assets/characters/shio/shio_summer_stand_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_stand_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+
+| assets/characters/shio/shio_hospital_hold_sadsmile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_hospital_hold_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_hospital_stand_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_hospital_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_hospital_stand_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_stage_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_stage_stand_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/chen/chen_shop_stand_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 店主造型修订 |
+| assets/characters/lin/lin_coat_stand_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 女医生低发髻版 |
