@@ -233,12 +233,19 @@ const NPC_SHAPES = {
   xu:{ head:'M136 92 Q132 22 206 18 Q280 22 276 94 Q280 170 252 196 L240 160 Q206 188 172 160 L160 196 Q132 170 136 92 Z', body:'M102 310 Q114 244 170 222 L184 184 L228 184 L242 222 Q298 244 310 310 L320 560 Q330 740 316 900 L96 900 Q82 740 92 560 Z' }
 };
 /** 配角的正式立绘（assets/characters/{id}/，1500×3000、与汐同一比例尺和地面线）：优先站立的平静表情，否则任意一张。没有时用人影 */
-function npcImage(id){
+const CAST_DEFAULT_OUTFIT = { chen:'shop', lin:'coat', xu:'casual' };
+/** 配角的正式立绘（assets/characters/{id}/{id}_{outfit}_{pose}_{expr}.png，1500×3000、与汐同一比例尺和地面线）。
+ *  look = { outfit, pose, expr }，缺的组合依次退到：同服装站立同表情 → 同服装同姿势平静 → 同服装站立平静 → 同服装同姿势任意一张 → 同服装任意一张 → 其他服装同表情 → 任意平静 → 任意一张。一张都没有时用人影 */
+function npcImage(id, look){
   const dir = `assets/characters/${id}/${id}_`, list = [...manifest].filter(x => x.startsWith(dir) && x.endsWith('.png')).sort();
-  return list.find(x => x.endsWith('_stand_neutral.png')) || list[0] || null;
+  if (!list.length) return null;
+  const o = (look && look.outfit) || CAST_DEFAULT_OUTFIT[id] || '', p = (look && look.pose) || 'stand', e = (look && look.expr) || 'neutral', f = s => `${dir}${s}.png`;
+  return [f(`${o}_${p}_${e}`), f(`${o}_stand_${e}`), f(`${o}_${p}_neutral`), f(`${o}_stand_neutral`)].find(x => list.includes(x))
+    || list.find(x => x.startsWith(`${dir}${o}_${p}_`)) || list.find(x => x.startsWith(`${dir}${o}_`))   // 服装比表情更重要：同一场里不换衣服
+    || list.find(x => x.endsWith(`_${e}.png`)) || list.find(x => x.endsWith('_stand_neutral.png')) || list[0];
 }
-function npcMarkup(id){
-  const img = npcImage(id); if (img) return `<img src="${img}" alt="" draggable="false">`;
+function npcMarkup(id, look){
+  const img = npcImage(id, look); if (img) return `<img src="${img}" alt="" draggable="false">`;
   const sh = NPC_SHAPES[id]; if (!sh) return '';
   return `<svg viewBox="0 0 410 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="npcg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".55" stop-color="#0b0f19"/><stop offset="1" stop-color="#07090f" stop-opacity=".2"/></linearGradient></defs>` +
     `<g fill="url(#npcg-${id})"><path d="${sh.body}"/><path d="${sh.head}"/></g></svg>`;

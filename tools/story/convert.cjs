@@ -33,6 +33,12 @@ const EXPR = new Set('neutral smile laugh shy pout surprised thinking listening 
 const POSE = new Set(['stand', 'headphones', 'lean', 'hold']);
 const OUTFIT = new Set(['casual', 'summer', 'stage', 'spring', 'hospital']);
 const NPC = { '陈砚舟':'chen', '林知衡':'lin', '许静禾':'xu' };
+// 配角立绘的服装 / 姿势 / 表情（docs/CAST_SPRITES.md）。台词写「陈砚舟（smile）：」换表情；「出场」里写「许静禾（home / hold）」定这一场的服装和姿势
+const CAST = {
+  chen:{ outfit:['shop', 'out'], pose:['stand', 'arms'], expr:['neutral', 'smile', 'worried', 'sad'] },
+  lin:{ outfit:['coat'], pose:['stand', 'chart'], expr:['neutral', 'gentle', 'serious', 'relieved'] },
+  xu:{ outfit:['casual', 'home'], pose:['stand', 'hold'], expr:['neutral', 'gentle', 'worried', 'sad', 'teary'] }
+};
 const AMB = { sea:'sea', rain:'rain' };
 const CONDITIONAL = { '3-3':{ flag:'affection', value:2 } };
 const CG_LINES = 16, CG_KEEP_TAIL = 20;
@@ -70,6 +76,13 @@ function parseScene(name){
     const [o, p, e] = sm[1].split('/').map(word);
     shio = { outfit:o, pose:p, expr:e };
     if (!OUTFIT.has(o) || !POSE.has(p) || !EXPR.has(e)) err(file, 0, `「出场」里汐的服装 / 姿势 / 表情不在列表里：${sm[1]}`);
+  }
+  const castLook = {};   // 这一场配角的服装 / 姿势：「出场」里的「许静禾（home / hold）」；写「人影」或不写就用默认
+  for (const [nm, id] of Object.entries(NPC)){
+    const cm = cast.match(new RegExp(`${nm}（([^）]*)）`)); if (!cm || !cm[1].includes('/')) continue;
+    const [o, p] = cm[1].split('/').map(word);
+    if (!CAST[id].outfit.includes(o) || (p && !CAST[id].pose.includes(p))) err(file, 0, `「出场」里${nm}的服装 / 姿势不在列表里：${cm[1]}（服装 ${CAST[id].outfit.join('、')}；姿势 ${CAST[id].pose.join('、')}）`);
+    castLook[id] = { outfit:o, ...(p ? { pose:p } : {}) };
   }
   const scene = { id:name, title, day, place, bg:loc ? first(loc[2]) : null, bgm:loc ? word(first(loc[3])) : null, amb:loc ? AMB[word(first(loc[4]))] || null : null, shio, meta:{}, events:[] };
   // 正文的说话行总数（CG 收起时机用）
@@ -126,6 +139,11 @@ function parseScene(name){
     }
     if ((m = s.match(/^\[CG\]\s*([a-z0-9_]+)/))){ push({ t:'cg', id:m[1] }, block); cgLeft = total - spoken > CG_KEEP_TAIL ? CG_LINES : 0; if (!cgLeft) cgLeft = -1; continue; }
     if ((m = s.match(/^\[插曲\]\s*(I-\d)/))){ pendingInterlude = m[1]; continue; }
+    if ((m = s.match(/^\[配角\]\s*(\S+)\s+([a-z]+)\s*(?:\/\s*([a-z]+))?$/))){   // [配角] 许静禾 home / hold：从这里起这个配角换服装 / 姿势（同一场里换地点时用）
+      const id = NPC[m[1]]; if (!id){ err(file, n, `[配角] 不认识的人：${m[1]}`); continue; }
+      if (!CAST[id].outfit.includes(m[2]) || (m[3] && !CAST[id].pose.includes(m[3]))) err(file, n, `[配角] ${m[1]}的服装 / 姿势不在列表里：${m[2]}${m[3] ? ' / ' + m[3] : ''}`);
+      castLook[id] = { outfit:m[2], ...(m[3] ? { pose:m[3] } : {}) }; continue;
+    }
     if (s === '[汐离场]'){ push({ t:'hide' }, block); continue; }   // 汐不在场（例如只在发消息）：收起立绘；下一个 [表情] 再出现
     if (s === '[演奏]'){ if (cgLeft) push({ t:'cgoff' }); push({ t:'play' }); continue; }
     if (/^\[录音开始\]/.test(s)){ rec = true; push({ t:'rec', on:true }, block); continue; }
@@ -139,13 +157,14 @@ function parseScene(name){
       if (block && inl && route !== block) err(file, n, '行内路线标记与所在段落矛盾');
       if (!text.trim()){ err(file, n, '空台词'); continue; }
       if (who !== '旁白' && text.length > 40) err(file, n, `台词超过 40 字（${text.length}）`);
-      if (expr && !EXPR.has(expr)) err(file, n, `表情不在列表里：${expr}`);
+      if (expr && NPC[who]){ if (!CAST[NPC[who]].expr.includes(expr)) err(file, n, `${who}的表情不在列表里：${expr}（可用：${CAST[NPC[who]].expr.join('、')}）`); }
+      else if (expr && !EXPR.has(expr)) err(file, n, `表情不在列表里：${expr}`);
       if (who === '旁白') push({ t:'narr', text, ...(rec ? { rec:true } : {}) }, route);
       else if (who === '我') push({ t:'say', who:'@player', text, ...(msg ? { msg:true } : {}) }, route);
       else if (who === '汐'){
         if (expr && !rec && !msg) push({ t:'char', expr }, route);
         push({ t:'say', who:'汐', text, ...(rec ? { rec:true } : {}), ...(msg ? { msg:true } : {}) }, route);
-      } else if (NPC[who]){ if (msg) push({ t:'say', who, text, msg:true }, route); else { push({ t:'npc', id:NPC[who], on:true }, route); push({ t:'say', who, npc:NPC[who], text }, route); } }
+      } else if (NPC[who]){ if (msg) push({ t:'say', who, text, msg:true }, route); else { push({ t:'npc', id:NPC[who], on:true, ...(castLook[NPC[who]] || {}), ...(expr ? { expr } : {}) }, route); push({ t:'say', who, npc:NPC[who], text }, route); } }
       else { err(file, n, `不认识的说话人：${who}`); continue; }
       spoken++;
       if (cgLeft > 0 && --cgLeft === 0) push({ t:'cgoff' });

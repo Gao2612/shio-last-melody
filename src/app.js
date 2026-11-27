@@ -130,7 +130,7 @@ const fx = {
   },
   talk(on){ window.ShioCharacter.setTalking($('sprite'), on); window.ShioMotion?.setTalking($('sprite'), on); },
   /** 配角的人影：id:null 全部收起；最多三人，依次站在左侧、右侧、左后 */
-  npc(id, on = true){
+  npc(id, on = true, look){
     const box = $('npcs');
     if (id == null){ box.querySelectorAll('.npc').forEach(n => { n.classList.remove('on'); setTimeout(() => n.remove(), 450); n.dataset.leaving = '1'; }); this.who = null; stageEl.classList.remove('spk-npc', 'spk-shio'); this.staging(); return; }
     let el = box.querySelector(`.npc[data-id="${id}"]:not([data-leaving])`);
@@ -138,12 +138,18 @@ const fx = {
     if (el) return;
     el = document.createElement('div'); el.className = 'npc'; el.dataset.id = id;
     el.dataset.slot = String(box.querySelectorAll('.npc:not([data-leaving])').length);
-    el.innerHTML = A.npcMarkup(id); el.classList.toggle('img', !!A.npcImage(id)); box.append(el); requestAnimationFrame(() => el.classList.add('on')); this.staging();
+    el._look = { ...(look || {}) }; el.innerHTML = A.npcMarkup(id, el._look); el.classList.toggle('img', !!A.npcImage(id)); box.append(el); requestAnimationFrame(() => el.classList.add('on')); this.staging();
   },
   /** 站位（三分法）：汐和一位配角同屏时，配角站左三分线、汐让到右三分线；两位配角时汐在中间、配角在两侧；配角离开后汐回到中间 */
   staging(){
     const n = $('npcs').querySelectorAll('.npc:not([data-leaving])').length;
     stageEl.classList.toggle('pair', n === 1 && $('sprite').classList.contains('on'));
+  },
+  /** 在场配角换服装 / 姿势 / 表情（只换立绘；人影没有表情） */
+  npcLook(id, look){
+    const el = $('npcs').querySelector(`.npc[data-id="${id}"]:not([data-leaving])`), img = el && el.querySelector('img'); if (!img) return;
+    for (const k of ['outfit', 'pose', 'expr']) if (look && look[k]) el._look[k] = look[k];   // 没写的项保持上一次（和汐一样：不写表情就不换）
+    const src = A.npcImage(id, el._look); if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
   },
   npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
   /** 多人同屏时谁在说话（'shio' 或配角 id）：说话的人正常亮度、其他人略暗；轮到新的人说话时，说话的人轻轻上跳一下。

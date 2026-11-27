@@ -141,6 +141,30 @@ test('手机消息：〔消息〕台词不标出说话人、不改立绘；对�
   assert.ok(msgAt >= 0);
 });
 
+test('配角立绘：第一次出场带上服装 / 表情，之后只换表情（npcLook）', () => {
+  const story = [{ t:'npc', id:'xu', on:true, outfit:'home', pose:'hold' }, say('她提前留的。', { who:'许静禾', npc:'xu' }), { t:'npc', id:'xu', on:true, outfit:'home', pose:'hold', expr:'teary' }, say('说想交给你。', { who:'许静禾', npc:'xu' }), { t:'npc', id:'xu', on:true }, say('嗯。', { who:'许静禾', npc:'xu' }), { t:'play' }];
+  const h = harness2(story); h.run();
+  const npc = h.calls.filter(c => c[0] === 'npc' || c[0] === 'npcLook');
+  assert.deepEqual(npc[0], ['npc', 'xu', true, { outfit:'home', pose:'hold', expr:undefined }]);
+  assert.deepEqual(npc[1], ['npcLook', 'xu', { outfit:'home', pose:'hold', expr:'teary' }]);
+  assert.equal(npc.length, 2, '没写服装和表情的出场不再调用');
+});
+
+test('配角立绘的退路：缺的组合换成同一个人最接近的一张；一张都没有时用人影', () => {
+  const ctx = { window:{}, document:undefined }; ctx.window = ctx;
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  const files = ['assets/characters/xu/xu_casual_stand_neutral.png', 'assets/characters/xu/xu_casual_stand_sad.png', 'assets/characters/xu/xu_home_hold_sad.png'];
+  vm.createContext(ctx); vm.runInContext(`window.SHIO_ASSET_MANIFEST = ${JSON.stringify(files)};`, ctx);
+  for (const f of ['src/character.js', 'src/assets.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx);
+  const A = ctx.ShioAssets;
+  assert.equal(A.npcImage('xu', { outfit:'home', pose:'hold', expr:'sad' }), files[2]);
+  assert.equal(A.npcImage('xu', { outfit:'home', pose:'hold', expr:'teary' }), files[2], '没有这个表情时留在同一套衣服、同一个姿势，不换回别的衣服');
+  assert.equal(A.npcImage('xu', { expr:'sad' }), files[1], '默认服装 casual');
+  assert.equal(A.npcImage('xu', { expr:'gentle' }), files[0]);
+  assert.equal(A.npcImage('chen', { expr:'smile' }), null);
+  assert.match(A.npcMarkup('chen'), /<svg/);
+});
+
 // ---------- 已读记录：稳定编号（tools/story/ids.cjs → src/script.js 的 id） ----------
 const { assignIds, ID_RE } = require('../tools/story/ids.cjs');
 

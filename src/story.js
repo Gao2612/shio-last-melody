@@ -73,7 +73,7 @@ class StoryEngine {
         case 'bgm': fx.bgm?.(ev.id); st.bgm = ev.id; break;
         case 'char': st.spec = { ...(st.spec || {}), ...Object.fromEntries(['expr', 'pose', 'outfit'].filter(k => ev[k]).map(k => [k, ev[k]])) }; if (!this.rec) fx.sprite({ ...st.spec }, ev.at); break;
         case 'hide': st.spec = null; fx.sprite(null); break;
-        case 'npc': if (ev.id == null){ st.npcs.clear(); fx.npc?.(null); } else if (ev.on === false){ st.npcs.delete(ev.id); fx.npc?.(ev.id, false); } else if (!st.npcs.has(ev.id)){ st.npcs.add(ev.id); fx.npc?.(ev.id, true); } break;
+        case 'npc': if (ev.id == null){ st.npcs.clear(); fx.npc?.(null); } else if (ev.on === false){ st.npcs.delete(ev.id); fx.npc?.(ev.id, false); } else { const look = (ev.outfit || ev.pose || ev.expr) ? { outfit:ev.outfit, pose:ev.pose, expr:ev.expr } : null; if (!st.npcs.has(ev.id)){ st.npcs.add(ev.id); fx.npc?.(ev.id, true, look); } else if (look) fx.npcLook?.(ev.id, look); } break;   // 配角已在场时只换服装 / 姿势 / 表情
         case 'day': { const hold = this.o.onDay?.(ev.n, ev.place, fast); if (hold > 0 && !fast){ this.timers.wait = setTimeout(() => this.step(), hold); return; } break; }   // 换日字幕：界面返回需要停留的毫秒数
         case 'rec': this.rec = !!ev.on; fx.rec?.(this.rec); if (!this.rec && st.spec) fx.sprite({ ...st.spec }); break;
         case 'interlude':
