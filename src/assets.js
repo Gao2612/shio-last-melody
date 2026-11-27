@@ -232,13 +232,19 @@ const NPC_SHAPES = {
   lin:{ head:'M142 88 Q140 22 206 20 Q272 22 270 90 Q274 146 260 174 L248 148 Q206 184 164 148 L152 174 Q138 146 142 88 Z', body:'M104 300 Q116 238 170 218 L186 184 L226 184 L242 218 Q296 238 308 300 L322 560 L350 900 L62 900 L90 560 Z' },   // 女医生：齐肩短发、白大褂（比男性轮廓窄）
   xu:{ head:'M136 92 Q132 22 206 18 Q280 22 276 94 Q280 170 252 196 L240 160 Q206 188 172 160 L160 196 Q132 170 136 92 Z', body:'M102 310 Q114 244 170 222 L184 184 L228 184 L242 222 Q298 244 310 310 L320 560 Q330 740 316 900 L96 900 Q82 740 92 560 Z' }
 };
+/** 配角的正式立绘（assets/characters/{id}/，1500×3000、与汐同一比例尺和地面线）：优先站立的平静表情，否则任意一张。没有时用人影 */
+function npcImage(id){
+  const dir = `assets/characters/${id}/${id}_`, list = [...manifest].filter(x => x.startsWith(dir) && x.endsWith('.png')).sort();
+  return list.find(x => x.endsWith('_stand_neutral.png')) || list[0] || null;
+}
 function npcMarkup(id){
+  const img = npcImage(id); if (img) return `<img src="${img}" alt="" draggable="false">`;
   const sh = NPC_SHAPES[id]; if (!sh) return '';
   return `<svg viewBox="0 0 410 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="npcg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".55" stop-color="#0b0f19"/><stop offset="1" stop-color="#07090f" stop-opacity=".2"/></linearGradient></defs>` +
     `<g fill="url(#npcg-${id})"><path d="${sh.body}"/><path d="${sh.head}"/></g></svg>`;
 }
 
-root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, npcMarkup, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
+root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, npcMarkup, npcImage, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
   logoPath:() => firstExisting(['assets/logo/shio-logo.png', 'assets/logo/shio-logo.webp']),
   get EXPRESSIONS(){ return root.ShioCharacter.EXPRESSIONS; }, get POSES(){ return root.ShioCharacter.POSES; }, get OUTFITS(){ return root.ShioCharacter.OUTFITS; } };
 })(typeof window !== 'undefined' ? window : globalThis);

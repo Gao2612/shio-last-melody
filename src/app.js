@@ -138,7 +138,7 @@ const fx = {
     if (el) return;
     el = document.createElement('div'); el.className = 'npc'; el.dataset.id = id;
     el.dataset.slot = String(box.querySelectorAll('.npc:not([data-leaving])').length);
-    el.innerHTML = A.npcMarkup(id); box.append(el); requestAnimationFrame(() => el.classList.add('on')); this.staging();
+    el.innerHTML = A.npcMarkup(id); el.classList.toggle('img', !!A.npcImage(id)); box.append(el); requestAnimationFrame(() => el.classList.add('on')); this.staging();
   },
   /** 站位（三分法）：汐和一位配角同屏时，配角站左三分线、汐让到右三分线；两位配角时汐在中间、配角在两侧；配角离开后汐回到中间 */
   staging(){

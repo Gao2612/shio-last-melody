@@ -44,7 +44,7 @@
 
 | # | 文件名 | 场景 / 服装 | 中文追加描述 | English addition |
 |---|---|---|---|---|
-| 1 | `chen_shop_stand_neutral.png`（首批） | 店里工作服：第一章 1-1 唱片店上午、1-5 打烊后，第二章 2-1 唱片店，Bad End 最后回到唱片店（春末到初夏） | 穿「店里工作服」那套衣服；站立，双臂自然下垂；平常的表情，有点没睡醒。 | wearing the "shop" outfit; standing, arms relaxed at his sides; neutral, a little sleepy-looking. |
+| 1 | `chen_shop_stand_neutral.png`（首批，☑ 2026-11-27） | 店里工作服：第一章 1-1 唱片店上午、1-5 打烊后，第二章 2-1 唱片店，Bad End 最后回到唱片店（春末到初夏） | 穿「店里工作服」那套衣服；站立，双臂自然下垂；平常的表情，有点没睡醒。 | wearing the "shop" outfit; standing, arms relaxed at his sides; neutral, a little sleepy-looking. |
 | 2 | `chen_shop_stand_smile.png`（首批） | 店里工作服：第一章 1-1 唱片店上午、1-5 打烊后，第二章 2-1 唱片店，Bad End 最后回到唱片店（春末到初夏） | 穿「店里工作服」那套衣服；站立，双臂自然下垂；很淡的笑，像刚说完一个冷笑话。 | wearing the "shop" outfit; standing, arms relaxed at his sides; a very faint smile, as if he just told a dry joke. |
 | 3 | `chen_shop_stand_worried.png`（首批） | 店里工作服：第一章 1-1 唱片店上午、1-5 打烊后，第二章 2-1 唱片店，Bad End 最后回到唱片店（春末到初夏） | 穿「店里工作服」那套衣服；站立，双臂自然下垂；担心，眉头微皱，视线看向一侧。 | wearing the "shop" outfit; standing, arms relaxed at his sides; worried, brows slightly knitted, glancing to the side. |
 | 4 | `chen_shop_stand_sad.png`（首批） | 店里工作服：第一章 1-1 唱片店上午、1-5 打烊后，第二章 2-1 唱片店，Bad End 最后回到唱片店（春末到初夏） | 穿「店里工作服」那套衣服；站立，双臂自然下垂；难过，嘴角向下，视线垂下。 | wearing the "shop" outfit; standing, arms relaxed at his sides; sad, mouth turned down, eyes lowered. |
@@ -77,7 +77,7 @@
 
 | # | 文件名 | 场景 / 服装 | 中文追加描述 | English addition |
 |---|---|---|---|---|
-| 17 | `lin_coat_stand_neutral.png`（首批） | 白大褂：第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 穿「白大褂」那套衣服；站立，双手自然下垂或一只手插在白大褂口袋里；平静、克制的表情。 | wearing the "coat" outfit; standing, arms relaxed, or one hand in the coat pocket; calm, composed neutral expression. |
+| 17 | `lin_coat_stand_neutral.png`（首批，☑ 2026-11-27） | 白大褂：第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 穿「白大褂」那套衣服；站立，双手自然下垂或一只手插在白大褂口袋里；平静、克制的表情。 | wearing the "coat" outfit; standing, arms relaxed, or one hand in the coat pocket; calm, composed neutral expression. |
 | 18 | `lin_coat_stand_gentle.png`（首批） | 白大褂：第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 穿「白大褂」那套衣服；站立，双手自然下垂或一只手插在白大褂口袋里；温和的微笑，让人安心。 | wearing the "coat" outfit; standing, arms relaxed, or one hand in the coat pocket; a gentle reassuring smile. |
 | 19 | `lin_coat_stand_serious.png`（首批） | 白大褂：第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 穿「白大褂」那套衣服；站立，双手自然下垂或一只手插在白大褂口袋里；严肃，嘴唇抿紧，目光直视。 | wearing the "coat" outfit; standing, arms relaxed, or one hand in the coat pocket; serious, lips pressed together, looking straight ahead. |
 | 20 | `lin_coat_stand_relieved.png`（首批） | 白大褂：第二章 2-3 诊室、终章 4-2 病房（夜里）、Happy End 医院 | 穿「白大褂」那套衣服；站立，双手自然下垂或一只手插在白大褂口袋里；如释重负，肩膀放松，眼神柔和，淡淡的笑（Happy End 用）。 | wearing the "coat" outfit; standing, arms relaxed, or one hand in the coat pocket; relieved, shoulders relaxed, softened eyes, a quiet smile. |
