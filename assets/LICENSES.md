@@ -62,3 +62,16 @@
 | Electron | 33.2.1 | MIT（含 Chromium 等，见发行包内 LICENSES.chromium.html） | 桌面版运行时 |
 | steamworks.js | 0.4.0 | MIT（内含 Valve Steamworks SDK 的动态库，按 Steamworks SDK 协议随游戏发布） | Steam 接入 |
 | electron-builder | 25.1.8 | MIT | 打包（只在构建时使用，不随游戏发布） |
+
+
+| assets/bg/bg_backstage.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_empty-room.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_hospital-roof.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_hospital-room.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_seaside-day.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_shio-room.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_station-piano.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_street-day.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/bg/bg_train-dusk.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/cg/cg_ending_bad.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/cg/cg_night_sea_memory.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |

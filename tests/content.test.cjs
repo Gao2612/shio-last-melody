@@ -133,7 +133,7 @@ test('正式素材：剧情 / 标题 / 结算请求的立绘都能用正式立�
   for (const o of ['casual', 'summer', 'stage']) for (const e of ['laugh', 'smile', 'sadsmile', 'pout']) req.push({ outfit:o, pose:'stand', expr:e });   // 结算反应
   for (const c of req) if (outfitsWithArt.has(c.outfit)) assert.ok(A2.resolveSprite(c.outfit, c.pose, c.expr), `${c.outfit}_${c.pose}_${c.expr} 会退回 Rig`);
   // 还没交付的 CG（docs/ASSET_TODO.md 登记）：剧情里照常引用，没有文件时不显示
-  const PENDING_CG = new Set(['night_sea_memory']);
+  const PENDING_CG = new Set();
   if ([...have].some(p => p.startsWith('assets/cg/'))) for (const s of stages) for (const e of s.story) if (e.t === 'cg' && !PENDING_CG.has(e.id)) assert.ok(A2.cgPath(e.id), `${s.id} cg ${e.id} 没有文件`);
   for (const id of PENDING_CG) assert.ok(!A2.cgPath(id), `${id} 已经有文件了：从 PENDING_CG 里删掉`);
 });
