@@ -1,6 +1,6 @@
 # 《汐声》音频规格书
 
-游戏里所有声音的完整清单：要什么、什么规格、放在哪里、谁来做。乐曲的创作方向另见 [`docs/music/MUSIC_BRIEF.md`](../music/MUSIC_BRIEF.md)；这份文档讲**技术规格与交付**，并且包含配音。
+游戏里所有声音的完整清单：要什么、什么规格、放在哪里、谁来做。乐曲的创作方向另见 [`docs/music/MUSIC_BRIEF.md`](../music/MUSIC_BRIEF.md)；这份文档讲**技术规格与交付**，并且包含配音。交给 AI agent 制作时，用 [`AGENT_TASK.md`](AGENT_TASK.md)（含试音、授权与自查步骤）。
 
 ## 一、总览
 
