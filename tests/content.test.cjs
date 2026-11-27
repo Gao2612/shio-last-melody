@@ -156,3 +156,14 @@ test('稳定编号：正式剧本的每句台词 / 旁白 / 选项都有全剧�
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.indexOf('src/read-legacy.js') > -1 && html.indexOf('src/read-legacy.js') < html.indexOf('src/app.js'), 'index.html 在 app.js 之前加载迁移表');
 });
+
+test('插曲有正式乐曲时：拍数按曲子长度算，谱面铺满整首，段落用交付的小节', () => {
+  const D = globalThis.ShioData, base = D.interludes['I-1'];
+  const st = D.interludeForDuration('I-1', 76.2);
+  assert.equal(st.beats, Math.floor(76.2 / (60 / 128)));
+  assert.deepEqual(st.sections.map(x => x.beat), [0, 8, 80, 152]);
+  const notes = D.interludeChart('I-1', 'normal', st), last = Math.max(...notes.map(n => n.endBeat ?? n.beat));
+  assert.ok(last > base.beats * 3, `谱面铺到第 ${last} 拍（占位只有 ${base.beats} 拍）`);
+  assert.equal(D.interludeForDuration('I-1', 10), base, '曲子比占位短时不变');
+  assert.deepEqual(D.interludeChart('I-1'), D.interludeChart('I-1', 'normal'), '没有正式乐曲时照旧');
+});

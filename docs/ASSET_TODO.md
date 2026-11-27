@@ -12,7 +12,7 @@
 | C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☑ 6 张已入库并接入（主线 4 张在剧本中，结局 2 张在结局画面） |
 | D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☑ |
 | E1 | 乐曲 | 5 首 | ogg（44.1 / 48 kHz），附 BPM 与首拍位置 | `assets/music/{stageId}.ogg`，然后 `npm run manifest`；在谱面编辑器里对 Offset（已接入，V0.5） | ☐ |
-| E2 | BGM（标题、剧情） | 7 首：`morning` `daily` `rain` `dusk` `night` `spring` `silence` | 可循环 ogg，`bgm_{id}.ogg` | `assets/bgm/{id}.ogg`（循环播放；已接入，V0.5） | ☐ |
+| E2 | BGM（标题、剧情） | 7 首：`morning` `daily` `rain` `dusk` `night` `spring` `silence` | 可循环 ogg，`bgm_{id}.ogg` | `assets/bgm/{id}.ogg`（循环播放；已接入，V0.5） | ☑ 2026-11-28 7 首入库（器乐，AI agent 用采样编曲，钢琴为 CC BY 署名）；听感待先生确认 |
 | E3 | 音效（界面、打击、环境） | 11 个：ui_ok ui_back ui_page ui_warn ui_rank ui_move hit_tap hit_sky hit_hold amb_sea amb_rain | ogg，打击音 < 80 ms | `assets/sfx/{name}.ogg`（已接入，V0.5） | ◐ 2026-11-27 用程序合成了一版（`tools/audio/make_sfx.py`），可以先用；海浪、雨声正式版建议换录音 |
 | E4 | 配音（可选） | 按台词 | ogg，`{章}_{序号}`，如 p01_003 | `assets/voice/{id}.ogg`，脚本中台词加 `voice` 字段（已接入，V0.5） | ☐ |
 | I1 | 英文 / 日文母语校对、繁体校对 | 约 360 条 + 剧本 | — | `tools/i18n/strings.py`（docs/I18N.md） | ☐ |
@@ -35,7 +35,7 @@
 | C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | ☑ 2026-11-27 入库 |
 | A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | ☑ 2026-11-27 入库 96 张（病号服 28 张）；剧本用到的组合覆盖 103 / 105 |
 | A6 | 配角立绘：陈砚舟、林知衡、许静禾 | P0 共 18 张（清单见 `docs/CAST_SPRITES.md`） | 与汐同一画布、同一地面线 | ☑ 2026-11-27 P0 18 张 + P1 16 张（陈砚舟外出服、后台服，林知衡拿病历夹，许静禾夏装、秋装）全部入库并在剧本里接好 |
-| E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | 合成音 + 生成谱面（比正式版短） |
+| E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | ◐ 2026-11-28 6 首乐曲入库；谱面暂时按曲子长度自动生成，正式谱面待写 |
 | E4 | 汐的配音 | 约 1,168 条（两条线合计） | `assets/voice/{id}.ogg`；剧本定稿后录制 | 无配音 |
 | I3 | 剧本英文 / 日文翻译 | 约 5.5 万字中文 | 加进翻译流程（繁体已自动转换） | 显示中文原文 |
 | E6 | 录音里的环境声（汐录下的城市声音） | 8 段（每段 3–8 秒）：便利店门铃与投币、唱片店演出尾音与掌声、汐的笑声、烟花与人群、站台海浪、老唱片底噪加一声琴音、蝉鸣与冰棍包装袋、雨打病房窗 | ogg，放进 `assets/voice/`（命名到时再定，播放由我来接） | 只显示括号里的文字说明，没有声音 |

@@ -508,9 +508,14 @@ function startPlay(p){
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
   engine.onAutoPause = () => pauseMenu();
   let lastScore = -1, lastCombo = -1;
-  requestAnimationFrame(() => {
+  requestAnimationFrame(async () => {
     $('rhythmCanvas').focus();
-    engine.start(s, play.chart, !!p.accel, u => {
+    let st = s;
+    if (il){   // 插曲有正式乐曲时：按曲子长度生成谱面（否则音符只铺到前 20 秒左右）
+      const buf = await Au.prepare(s).catch(() => null);
+      if (buf && screen === 'play'){ st = D.interludeForDuration(p.no, buf.duration); if (st !== s) play.chart = D.interludeChart(p.no, p.diff, st); }
+    }
+    engine.start(st, play.chart, !!p.accel, u => {
       if (u.score !== lastScore){ lastScore = u.score; $('phScore').textContent = score7(u.score); }
       if (u.combo !== lastCombo){ lastCombo = u.combo; $('phCombo').textContent = u.combo >= 2 ? u.combo : ''; }
       const j = $('phJudge'); if (j.textContent !== (u.judge || '')){ j.textContent = u.judge || ''; j.dataset.j = u.judge || ''; j.classList.remove('pop'); void j.offsetWidth; if (u.judge) j.classList.add('pop'); }

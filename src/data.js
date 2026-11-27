@@ -105,12 +105,12 @@
   // 插曲（V0.8.4）：剧情中可以选择「一起弹」的小曲。不是关卡、不能加速、不影响结局与周目。
   // 正式乐曲（assets/music/{id}.ogg）与谱面到位前，用合成音与生成谱面占位（占位比正式版短）。
   const interludes = {
-    'I-1':{ id:'interlude-1', title:'便利店的门铃', stage:'daily', bpm:128, beats:40, key:4, tier:1, melody:[0,4,7,12,7,4,9,7], scene:'street-day' },
-    'I-2':{ id:'interlude-2', title:'潮间带的老唱片', stage:'daily', bpm:96, beats:36, key:-3, tier:1, melody:[0,3,7,10,7,5,3,0], scene:'shio-room' },
-    'I-3':{ id:'interlude-3', title:'一个人的半首歌', stage:'rain', bpm:84, beats:32, key:0, tier:0, melody:[0,2,4,7,4,2,0,-3], scene:'station-piano' },
-    'I-4':{ id:'interlude-4', title:'蝉与冰棍', stage:'summer', bpm:140, beats:44, key:7, tier:2, melody:[0,7,9,12,9,7,4,2], scene:'train-dusk' },
-    'I-5':{ id:'interlude-5', title:'夜海', stage:'summer', bpm:88, beats:36, key:-5, tier:1, melody:[0,5,7,10,7,5,3,-2], scene:'summer-night' },
-    'I-6':{ id:'interlude-6', title:'后台的练习', stage:'finale', bpm:112, beats:28, key:0, tier:1, melody:[0,2,4,7,4,2,0,-3], scene:'backstage' }
+    'I-1':{ id:'interlude-1', title:'便利店的门铃', stage:'daily', bpm:128, beats:40, bars:[1, 3, 21, 39], key:4, tier:1, melody:[0,4,7,12,7,4,9,7], scene:'street-day' },
+    'I-2':{ id:'interlude-2', title:'潮间带的老唱片', stage:'daily', bpm:96, beats:36, bars:[1, 3, 17, 31], key:-3, tier:1, melody:[0,3,7,10,7,5,3,0], scene:'shio-room' },
+    'I-3':{ id:'interlude-3', title:'一个人的半首歌', stage:'rain', bpm:84, beats:32, bars:[1, 3, 13, 23], key:0, tier:0, melody:[0,2,4,7,4,2,0,-3], scene:'station-piano' },
+    'I-4':{ id:'interlude-4', title:'蝉与冰棍', stage:'summer', bpm:140, beats:44, bars:[1, 3, 21, 39], key:7, tier:2, melody:[0,7,9,12,9,7,4,2], scene:'train-dusk' },
+    'I-5':{ id:'interlude-5', title:'夜海', stage:'summer', bpm:88, beats:36, bars:[1, 3, 15, 27], key:-5, tier:1, melody:[0,5,7,10,7,5,3,-2], scene:'summer-night' },
+    'I-6':{ id:'interlude-6', title:'后台的练习', stage:'finale', bpm:112, beats:28, bars:[1, 3, 17, 31], key:0, tier:1, melody:[0,2,4,7,4,2,0,-3], scene:'backstage' }
   };
   for (const [no, d] of Object.entries(interludes)){
     const st = stages.find(x => x.id === d.stage);
@@ -175,7 +175,16 @@
   /** 占位谱面生成器（V0.1–V0.3）。content/charts/ 的初始文件由它生成（tools/build-charts.cjs --seed）。 */
   function generatedChart(index, diff = 'normal'){ return generatedChartFor(stages[index], index, diff); }
   /** 插曲的占位谱面：用同一个生成器，复杂度按插曲的 tier（0–2） */
-  function interludeChart(no, diff = 'normal'){ const d = interludes[no]; return d ? generatedChartFor(d, d.tier, diff) : []; }
+  function interludeChart(no, diff = 'normal', stage){ const d = stage || interludes[no]; return d ? generatedChartFor(d, d.tier, diff) : []; }
+  /** 插曲有正式乐曲时，按曲子的实际长度重新算拍数（数据里的拍数是占位合成音乐的长度），段落按比例拉长；谱面也按这个长度生成 */
+  function interludeForDuration(no, seconds){
+    const d = interludes[no]; if (!d || !(seconds > 0)) return d;
+    const beats = Math.floor(seconds / (60 / d.bpm)); if (beats <= d.beats) return d;
+    // 段落：正式乐曲的「引入 / 主题 / 强化 / 尾声」起始小节（docs/audio/DELIVERY.md），4/4 拍；没有时按比例拉长占位段落
+    const sections = d.bars ? d.bars.map((bar, i) => ({ beat:(bar - 1) * 4, energy:[.2, .4, .7, .3][i] ?? .3 }))
+      : (d.sections || []).map(x => ({ ...x, beat:Math.round(x.beat * beats / d.beats) }));
+    return { ...d, beats, sections };
+  }
   function generatedChartFor(s, index, diff = 'normal'){
     const notes = [], hard = diff === 'hard', easy = diff === 'easy', busy = {};
     // 音弧期间（键盘：左手按住 A、右手用 ← → 跟随）只在左手的 D / F 轨道放音符
@@ -202,5 +211,5 @@
   }
   const level = (index, diff) => stages[index].difficulty * 2 + (DIFFICULTIES.find(d => d.id === diff) || DIFFICULTIES[1]).plus;
 
-  root.ShioData = { stages, endings, endingStory, reactions, reaction, interludes, interludeChart, scenes:SCRIPT ? SCRIPT.scenes : {}, DIFFICULTIES, chartFor, chartSource, officialHash, generatedChart, level };
+  root.ShioData = { stages, endings, endingStory, reactions, reaction, interludes, interludeChart, interludeForDuration, scenes:SCRIPT ? SCRIPT.scenes : {}, DIFFICULTIES, chartFor, chartSource, officialHash, generatedChart, level };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -113,7 +113,11 @@ class RhythmEngine{
     this.keyHeld.clear(); this.pointerLane = -1; this.pointerSky = false;
     this.actx = null; this.song = null; this.latency = 0;
     const A = root.ShioAudio, ctx = A && A.gameCtx ? A.gameCtx() : null;
-    if (A && A.prepare){ try { await Promise.race([A.prepare(stage), new Promise(r => setTimeout(r, 5000))]); } catch {} if (!this.active) return; }   // 正式乐曲文件（最多等 5 秒，否则用合成）
+    if (A && A.prepare){
+      let buf = null; try { buf = await Promise.race([A.prepare(stage), new Promise(r => setTimeout(r, 5000))]); } catch {}   // 正式乐曲文件（最多等 5 秒，否则用合成）
+      if (!this.active) return;
+      if (buf && buf.duration > this.endTime) this.endTime = buf.duration;   // 有正式乐曲时放到曲子结束（数据里的拍数是合成占位音乐的长度，比正式曲子短）
+    }
     if (ctx){
       try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 500))]); } catch {}
       if (ctx.state === 'running'){
