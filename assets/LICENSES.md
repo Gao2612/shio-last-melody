@@ -271,3 +271,5 @@
 | steam/achievements/ACH_PROLOGUE_unlocked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
 | steam/achievements/ACH_PURE_MEMORY_locked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
 | steam/achievements/ACH_PURE_MEMORY_unlocked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
+
+| docs/art/shio_model_sheet_draft.png | 本项目（OpenAI ImageGen） | 项目内使用；草案待确认 | 2026-11-27 | 汐设定稿草案；由 1672×941 生成图放大为 3840×2160，服装以立绘为准，色号尚未标注 |

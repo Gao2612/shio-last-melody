@@ -20,3 +20,11 @@
 - 小提琴：Versilian Studios 的 VSCO 2 Community Edition 50-sample pack，
   [官方页面及 CC0 声明](https://versilian-studios.com/vsco-community/)。
   采样已进行变调、剪辑与混音。
+
+## 插曲三试听稿
+
+`interlude-3-solo-piano-draft.ogg` 是《一个人的半首歌》的钢琴草稿，
+84 BPM、4/4、约 70 秒；开头两小节为引入，尚未接入游戏。
+第 3 小节起进入主题，第 11 小节起转入变化段，第 23 小节开始收束。
+此稿使用上文所列的 Salamander Grand Piano V3，采样经过变调与剪辑。
+响度、真峰值和最终结尾听感尚未完成验收。
