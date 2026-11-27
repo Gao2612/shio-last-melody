@@ -68,7 +68,8 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 /* 配角正式立绘：画布 1500×3000，与汐（2700 高、剧情里 103%）同一比例尺 → 高 103% × 3000 / 2700 ≈ 114.4%，脚底同在 -16%；
    比人影宽一些，往左挪 3% 保持中心位置。不用半透明（彩色立绘半透明像鬼影），没说话时和汐一样降亮度 */
 .npc.img[data-id]{bottom:-16%;height:114.4%;aspect-ratio:1/2;margin-left:-3%;filter:none}
-.npc.img img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.npc.img img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.npc.img img.npc-in{opacity:0;transition:opacity .25s ease}.npc.img img.npc-in.show{opacity:1}   /* 配角换表情：新图叠在上面淡入 */
 .npc.img[data-slot="2"]{height:110%}
 .npc.img.on,.stage.spk-shio .npc.img.on,.stage.spk-npc .npc.img.on:not(.speaking){opacity:1}
 .stage.spk-shio .npc.img.on,.stage.spk-npc .npc.img.on:not(.speaking){filter:brightness(.72) saturate(.85)}

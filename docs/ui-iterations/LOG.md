@@ -261,6 +261,14 @@
 - **今天的回顾**：0 点文本记录收起对话框、6 点连击数字半透明、12 点结局的成就横幅；没有新方案。
 - **下次建议**（明晚 0 点起每天一次全量）：片尾加入制作人员名单后看长名单；正式谱面到位后看连击数字。
 
+### 2026-11-28 00:06 · 界面全量（四组）
+
+- **参考**：Ren'Py 社区的说话人高亮做法（[auto-highlight 讨论](https://wattson.itch.io/renpy-auto-highlight/comments?before=4)、[暗化而不是变透明](https://itch.io/post/11601954)、[暗化太弱看不出](https://itch.io/post/1907094)）、[Of Sense and Soul 的立绘演出](https://forsythiaproductions.itch.io/of-sense-and-soul/devlog/480454/sprites-camera-action-vn-cinematography-in-of-sense-and-soul)、眨眼与待机动作的做法（[Easy blinking for Ren'Py](https://feniksdev.itch.io/easy-blinking-for-renpy)、[Blinking System](https://megmourant.itch.io/blinking-system)）。我们没说话的配角用降亮度（不是半透明）、汐有眨眼帧，已经符合。
+- **发现**：配角立绘换表情时是直接换图，一下子跳过去；汐换表情有交叉淡入，两边不一致。其余画面（剧情 18 张、选曲 / 演奏 / 插曲 9 张、结算 4 张、结局 11 张、整页 7 张、按钮 13 张，各两种分辨率）没有溢出、重叠或报错；英文下「缺失」的都是剧本内容。
+- **改动**：配角换表情 / 服装时新图叠在上面淡入 0.25 秒，再移除旧图；连续换只保留最后一张；低演出模式直接换。
+- **验证**：110 个测试通过；预览里实测陈砚舟 neutral → smile：120 ms 时两张叠着、新图在淡入，600 ms 后只剩 smile；连续两次换最后是 sad，没有报错。
+- **下次建议**：剧本作者给配角台词补上表情后，再看一次多人同屏时的换表情节奏。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）

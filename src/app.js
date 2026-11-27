@@ -150,7 +150,13 @@ const fx = {
   npcLook(id, look){
     const el = $('npcs').querySelector(`.npc[data-id="${id}"]:not([data-leaving])`), img = el && el.querySelector('img'); if (!img) return;
     for (const k of ['outfit', 'pose', 'expr']) if (look && look[k]) el._look[k] = look[k];   // 没写的项保持上一次（和汐一样：不写表情就不换）
-    const src = A.npcImage(id, el._look); if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    const src = A.npcImage(id, el._look); if (!src || img.getAttribute('src') === src) return;
+    if (settings.reduceEffects){ img.setAttribute('src', src); return; }
+    // 和汐换表情一样交叉淡入（0.25 秒）：新图载入后叠在上面淡入，再移除旧图；连续换表情时只保留最后一张
+    el.querySelectorAll('img.npc-in').forEach(x => x.remove());
+    const nu = img.cloneNode(); nu.className = 'npc-in'; nu.setAttribute('src', src); img.after(nu);
+    const done = () => { nu.classList.add('show'); setTimeout(() => { if (nu.isConnected){ img.remove(); nu.className = ''; } }, 260); };
+    if (nu.complete) requestAnimationFrame(done); else nu.addEventListener('load', done, { once:true });
   },
   npcSpeaking(id){ $('npcs').querySelectorAll('.npc').forEach(n => n.classList.toggle('speaking', n.dataset.id === id)); },
   /** 多人同屏时谁在说话（'shio' 或配角 id）：说话的人正常亮度、其他人略暗；轮到新的人说话时，说话的人轻轻上跳一下。
