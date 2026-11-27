@@ -31,8 +31,8 @@
 
 | # | 素材 | 数量 | 规格 / 命名 | 现在的占位 |
 |---|---|---|---|---|
-| B2 | 新背景 | 8 张 | `bg_{id}.webp`（2560×1440）：`train-dusk` 电车车厢、`station-piano` 车站旧钢琴、`street-day` 商店街、`seaside-day` 海边白天、`shio-room` 汐的房间、`hospital-room` 病房 / 诊室、`hospital-roof` 医院天台、`backstage` Live House 后台。构图说明写在各场景第一次出现处 | 车站傍晚、车站傍晚、唱片店、春天海边、唱片店、医院走廊、医院走廊、终演舞台（`src/assets.js` 的 `SCENE_STANDIN`） |
-| C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | 不显示 |
+| B2 | 新背景 | 8 张 | `bg_{id}.webp`（2560×1440）：`train-dusk` 电车车厢、`station-piano` 车站旧钢琴、`street-day` 商店街、`seaside-day` 海边白天、`shio-room` 汐的房间、`hospital-room` 病房 / 诊室、`hospital-roof` 医院天台、`backstage` Live House 后台。构图说明写在各场景第一次出现处 | ☑ 2026-11-27 入库 |
+| C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | ☑ 2026-11-27 入库 |
 | A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | 用日常服代替（`OUTFIT_STANDIN`） |
 | A6 | 配角立绘：陈砚舟、林知衡、许静禾 | P0 共 18 张（清单见 `docs/CAST_SPRITES.md`） | 与汐同一画布、同一地面线 | 程序绘制的人影 |
 | E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | 合成音 + 生成谱面（比正式版短） |
@@ -42,7 +42,7 @@
 
 **闺蜜线的 Happy End CG（已解决，Issue #2）**：`cg_ending_happy_f.webp`（女性主人公）已于 2026-11-23 入库，闺蜜线结局页自动使用它，恋人线仍用 `cg_ending_happy`；档案里两张都有格子。
 
-**Bad End 的地点（已解决，Issue #3）**：`cg_ending_bad` 与 `bg_empty-room` 都已改为汐的房间（2026-11-23），顶栏地点改为「汐的房间 · 黄昏」。`bg_empty-room` 目前是对话里收到的 1672×941 图放大到 2560×1440，略软。2026-11-23 决定与 `shio-room`、`cg_ending_bad` 一起**按同一机位重画**，要求见 [`art-briefs/SHIO_ROOM.md`](art-briefs/SHIO_ROOM.md)。
+**Bad End 的地点（已解决，Issue #3）**：`cg_ending_bad` 与 `bg_empty-room` 都已改为汐的房间（2026-11-23），顶栏地点改为「汐的房间 · 黄昏」。`bg_empty-room` 目前是对话里收到的 1672×941 图放大到 2560×1440，略软。2026-11-27 已与 `shio-room`、`cg_ending_bad` 一起按同一机位重画入库（要求见 [`art-briefs/SHIO_ROOM.md`](art-briefs/SHIO_ROOM.md)）。
 
 ## 立绘覆盖率（2026-11-25 统计）
 
