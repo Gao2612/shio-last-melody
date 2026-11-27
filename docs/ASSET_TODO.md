@@ -1,6 +1,6 @@
 # ASSET_TODO —— 距离正式发售还缺的素材
 
-状态：美术（立绘 P0、背景、CG、封面、字标、图标）已接入；声音、谱面、剧本仍缺。
+状态：美术（立绘 P0、背景、CG、封面、字标、图标）已接入；音效有程序合成的一版；乐曲、谱面、剧本仍缺。乐曲与 BGM 的需求书：[`music/MUSIC_BRIEF.md`](music/MUSIC_BRIEF.md)。
 
 | # | 素材 | 数量 | 规格 / 命名 | 替换位置 | 状态 |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☑ |
 | E1 | 乐曲 | 5 首 | ogg（44.1 / 48 kHz），附 BPM 与首拍位置 | `assets/music/{stageId}.ogg`，然后 `npm run manifest`；在谱面编辑器里对 Offset（已接入，V0.5） | ☐ |
 | E2 | BGM（标题、剧情） | 7 首：`morning` `daily` `rain` `dusk` `night` `spring` `silence` | 可循环 ogg，`bgm_{id}.ogg` | `assets/bgm/{id}.ogg`（循环播放；已接入，V0.5） | ☐ |
-| E3 | 音效（界面、打击、环境） | 11 个：ui_ok ui_back ui_page ui_warn ui_rank ui_move hit_tap hit_sky hit_hold amb_sea amb_rain | ogg，打击音 < 80 ms | `assets/sfx/{name}.ogg`（已接入，V0.5） | ☐ |
+| E3 | 音效（界面、打击、环境） | 11 个：ui_ok ui_back ui_page ui_warn ui_rank ui_move hit_tap hit_sky hit_hold amb_sea amb_rain | ogg，打击音 < 80 ms | `assets/sfx/{name}.ogg`（已接入，V0.5） | ◐ 2026-11-27 用程序合成了一版（`tools/audio/make_sfx.py`），可以先用；海浪、雨声正式版建议换录音 |
 | E4 | 配音（可选） | 按台词 | ogg，`{章}_{序号}`，如 p01_003 | `assets/voice/{id}.ogg`，脚本中台词加 `voice` 字段（已接入，V0.5） | ☐ |
 | I1 | 英文 / 日文母语校对、繁体校对 | 约 360 条 + 剧本 | — | `tools/i18n/strings.py`（docs/I18N.md） | ☐ |
 | I2 | Steam 成就图标 | 11 × 2 | 64×64 JPG（解锁 / 未解锁） | Steamworks 后台（docs/STEAM.md） | ☐ |

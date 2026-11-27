@@ -73,3 +73,14 @@
 | assets/bg/bg_train-dusk.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
 | assets/cg/cg_ending_bad.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
 | assets/cg/cg_night_sea_memory.webp | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 新剧本场景素材 |
+| assets/sfx/ui_ok.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：确认 |
+| assets/sfx/ui_back.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：返回 |
+| assets/sfx/ui_page.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：翻页 / 切换 |
+| assets/sfx/ui_warn.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：警告 |
+| assets/sfx/ui_rank.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：评级出现 |
+| assets/sfx/ui_move.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：焦点移动 |
+| assets/sfx/hit_tap.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：打击：地面 |
+| assets/sfx/hit_sky.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：打击：天空 |
+| assets/sfx/hit_hold.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：打击：长按 / 音弧 |
+| assets/sfx/amb_sea.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：环境：海浪（合成，正式版建议换录音） |
+| assets/sfx/amb_rain.ogg | 本项目（程序合成，`tools/audio/make_sfx.py`，不含外部采样） | 随项目授权 | 2026-11-27 | 音效：环境：雨（合成，正式版建议换录音） |

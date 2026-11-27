@@ -48,5 +48,16 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/jackets/jacket_prologue.webp',
   'assets/jackets/jacket_rain.webp',
   'assets/jackets/jacket_summer.webp',
-  'assets/logo/shio-logo.png'
+  'assets/logo/shio-logo.png',
+  'assets/sfx/amb_rain.ogg',
+  'assets/sfx/amb_sea.ogg',
+  'assets/sfx/hit_hold.ogg',
+  'assets/sfx/hit_sky.ogg',
+  'assets/sfx/hit_tap.ogg',
+  'assets/sfx/ui_back.ogg',
+  'assets/sfx/ui_move.ogg',
+  'assets/sfx/ui_ok.ogg',
+  'assets/sfx/ui_page.ogg',
+  'assets/sfx/ui_rank.ogg',
+  'assets/sfx/ui_warn.ogg'
 ];
