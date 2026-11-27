@@ -300,3 +300,5 @@
 | assets/music/interlude-4.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/music/interlude-5.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/music/interlude-6.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+
+| docs/art/shio_model_sheet_candidate_v2.png | 本项目（OpenAI ImageGen） | 项目内使用；候选稿待确认 | 2026-11-28 | 设定稿候选，原生 1672×941，尚非高清正式稿 |
