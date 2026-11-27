@@ -53,6 +53,15 @@
 仓库内现有的立绘 Rig、背景、封面（`src/character.js`、`src/assets.js`）与全部声音（`src/audio.js`）都是本项目代码即时绘制 / 合成的，不含任何第三方素材，随项目代码一同授权。它们是临时素材，不是正式素材。
 开发指示书附带的参考图（选曲界面、立体轨道）只用于参考构图与演出方向，没有被复制或放入仓库。
 
+## 第三方采样 / サードパーティ素材
+
+试听稿（`docs/music/demos/`）用到的采样。目前还没有进游戏；正式曲目如果继续使用，**CC BY 必须在游戏里署名**（片尾字幕或「第三方许可」页）。
+
+| 素材 | 作者 | 授权 | 用在 | 署名要求 |
+|---|---|---|---|---|
+| Salamander Grand Piano V3 | Alexander Holm | CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） | 序章、插曲三的试听稿（钢琴） | 必须署名：「Salamander Grand Piano by Alexander Holm, CC BY 3.0」 |
+| VSCO 2 Community Edition | Versilian Studios | CC0 | 序章试听稿（小提琴） | 不需要 |
+
 ## 程序库 / ライブラリ
 
 | 库 | 版本 | 许可证 | 用途 |
