@@ -119,9 +119,9 @@
 
 | 配角 | 表情 | 服装（默认在前） | 姿势（默认在前） |
 |---|---|---|---|
-| 陈砚舟 | neutral、smile、worried、sad | shop（店里）、out（外出，还没画，暂时用 shop） | stand、arms（抱臂 / 拿唱片） |
+| 陈砚舟 | neutral、smile、worried、sad | shop（店里）、out（探望便服）、backstage（演出日后台）；后两套还没画，暂时用 shop | stand、arms（抱臂 / 拿唱片） |
 | 林知衡 | neutral、gentle、serious、relieved | coat | stand、chart（拿病历夹，还没画） |
-| 许静禾 | neutral、gentle、worried、sad、teary | casual（外出）、home（家里） | stand、hold（双手拿着小袋子） |
+| 许静禾 | neutral、gentle、worried、sad、teary | casual（医院陪护）、home（家里）、summer（夏天海边）、autumn（秋天外套）；后两套还没画，暂时用 casual | stand、hold（双手拿着小袋子） |
 
 - 一整场都用同一套：在场景头的「出场」里写，例如 `陈砚舟（shop / arms）`。写「人影」或不写就用默认。
 - 同一场里换地点、换衣服：写一行 `[配角] 许静禾 home / hold`，从这一行往后生效（例：Bad End 从医院回到家里）。

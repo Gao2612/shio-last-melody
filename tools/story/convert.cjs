@@ -35,9 +35,9 @@ const OUTFIT = new Set(['casual', 'summer', 'stage', 'spring', 'hospital']);
 const NPC = { '陈砚舟':'chen', '林知衡':'lin', '许静禾':'xu' };
 // 配角立绘的服装 / 姿势 / 表情（docs/CAST_SPRITES.md）。台词写「陈砚舟（smile）：」换表情；「出场」里写「许静禾（home / hold）」定这一场的服装和姿势
 const CAST = {
-  chen:{ outfit:['shop', 'out'], pose:['stand', 'arms'], expr:['neutral', 'smile', 'worried', 'sad'] },
+  chen:{ outfit:['shop', 'out', 'backstage'], pose:['stand', 'arms'], expr:['neutral', 'smile', 'worried', 'sad'] },
   lin:{ outfit:['coat'], pose:['stand', 'chart'], expr:['neutral', 'gentle', 'serious', 'relieved'] },
-  xu:{ outfit:['casual', 'home'], pose:['stand', 'hold'], expr:['neutral', 'gentle', 'worried', 'sad', 'teary'] }
+  xu:{ outfit:['casual', 'home', 'summer', 'autumn'], pose:['stand', 'hold'], expr:['neutral', 'gentle', 'worried', 'sad', 'teary'] }
 };
 const AMB = { sea:'sea', rain:'rain' };
 const CONDITIONAL = { '3-3':{ flag:'affection', value:2 } };
