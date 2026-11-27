@@ -55,7 +55,7 @@
 
 ## 第三方采样 / サードパーティ素材
 
-试听稿（`docs/music/demos/`）用到的采样。目前还没有进游戏；正式曲目如果继续使用，**CC BY 必须在游戏里署名**（片尾字幕或「第三方许可」页）。
+正式器乐和试听稿使用以下采样；CC BY 署名已加入片尾。采样经变调、裁剪和混音。
 
 | 素材 | 作者 | 授权 | 用在 | 署名要求 |
 |---|---|---|---|---|
@@ -282,3 +282,21 @@
 | steam/achievements/ACH_PURE_MEMORY_unlocked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
 
 | docs/art/shio_model_sheet_draft.png | 本项目（OpenAI ImageGen） | 项目内使用；草案待确认 | 2026-11-27 | 汐设定稿草案；由 1672×941 生成图放大为 3840×2160，服装以立绘为准，色号尚未标注 |
+
+## 器乐曲目采样登记
+
+| 文件 | 作者 / 来源 | 授权 | 日期 | 说明 |
+|---|---|---|---|---|
+| assets/bgm/morning.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/daily.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/rain.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/dusk.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/night.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/spring.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/silence.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-1.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-2.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-3.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-4.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-5.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/music/interlude-6.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
