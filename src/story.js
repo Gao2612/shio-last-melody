@@ -23,6 +23,14 @@
  */
 (function(root){
 'use strict';
+/** 语音文件 id（assets/voice/{id}.ogg）：台词写了 voice 就用它；否则汐的台词（手机消息除外）与录音里的环境声，用台词的稳定编号，「#」换成「_」，例如 1-4#3fa2c1d0 → 1-4_3fa2c1d0。
+ *  文件不存在时不发声，所以配音可以一句一句陆续放进去（docs/audio/AUDIO_SPEC.md） */
+function voiceId(ev){
+  if (ev.voice) return ev.voice;
+  if (!ev.id || ev.msg) return null;
+  const ambience = ev.t === 'narr' && ev.rec && /^（/.test(ev.text || '');   // [录音内环境音]：汐录下的城市声音
+  return (ev.who === '汐' || ambience) ? ev.id.replace('#', '_') : null;
+}
 class StoryEngine {
   constructor(o){
     this.o = o; this.log = []; this.auto = false; this.skip = false; this.hidden = false;
@@ -124,8 +132,8 @@ class StoryEngine {
     const e = this.o.els, narr = ev.t === 'narr', who = ev.who === '@player' ? this.o.playerName() : ev.who, wasRead = this.o.read.has(key);
     this.line = { ev, key, wasRead, shio:ev.who === '汐' && !ev.rec && !ev.msg };
     if (!this.replay){ this.o.read.add(key); this.o.saveRead(); }
-    this.o.fx.voice?.(ev.voice || null);
-    this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:ev.voice || null }); if (this.log.length > 300) this.log.shift();
+    const vid = voiceId(ev); this.o.fx.voice?.(vid);
+    this.log.push({ who:narr ? null : who, text:root.ShioI18n ? root.ShioI18n.t(ev.text) : ev.text, voice:vid }); if (this.log.length > 300) this.log.shift();
     e.dialog.classList.remove('done', 'idle'); e.dialog.classList.toggle('narr', narr); e.dialog.classList.toggle('rec', !!ev.rec); e.dialog.classList.toggle('msg', !!ev.msg);
     this.o.fx.npcSpeaking?.(ev.npc || null);
     if (ev.npc || (ev.who === '汐' && !ev.rec && !ev.msg)) this.o.fx.speaker?.(ev.npc || 'shio');   // 多人同屏时标出说话的人；旁白与主人公的台词不改变
@@ -153,5 +161,5 @@ class StoryEngine {
     this.step();
   }
 }
-root.StoryEngine = StoryEngine;
+root.StoryEngine = StoryEngine; StoryEngine.voiceId = voiceId;
 })(typeof window !== 'undefined' ? window : globalThis);

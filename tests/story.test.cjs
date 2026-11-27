@@ -165,6 +165,16 @@ test('配角立绘的退路：缺的组合换成同一个人最接近的一张�
   assert.match(A.npcMarkup('chen'), /<svg/);
 });
 
+test('语音文件按台词编号自动对应：汐的台词与录音里的环境声有，手机消息、旁白、配角没有', () => {
+  const v = require('../src/story.js') && globalThis.StoryEngine.voiceId;
+  assert.equal(v({ t:'say', who:'汐', id:'1-4#3fa2c1d0', text:'嗯。' }), '1-4_3fa2c1d0');
+  assert.equal(v({ t:'say', who:'汐', id:'2-1#aaaaaaaa', text:'到了。', msg:true }), null);
+  assert.equal(v({ t:'narr', id:'ending-bad#bbbbbbbb', text:'（站台海浪）', rec:true }), 'ending-bad_bbbbbbbb');
+  assert.equal(v({ t:'narr', id:'ending-bad#cccccccc', text:'你按下按钮。', rec:true }), null);
+  assert.equal(v({ t:'say', who:'陈砚舟', id:'1-1#dddddddd', text:'嗯。' }), null);
+  assert.equal(v({ t:'say', who:'汐', id:'1-1#eeeeeeee', text:'嗯。', voice:'custom' }), 'custom');
+});
+
 // ---------- 已读记录：稳定编号（tools/story/ids.cjs → src/script.js 的 id） ----------
 const { assignIds, ID_RE } = require('../tools/story/ids.cjs');
 

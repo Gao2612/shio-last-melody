@@ -7,7 +7,7 @@
 | A1 | 汐 设定稿（三视图、表情集、配色、5 套服装） | 1 套 | `docs/ART_ASSETS.md` §2 | —（基准） | ☐ |
 | A2 | 汐 立绘 P0 | 14 张 | 1500×2700 透明 PNG，`shio_{outfit}_{pose}_{expr}.png` | `assets/characters/shio/` | ☑ |
 | A3 | 汐 立绘 追加（按剧本增长） | 待定 | 同上，或分层 base + face | 同上 | ☑ 2026-11-27 入库 96 张（病号服 28 张）；剧本用到的组合覆盖 103 / 105 |
-| A4 | 眨眼 / 口型差分 或 Live2D | 待定 | 分层 PSD + Cubism 绑定（`docs/LIVE2D.md`） | 现在用整张立绘做网格变形（呼吸、摆动、视线，`src/motion.js`）；眨眼帧已支持（`*_blink-half.png` / `*_blink-closed.png`，等素材入库）；口型需要分层素材 | ◐ |
+| A4 | 眨眼 / 口型差分 或 Live2D | 待定 | 分层 PSD + Cubism 绑定（`docs/LIVE2D.md`） | 现在用整张立绘做网格变形（呼吸、摆动、视线，`src/motion.js`）；眨眼帧已支持（`*_blink-half.png` / `*_blink-closed.png`，等素材入库）；口型需要分层素材 | ◐ 2026-11-27 眨眼帧 12 组（出场最多的 12 张，共 24 帧）已入库，游戏会眨眼；其余立绘可以陆续补；口型需要分层素材 |
 | B1 | 背景 | 8 张（+ 标题 3 个时段可选） | 2560×1440 WebP，`bg_{scene}.webp` | `assets/bg/` | ☑ 基础 8 张，标题时段差分可选 |
 | C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☑ 6 张已入库并接入（主线 4 张在剧本中，结局 2 张在结局画面） |
 | D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☑ |
@@ -16,7 +16,7 @@
 | E3 | 音效（界面、打击、环境） | 11 个：ui_ok ui_back ui_page ui_warn ui_rank ui_move hit_tap hit_sky hit_hold amb_sea amb_rain | ogg，打击音 < 80 ms | `assets/sfx/{name}.ogg`（已接入，V0.5） | ◐ 2026-11-27 用程序合成了一版（`tools/audio/make_sfx.py`），可以先用；海浪、雨声正式版建议换录音 |
 | E4 | 配音（可选） | 按台词 | ogg，`{章}_{序号}`，如 p01_003 | `assets/voice/{id}.ogg`，脚本中台词加 `voice` 字段（已接入，V0.5） | ☐ |
 | I1 | 英文 / 日文母语校对、繁体校对 | 约 360 条 + 剧本 | — | `tools/i18n/strings.py`（docs/I18N.md） | ☐ |
-| I2 | Steam 成就图标 | 11 × 2 | 64×64 JPG（解锁 / 未解锁） | Steamworks 后台（docs/STEAM.md） | ☐ |
+| I2 | Steam 成就图标 | 11 × 2 | 64×64 JPG（解锁 / 未解锁） | Steamworks 后台（docs/STEAM.md） | ☑ 2026-11-27 入库（`steam/achievements/`，64×64，解锁 / 未解锁各 11），上传 Steamworks 后台即可 |
 | F1 | 正式谱面 | 5 首 × 3 难度 | `content/charts/*.chart.json`（目前 15 份都是占位谱面） | 谱面编辑器 `npm run editor`（docs/CHART_EDITOR.md） | ☐ |
 | G1 | Logo「汐声」 | 1 | SVG + 透明 PNG | 标题画面 | ☑ PNG 已接入标题画面；SVG 版（印刷 / 商店用）可选 |
 | G3 | 应用图标 | 1 | 1024×1024 透明 PNG（打包时自动生成 ico / icns） | `build/icon.png` | ☑ 汐头像图标已入库 |
@@ -34,7 +34,7 @@
 | B2 | 新背景 | 8 张 | `bg_{id}.webp`（2560×1440）：`train-dusk` 电车车厢、`station-piano` 车站旧钢琴、`street-day` 商店街、`seaside-day` 海边白天、`shio-room` 汐的房间、`hospital-room` 病房 / 诊室、`hospital-roof` 医院天台、`backstage` Live House 后台。构图说明写在各场景第一次出现处 | ☑ 2026-11-27 入库 |
 | C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | ☑ 2026-11-27 入库 |
 | A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | ☑ 2026-11-27 入库 96 张（病号服 28 张）；剧本用到的组合覆盖 103 / 105 |
-| A6 | 配角立绘：陈砚舟、林知衡、许静禾 | P0 共 18 张（清单见 `docs/CAST_SPRITES.md`） | 与汐同一画布、同一地面线 | ☑ 2026-11-27 P0 18 张入库并接入（服装 / 姿势 / 表情可在剧本里切换）；P1（陈砚舟外出服、林知衡拿病历夹等）待画 |
+| A6 | 配角立绘：陈砚舟、林知衡、许静禾 | P0 共 18 张（清单见 `docs/CAST_SPRITES.md`） | 与汐同一画布、同一地面线 | ☑ 2026-11-27 P0 18 张 + P1 16 张（陈砚舟外出服、后台服，林知衡拿病历夹，许静禾夏装、秋装）全部入库并在剧本里接好 |
 | E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | 合成音 + 生成谱面（比正式版短） |
 | E4 | 汐的配音 | 约 1,168 条（两条线合计） | `assets/voice/{id}.ogg`；剧本定稿后录制 | 无配音 |
 | I3 | 剧本英文 / 日文翻译 | 约 5.5 万字中文 | 加进翻译流程（繁体已自动转换） | 显示中文原文 |

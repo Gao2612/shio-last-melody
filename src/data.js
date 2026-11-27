@@ -144,7 +144,8 @@
   /** 结算时汐的一句话：正式剧本按章节写了各自的台词（表情沿用上面的默认值） */
   function reaction(stageIndex, key){
     const base = reactions[key] || reactions.B, per = SCRIPT && SCRIPT.reactions && stages[stageIndex] && SCRIPT.reactions[stages[stageIndex].id];
-    return per && per[key] ? { expr:base.expr, text:per[key] } : base;
+    const voice = stages[stageIndex] ? `res_${stages[stageIndex].id}_${key}` : null;   // 结算语音：assets/voice/res_{曲目}_{S|A|B|C|fail|skip}.ogg（docs/audio/AUDIO_SPEC.md）
+    return per && per[key] ? { expr:base.expr, text:per[key], voice } : { ...base, voice };
   }
 
   const DIFFICULTIES = [ { id:'easy', label:'Easy', zh:'轻松', plus:0 }, { id:'normal', label:'Normal', zh:'标准', plus:2 }, { id:'hard', label:'Hard', zh:'挑战', plus:5 } ];

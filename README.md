@@ -90,13 +90,13 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 
 | 类别 | 缺的东西 | 现在用的 |
 |---|---|---|
-| 音乐 | 主线 5 首（汐演唱）、插曲 6 首（60–90 秒）、BGM 7 首；需求书见 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md) | 程序合成的临时音乐 |
+| 音乐 | 主线 5 首（汐演唱）、插曲 6 首（60–90 秒）、BGM 7 首；需求书见 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md)，技术规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md)；序章有一版器乐试听稿 | 程序合成的临时音乐 |
 | 音效 | 海浪、雨声的录音（其余 9 个已用程序合成一版，`tools/audio/make_sfx.py`） | 合成的海浪、雨声 |
 | 谱面 | 主线 5 首 × 3 难度的正式谱面；插曲谱面 | 占位谱面 / 自动生成 |
 | 剧本 | 定稿；英文、日文翻译（约 5.5 万字中文） | 中文审阅稿，英日界面下剧情显示中文 |
-| 配音 | 只配汐，约 1,168 条（两条线合计），剧本定稿后录制 | 无 |
-| 立绘 | 配角的 P1 补充（陈砚舟外出服、林知衡拿病历夹等，约 12 张）；汐的眨眼帧；设定稿 | 相近的立绘 |
-| 发行 | Steamworks（正式 App ID、成就图标、云存档、商店页）、代码签名证书、联网排行榜部署与隐私政策 | 测试 App ID，未签名 |
+| 配音 | 只配汐：1,161 句剧情 + 30 句结算（两条线合计），台本 [`docs/audio/voice_lines.csv`](docs/audio/voice_lines.csv)，规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md) | 无 |
+| 立绘 | 汐的设定稿；其余立绘的眨眼帧（可选，出场最多的 12 张已有） | — |
+| 发行 | Steamworks（正式 App ID、云存档、商店页与商店图；成就图标已有）、代码签名证书、联网排行榜部署与隐私政策 | 测试 App ID，未签名 |
 | 测试 | 真实的 Windows / Mac / Steam Deck、安卓真机，两条路线、两个结局 | 自动测试与模拟截图 |
 
 ## 结构

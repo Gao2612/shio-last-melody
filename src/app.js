@@ -89,6 +89,7 @@ function presence(name){
   st.presence('song', s ? s.title : ''); st.presence('steam_display', `#Status_${PRESENCE[name] || 'Menu'}`);
 }
 function show(name){
+  if (screen === 'result' && name !== 'result') Au.voice(null);   // 离开结算时停下汐的那句话
   screen = name; stageEl.dataset.screen = name; presence(name);
   if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording', 'daycap'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
@@ -651,7 +652,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   }
   // 汐的一句话：只是演出，不读取也不改变周目状态
   const re = D.reaction(stageIndex, fail ? 'fail' : skipped ? 'skip' : grade);
-  fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`;
+  fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`; Au.voice(re.voice);   // 有结算语音文件时念出来
   const actions = $('resActions'); actions.replaceChildren();
   const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}${kind === 'primary' ? ' cta' : ''}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
   let primary;
