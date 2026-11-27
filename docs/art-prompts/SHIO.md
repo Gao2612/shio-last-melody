@@ -1,5 +1,7 @@
 # 汐的立绘提示词（缺少的组合）
 
+> **2026-11-27**：96 张已入库，剧本用到的组合覆盖 103 / 105。只差 `shio_stage_stand_tired`、`shio_stage_stand_surprised` 两张；另有 5 张病号服是短袖，要改成长袖（见 `docs/ASSET_TODO.md`）。
+
 2026-11-26 按 `src/script.js` 统计：剧本里用到的汐的服装 × 姿势 × 表情组合中，现有 14 张只覆盖 9 种；再加上结算 / 标题画面用到的 2 种，**一共缺 96 张**。下面每一行就是一张图，「用到」一栏是剧本里切到这个组合的次数，越多越优先（每节已按次数排序）。缺图期间游戏会显示相近的立绘（`src/assets.js` 的 `resolveSprite`），所以可以按优先级陆续补。
 
 规格（与现有 14 张一致）：1500 × 2700 透明 PNG，全身画到脚，脚底离画布底边约 17 px，所有图头部位置和大小一致；文件名 `shio_{服装}_{姿势}_{表情}.png`，放进 `assets/characters/shio/` 后运行 `npm run manifest`。参考：`docs/ART_ASSETS.md`、`docs/ASSET_TODO.md`。

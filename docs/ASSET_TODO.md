@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | A1 | 汐 设定稿（三视图、表情集、配色、5 套服装） | 1 套 | `docs/ART_ASSETS.md` §2 | —（基准） | ☐ |
 | A2 | 汐 立绘 P0 | 14 张 | 1500×2700 透明 PNG，`shio_{outfit}_{pose}_{expr}.png` | `assets/characters/shio/` | ☑ |
-| A3 | 汐 立绘 追加（按剧本增长） | 待定 | 同上，或分层 base + face | 同上 | ☐ |
+| A3 | 汐 立绘 追加（按剧本增长） | 待定 | 同上，或分层 base + face | 同上 | ☑ 2026-11-27 入库 96 张（病号服 28 张）；剧本用到的组合覆盖 103 / 105 |
 | A4 | 眨眼 / 口型差分 或 Live2D | 待定 | 分层 PSD + Cubism 绑定（`docs/LIVE2D.md`） | 现在用整张立绘做网格变形（呼吸、摆动、视线，`src/motion.js`）；眨眼帧已支持（`*_blink-half.png` / `*_blink-closed.png`，等素材入库）；口型需要分层素材 | ◐ |
 | B1 | 背景 | 8 张（+ 标题 3 个时段可选） | 2560×1440 WebP，`bg_{scene}.webp` | `assets/bg/` | ☑ 基础 8 张，标题时段差分可选 |
 | C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☑ 6 张已入库并接入（主线 4 张在剧本中，结局 2 张在结局画面） |
@@ -33,7 +33,7 @@
 |---|---|---|---|---|
 | B2 | 新背景 | 8 张 | `bg_{id}.webp`（2560×1440）：`train-dusk` 电车车厢、`station-piano` 车站旧钢琴、`street-day` 商店街、`seaside-day` 海边白天、`shio-room` 汐的房间、`hospital-room` 病房 / 诊室、`hospital-roof` 医院天台、`backstage` Live House 后台。构图说明写在各场景第一次出现处 | ☑ 2026-11-27 入库 |
 | C2 | CG `night_sea_memory` | 1 张 | 路灯下的海边长椅，录音笔在两人之间（3-3 好感支线；不显示主人公性别特征） | ☑ 2026-11-27 入库 |
-| A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | 用日常服代替（`OUTFIT_STANDIN`） |
+| A5 | 汐的病号服立绘（`hospital`） | 按剧本 | 第二章病房、终章 | ☑ 2026-11-27 入库 96 张（病号服 28 张）；剧本用到的组合覆盖 103 / 105 |
 | A6 | 配角立绘：陈砚舟、林知衡、许静禾 | P0 共 18 张（清单见 `docs/CAST_SPRITES.md`） | 与汐同一画布、同一地面线 | 程序绘制的人影 |
 | E5 | 插曲 6 首 + 谱面 | 6 首（60–90 秒）× 2–3 难度 | `assets/music/interlude-{1..6}.ogg`，谱面待加 | 合成音 + 生成谱面（比正式版短） |
 | E4 | 汐的配音 | 约 1,168 条（两条线合计） | `assets/voice/{id}.ogg`；剧本定稿后录制 | 无配音 |
@@ -44,36 +44,18 @@
 
 **Bad End 的地点（已解决，Issue #3）**：`cg_ending_bad` 与 `bg_empty-room` 都已改为汐的房间（2026-11-23），顶栏地点改为「汐的房间 · 黄昏」。`bg_empty-room` 目前是对话里收到的 1672×941 图放大到 2560×1440，略软。2026-11-27 已与 `shio-room`、`cg_ending_bad` 一起按同一机位重画入库（要求见 [`art-briefs/SHIO_ROOM.md`](art-briefs/SHIO_ROOM.md)）。
 
-## 立绘覆盖率（2026-11-25 统计）
+## 立绘覆盖率（2026-11-27 统计）
 
-剧本里汐换表情 / 姿势 1,143 次，其中 **985 次（86%）** 没有对应的立绘，显示的是相近的替代图。用到的组合有 105 种，现有 14 张只覆盖其中 9 种。
+2026-11-27 入库 96 张（`476e361`），汐现在一共 110 张，规格全部一致（1500×2700、脚底同一条线、头部位置相同、都戴耳机）。剧本里汐换表情 / 姿势 1,143 次，用到 105 种组合，**现在覆盖 103 种（1,137 次，99.5%）**；结算、标题画面要用的组合也都有了。
 
-| 服装 | 用到的姿势 | 用到的表情 | 现有 |
-|---|---|---|---|
-| `casual` 日常 | stand 180 次、hold 179、lean 121、headphones 46 | 12 种 | 8 张 |
-| `hospital` 病号服 | hold 103、stand 82、headphones 59 | 13 种 | **0 张** |
-| `summer` 夏装 | lean 105、hold 98、stand 41 | 11 种 | 2 张 |
-| `stage` 演出服 | stand 129 | 11 种 | 3 张 |
-| `spring` 春装 | 只在结局 / 结算 | — | 1 张 |
+还缺的两张（剧本里共 6 次，现在显示相近的演出服立绘）：
 
-`thinking`（思考，约 250 次）和 `surprised`（惊讶，约 46 次）两种表情一张都没有。
-
-**建议改用分层立绘**（引擎已支持：`shio_{outfit}_{pose}_base.png` + `shio_{pose}_face_{expr}.png`，同一姿势的表情可以跨服装共用）：**身体 11 张 + 表情 46 张**，就能覆盖剧本的全部组合；整张画则要约 130 张。
-
-## 立绘缺口（目前由相近的正式立绘代替）
-
-游戏不会混入 SVG Rig：缺少的组合会自动换成最接近的正式立绘（`src/assets.js` 的 `resolveSprite`）。补上下表的文件（1500×2700 透明 PNG，放进 `assets/characters/shio/` 后运行 `npm run manifest`）就会改用准确的表情 / 姿势。
-
-| 缺少的文件 | 用在 | 现在显示的 |
+| 缺少的文件 | 用到 | 现在显示的 |
 |---|---|---|
-| `shio_casual_hold_smile.png` | 第一章 剧情、标题（第一章） | casual_stand_smile |
-| `shio_casual_stand_laugh.png` | 序章–第二章 结算（S 评价） | casual_stand_smile |
-| `shio_casual_stand_pout.png` | 序章–第二章 结算（失败） | casual_lean_pout |
-| `shio_casual_stand_sadsmile.png` | 标题（第二章）、序章–第二章 结算（C 评价 / 加速跳过） | casual_headphones_sadsmile |
-| `shio_stage_stand_laugh.png` | 终章 结算（S 评价） | stage_stand_smile |
-| `shio_stage_stand_pout.png` | 终章 结算（失败） | stage_stand_smile |
-| `shio_stage_stand_sadsmile.png` | 终章 结算（C 评价 / 加速跳过） | stage_stand_smile |
-| `shio_summer_lean_smile.png` | 标题（第三章） | summer_lean_laugh |
-| `shio_summer_stand_laugh.png` | 第三章 结算（S 评价） | summer_lean_laugh |
-| `shio_summer_stand_pout.png` | 第三章 结算（失败） | summer_stand_sadsmile |
-| `shio_summer_stand_smile.png` | 第三章 结算（A / B 评价） | summer_lean_laugh |
+| `shio_stage_stand_tired.png` | 4 次（终章） | 演出服的其他表情 |
+| `shio_stage_stand_surprised.png` | 2 次（终章） | 演出服的其他表情 |
+
+**病号服袖长不一致**：大部分是长袖，但 `hospital_stand_neutral`、`hospital_stand_surprised`、`hospital_stand_tired`、`hospital_hold_smile`、`hospital_hold_sadsmile` 是短袖或半袖。同一场戏里换表情时袖子会突然变长变短，建议这几张重画成长袖。
+
+其余还缺：眨眼帧（`*_blink-half.png` / `*_blink-closed.png`，引擎已支持）、设定稿。
+
