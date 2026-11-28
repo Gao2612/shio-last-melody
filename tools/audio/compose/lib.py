@@ -70,5 +70,5 @@ def render(song, out_ogg, bars, loop=False, lufs=-20.0, tail_sec=4.0, sr=48000):
     m = subprocess.run(['ffmpeg', '-hide_banner', '-i', raw, '-af', f'loudnorm=I={lufs}:TP=-1.5:LRA=20:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     import json; j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
     gain = lufs - float(j['input_i'])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false:latency=1', '-c:a', 'libvorbis', '-q:a', '6', out_ogg], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.84:level=false:latency=1', '-c:a', 'libvorbis', '-q:a', '6', out_ogg], check=True)
     return len(x) / sr

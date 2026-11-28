@@ -160,6 +160,8 @@ class Piece:
         elif k == 'four':   # 四拍底鼓 + 反拍镲（插曲、舞曲感）
             for t in range(4): n(b0 + t, 36, dyn + 2); n(b0 + t + .5, 46 if t % 2 else 42, dyn - 12)
             for t in (1, 3): n(b0 + t, 39, dyn - 6)
+        elif k == 'click':  # 引入：四拍数拍（边击），最后一拍重一点
+            for t in range(4): n(b0 + t, 37, dyn + (6 if t == 0 else 0))
         elif k == 'swirl':
             n(b0, 40, dyn - 12); n(b0, 36, dyn - 8)
         if first and tex.get('crash'): n(b0, 49, dyn - 8)
