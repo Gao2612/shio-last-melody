@@ -1,0 +1,21 @@
+{
+  "name": "shio-music-preview",
+  "productName": "汐声 音乐试听",
+  "version": "0.1.0",
+  "description": "《汐声》音乐试听：BGM、插曲与试听稿",
+  "main": "main.js",
+  "private": true,
+  "author": "Shio Project",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.shioproject.musicpreview",
+    "productName": "ShioMusicPreview",
+    "files": ["main.js", "preload.js", "index.html", "tracks/**/*"],
+    "asar": false,
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "artifactName": "ShioMusicPreview-${version}.exe" },
+    "directories": { "output": "dist" }
+  }
+}

@@ -1,0 +1,50 @@
+# 音乐试听 exe：把 assets/bgm、assets/music、docs/music/demos、docs/audio/audition 里的曲子打进一个 Windows 便携版播放器（tools/music-player/），
+# 上传到 GitHub Release「music-preview」（预发布版，每次覆盖成最新）。先生要求：通过 exe 试听音乐。
+name: Music preview (Windows exe)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['assets/bgm/**', 'assets/music/**', 'docs/music/demos/**', 'docs/audio/audition/**', 'tools/music-player/**', '.github/workflows/music-preview.yml']
+permissions:
+  contents: write
+concurrency:
+  group: music-preview
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 准备曲目
+        run: node tools/music-player/prepare.cjs
+      - name: 打包便携版 exe
+        working-directory: tools/music-player
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          export CSC_IDENTITY_AUTO_DISCOVERY=false
+          npx electron-builder --win portable --publish never
+          ls dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shio-music-preview
+          path: tools/music-player/dist/*.exe
+          if-no-files-found: error
+      - name: 上传到 Release「music-preview」
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXE=$(ls tools/music-player/dist/*.exe | head -1)
+          cp "$EXE" ShioMusicPreview.exe
+          NOTES="《汐声》音乐试听：下载 ShioMusicPreview.exe，双击即可运行（便携版，不用安装）。包含剧情 BGM、插曲和试听稿；BGM 默认循环，可点「跳到接缝前」检查循环。版本：${GITHUB_SHA::7}，$(date -u +'%Y-%m-%d %H:%M') UTC。Windows 可能提示「未知发布者」，选「更多信息 → 仍要运行」。"
+          if gh release view music-preview >/dev/null 2>&1; then
+            gh release upload music-preview ShioMusicPreview.exe --clobber
+            gh release edit music-preview --notes "$NOTES"
+          else
+            gh release create music-preview ShioMusicPreview.exe --prerelease --title "音乐试听（Windows）" --notes "$NOTES"
+          fi
