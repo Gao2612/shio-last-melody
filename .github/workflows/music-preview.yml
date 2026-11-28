@@ -1,5 +1,5 @@
 # 音乐试听 exe：把 assets/bgm、assets/music、docs/music/demos、docs/audio/audition 里的曲子打进一个 Windows 便携版播放器（tools/music-player/），
-# 上传到 GitHub Release「music-preview」（预发布版，每次覆盖成最新）。先生要求：通过 exe 试听音乐。
+# 上传到 GitHub Release「music-preview」（预发布版，每次覆盖成最新）。不用 Actions Artifacts（仓库的 Artifact 存储额度已满，Release 附件不占这个额度）。先生要求：通过 exe 试听音乐。
 name: Music preview (Windows exe)
 on:
   workflow_dispatch:
@@ -29,11 +29,6 @@ jobs:
           export CSC_IDENTITY_AUTO_DISCOVERY=false
           npx electron-builder --win portable --publish never
           ls dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shio-music-preview
-          path: tools/music-player/dist/*.exe
-          if-no-files-found: error
       - name: 上传到 Release「music-preview」
         shell: bash
         env:
