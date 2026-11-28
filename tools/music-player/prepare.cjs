@@ -10,6 +10,10 @@ const BGM = { morning:['清晨', '第一、三章的早上；标题（序章进�
 for (const [id, [t, d]] of Object.entries(BGM)) add('剧情 BGM（循环）', `assets/bgm/${id}.ogg`, `${t}（${id}）`, d, '', true);
 for (const [no, il] of Object.entries(D.interludes)){ const st = D.stages.find(s => s.id === il.stage); add('插曲（剧情中途一起弹）', `assets/music/${il.id}.ogg`, `${no}《${il.title}》`, `${st ? st.chapter : ''}`, `${il.bpm} BPM`); }
 for (const s of D.stages) add('主线歌曲', `assets/music/${s.id}.ogg`, `${s.chapter}《${s.title}》`, '', `${s.bpm} BPM`);
+for (const f of fs.existsSync(path.join(ROOT, 'docs/music/claude')) ? fs.readdirSync(path.join(ROOT, 'docs/music/claude')).filter(x => x.endsWith('.ogg')).sort() : []){
+  const m = f.match(/^bgm_([a-z]+)_v(\d+)/), b = m && BGM[m[1]];
+  add('Claude 编曲试作', `docs/music/claude/${f}`, b ? `${b[0]}（${m[1]}）· 试作第 ${m[2]} 版` : f, b ? `对比上面的同名 BGM；${b[1]}` : '', '', !!b);
+}
 add('试听稿', 'docs/music/demos/prologue-piano-strings-demo.ogg', '序章《你听见了我的歌》钢琴与弦乐试听稿', '器乐，没有人声', '112 BPM');
 add('试听稿', 'docs/music/demos/interlude-3-solo-piano-draft.ogg', '插曲三《一个人的半首歌》钢琴草稿（旧版）', '已被正式版取代', '84 BPM');
 for (const f of fs.existsSync(path.join(ROOT, 'docs/audio/audition')) ? fs.readdirSync(path.join(ROOT, 'docs/audio/audition')).filter(x => /\.(ogg|mp3|wav|m4a)$/.test(x)).sort() : []) add('汐的试音', `docs/audio/audition/${f}`, f, '', '');

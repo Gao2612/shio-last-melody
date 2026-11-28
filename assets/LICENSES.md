@@ -61,6 +61,7 @@
 |---|---|---|---|---|
 | Salamander Grand Piano V3 | Alexander Holm | CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） | 序章、插曲三的试听稿（钢琴） | 必须署名：「Salamander Grand Piano by Alexander Holm, CC BY 3.0」 |
 | VSCO 2 Community Edition | Versilian Studios | CC0 | 序章试听稿（小提琴） | 不需要 |
+| FluidR3_GM 音色库 | Frank Wen 等 | MIT | Claude 编曲试作（`docs/music/claude/`，由 `tools/audio/compose/` 渲染） | MIT 要求在随附的许可说明里保留版权声明；正式采用时加进「第三方许可」 |
 
 ## 程序库 / ライブラリ
 

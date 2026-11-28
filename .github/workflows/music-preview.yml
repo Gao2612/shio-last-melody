@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['assets/bgm/**', 'assets/music/**', 'docs/music/demos/**', 'docs/audio/audition/**', 'tools/music-player/**', '.github/workflows/music-preview.yml']
+    paths: ['assets/bgm/**', 'assets/music/**', 'docs/music/demos/**', 'docs/music/claude/**', 'docs/audio/audition/**', 'tools/music-player/**', '.github/workflows/music-preview.yml']
 permissions:
   contents: write
 concurrency:
