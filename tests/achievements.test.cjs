@@ -41,3 +41,16 @@ test('diff 幂等：已记录的不会再次解锁；推导不修改周目状态
   assert.deepEqual(A.diff(state, first), []);
   assert.equal(JSON.stringify(run), before);
 });
+
+test('每个成就都有 Steam 图标：64×64 JPG，解锁 / 未解锁各一张（steam/achievements/，上传 Steamworks 用）', () => {
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'steam', 'achievements');
+  const jpgSize = buf => {   // 读 JPEG 的 SOF 段拿宽高
+    for (let i = 2; i < buf.length - 9;){ if (buf[i] !== 0xff){ i++; continue; } const m = buf[i + 1], len = buf.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)]; i += 2 + len; }
+    return null;
+  };
+  for (const id of globalThis.ShioAchievements.IDS) for (const state of ['locked', 'unlocked']){
+    const f = path.join(dir, `${id}_${state}.jpg`);
+    assert.ok(fs.existsSync(f), `缺少 ${id}_${state}.jpg`);
+    assert.deepEqual(jpgSize(fs.readFileSync(f)), [64, 64], `${id}_${state}.jpg 不是 64×64`);
+  }
+});
