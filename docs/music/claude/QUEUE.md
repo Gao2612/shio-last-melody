@@ -4,7 +4,7 @@
 
 | # | 曲子 | 手写版脚本 | 状态 |
 |---|---|---|---|
-| 1 | BGM 雨（rain） | `tools/audio/compose/hand/rain.py` | ☐ |
+| 1 | BGM 雨（rain） | `tools/audio/compose/hand/rain.py` | ☑ 2026-11-29 |
 | 2 | BGM 黄昏（dusk） | `tools/audio/compose/hand/dusk.py` | ☐ |
 | 3 | BGM 夜（night） | `tools/audio/compose/hand/night.py` | ☐ |
 | 4 | BGM 清晨（morning） | `tools/audio/compose/hand/morning.py` | ☐ |
