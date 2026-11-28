@@ -564,6 +564,7 @@ html:lang(en) .ending-wrap h1{letter-spacing:.1em;text-indent:.1em}   /* 拉丁�
 .end-credit{margin-top:7em;font-family:var(--f-display);font-size:.95em;letter-spacing:.3em;opacity:.8}
 .end-credit b{display:block;margin-bottom:1.1em;font-family:var(--f-num);font-style:italic;font-weight:400;font-size:1.35em;letter-spacing:.14em}
 .end-credit span{display:block;margin-top:.7em}
+.end-credit .end-license{margin-top:1.6em;font-family:var(--f-num);font-size:.78em;letter-spacing:.04em;line-height:1.7;opacity:.75;overflow-wrap:anywhere}   /* 第三方署名：比制作名单小一号、正常字距（宽字距下网址会挤出画面） */
 .end-band{position:absolute;left:0;right:0;bottom:0;padding:5em 0 2.4em;text-align:center;color:var(--c-ink);opacity:0;visibility:hidden;transform:translateY(.8em);transition:opacity 1s var(--ease),transform 1s var(--ease),visibility 0s 1s}
 .ending-happy .end-band{background:linear-gradient(180deg,rgba(250,247,246,0),rgba(250,247,246,.82) 48%)}
 .ending-bad .end-band{color:#e9edf0;background:linear-gradient(180deg,rgba(10,14,22,0),rgba(10,14,22,.86) 48%)}

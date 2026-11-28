@@ -269,6 +269,16 @@
 - **验证**：110 个测试通过；预览里实测陈砚舟 neutral → smile：120 ms 时两张叠着、新图在淡入，600 ms 后只剩 smile；连续两次换最后是 sad，没有报错。
 - **下次建议**：剧本作者给配角台词补上表情后，再看一次多人同屏时的换表情节奏。
 
+### 2026-11-29 02:36 · 界面全量（夜间任务，和音乐手写合并后第一次）
+
+- **参考**：节奏游戏的选曲试听（[osu! 选曲音频过渡 PR](https://github.com/ppy/osu/pull/37022)：试听点要避开淡入、减少两首重叠；[Rhythm Quest 开发日志 19](https://ddrkirby.com/rhythm-quest/devlog/19.html)：试听用单独的片段）；视觉小说音乐室（[Ren'Py 扩展音乐室](https://feniksdev.itch.io/extended-music-room-for-renpy)、[Game & Watch Gallery 音乐室](https://www.mariowiki.com/Music_Room)）。
+- **发现**：
+  1. 片尾滚动里新加的钢琴采样署名（CC BY 3.0）沿用了制作名单的 0.3em 宽字距，英文 1366×768 下一行几乎顶满，授权网址那一行会挤出画面。
+  2. 其余 63 张截图（四组，两种分辨率）没有溢出、重叠或报错；英文下「缺失」的都是剧本内容。
+  3. 档案里没有地方重听音乐 —— 会改变档案布局，写成方案 P11（音乐室），等先生确认。
+- **改动**：署名单独一段：小一号、正常字距、可以换行，网址去掉 `https://`。
+- **验证**：112 个测试通过；对比图 `docs/ui-iterations/2026-11-29/credit_license_before_after.jpg`。
+
 ## 已看过的参考
 
 （每次把看过的作品与来源追加在这里，之后优先选没看过的。）
@@ -282,6 +292,7 @@
 - 2026-11-23：Deemo（曲与故事交替）、Sayonara Wild Hearts（评级与重玩）、Melatonin（练习与少界面）、Xbox 无障碍指南 102（对比度，通行做法）
 - 2026-11-23：Spiritfarer（告别的节奏）、Cytus II（结算里角色按评级说话）、To the Moon（片尾后的收尾）、游戏结束画面的设计讨论（通行做法）
 - 2026-11-23：Xbox 无障碍指南 112（分页与焦点）、BugNet 选项菜单、Game Developer 设置清单、Indieklem 界面一致性
+- 2026-11-29：osu! 选曲音频过渡、Rhythm Quest 开发日志 19、Ren'Py 扩展音乐室、Game & Watch Gallery 音乐室
 - 2026-11-26：Xbox 无障碍指南 114、PC Gamer 无障碍功能、Ren'Py CG 鉴赏、Persona 5 菜单可读性、Arcaea / Cytus II / Phigros 选曲、VN 文本记录
 - 2026-11-26：Game Developer 余光 HUD、Rock Band 3 HUD 分析、osu!mania 连击位置讨论、Rhythm Quest 开发日志 73、Beat Saber、Spin Rhythm XD
 - 2026-11-26：Abratabia 对话 UI 指南、Kotaku 难读文字（通行做法）；Restless、A Short Hike 文章被挡；Coffee Talk、Venba 没找到资料
