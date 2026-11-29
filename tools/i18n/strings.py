@@ -321,6 +321,7 @@ S = [
 ('在 Hard 难度通过全部曲目（自由演奏亦可）。', 'Clear every song on Hard (Free Play counts).', 'Hard ですべての曲をクリアする（フリープレイも可）。'),
 # ---------------- 设置
 ('设置分类', 'Settings categories', '設定カテゴリ'),
+('档案分类', 'Archive categories', 'アーカイブのカテゴリ'),
 ('游戏', 'Game', 'ゲーム'),
 ('声音', 'Sound', 'サウンド'),
 ('按键', 'Controls', '操作'),

@@ -227,6 +227,7 @@ function modal({ title = '', body = '', actions = [], wide = false, closeable = 
   actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn); });
   document.querySelector('.modal').className = `modal${wide ? ' wide' : ''}${cls ? ` ${cls}` : ''}`;
   clearTimeout(modalCloseTimer); $('modalLayer').classList.remove('closing');
+  b.querySelectorAll('input[type=range]').forEach(rangeFill);
   modalCloseable = closeable; if ($('modalLayer').hidden) modalReturnFocus = document.activeElement; $('modalLayer').hidden = false;
   setTimeout(() => (zone.querySelector('.primary, .danger') || zone.querySelector('button'))?.focus(), 30);
 }
@@ -351,9 +352,10 @@ function chapterCard(id, chapter, title, day, scene){
   const card = $('chapterCard'), lang = I18N.lang, bg = A.has(`assets/chapter/card_${id}.webp`) ? `assets/chapter/card_${id}.webp` : null;
   const art = lang === 'zh-CN' ? `assets/chapter/title_${id}.png` : lang === 'zh-TW' ? `assets/chapter/title_${id}.zh-TW.png` : '';
   $('ccChapter').textContent = chapter; $('ccDay').textContent = day;
-  const tt = $('ccTitle'); tt.textContent = ''; tt.setAttribute('aria-label', title);
+  // 先翻译整句再拆开（拆成单字后翻译表就查不到了）；中日文逐字浮现，英文逐词
+  const tt = $('ccTitle'), shown = t(title); tt.textContent = ''; tt.setAttribute('data-no-i18n', ''); tt.setAttribute('aria-label', shown);
   if (art && A.has(art)){ const im = new Image(); im.src = art; im.alt = ''; im.className = 'cc-art'; tt.append(im); }
-  else [...title].forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', k); sp.setAttribute('aria-hidden', 'true'); tt.append(sp); });
+  else (/^(zh|ja)/.test(lang) ? [...shown] : shown.split(/(?<= )/)).forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', k); sp.setAttribute('aria-hidden', 'true'); tt.append(sp); });
   card.classList.toggle('lettered', !!(art && A.has(art)));
   card.classList.toggle('painted', !!bg);
   $('ccBg').innerHTML = bg ? `<div class="scene-img" style="background-image:url('${bg}')"></div>` : scene ? A.sceneMarkup(scene) : '';
@@ -879,12 +881,30 @@ function renderArchive(){
   const cgSeenN = CG_ALL.filter(id => cgSeen.has(id)).length;
   const cgs = CG_ALL.map(id => { if (!cgSeen.has(id)) return '<figure class="cg-thumb locked"><div class="cg-lock" aria-hidden="true"></div><figcaption>？？？</figcaption></figure>';
     const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(cgCaption(id))}</figcaption></figure>`; }).join('');
-  $('archiveBody').innerHTML = `<section><h3>回想</h3><div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div><h4 class="cg-sub">CG <small>${cgSeenN} / ${CG_ALL.length}</small></h4><div class="cg-grid">${cgs}</div></section><section><h3>成就 <small>${achv.length} / ${ACH.LIST.length}</small></h3><div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul></section><section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
-    <section><h3>曲目记录</h3>${songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'}</section>
-    <section class="music-room"><h3>音乐 <small>${MUSIC.filter(m => heard.has(m.key)).length} / ${MUSIC.length}</small></h3>${musicRows()}</section>
-    <section><h3>足迹</h3><ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul></section>`;
+  // 侧边栏分类（V0.9，REDESIGN A1 / A5）：一次只显示一类，不再三栏 × 两排挤在一页里
+  const sec = {
+    replay:['回想', '', `<div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>`],
+    cg:['CG', `${cgSeenN} / ${CG_ALL.length}`, `<div class="cg-grid">${cgs}</div>`],
+    achv:['成就', `${achv.length} / ${ACH.LIST.length}`, `<div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul>`],
+    ends:['抵达过的结局', `${ends.length} / 2`, ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'],
+    songs:['曲目记录', '', songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'],
+    music:['音乐', `${MUSIC.filter(m => heard.has(m.key)).length} / ${MUSIC.length}`, musicRows()],
+    facts:['足迹', '', `<ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul>`]
+  };
+  const keys = Object.keys(sec); if (!keys.includes(arcTab)) arcTab = 'replay';
+  $('archiveBody').innerHTML = `<nav class="side-nav" role="tablist" aria-label="档案分类" style="--at:${keys.indexOf(arcTab)}">${keys.map(k => `<button type="button" role="tab" data-arc="${k}" class="${k === arcTab ? 'on' : ''}" aria-selected="${k === arcTab}" tabindex="${k === arcTab ? 0 : -1}"><span>${sec[k][0]}</span>${sec[k][1] ? `<small data-no-i18n>${sec[k][1]}</small>` : ''}</button>`).join('')}<i class="side-ind" aria-hidden="true"></i></nav>`
+    + `<div class="arc-panel glass">${keys.map(k => `<section class="arc-sec${k === 'music' ? ' music-room' : ''}${k === arcTab ? ' on' : ''}" data-arc="${k}" role="tabpanel"><h3>${sec[k][0]}${sec[k][1] ? ` <small data-no-i18n>${sec[k][1]}</small>` : ''}</h3>${sec[k][2]}</section>`).join('')}</div>`;
+}
+let arcTab = 'replay';
+function setArcTab(k, focus){
+  arcTab = k; const nav = $('archiveBody').querySelector('.side-nav'); if (!nav) return;
+  const keys = [...nav.querySelectorAll('[data-arc]')].map(b => b.dataset.arc); nav.style.setProperty('--at', keys.indexOf(k));
+  nav.querySelectorAll('[data-arc]').forEach(b => { const on = b.dataset.arc === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+  $('archiveBody').querySelectorAll('.arc-sec').forEach(x => x.classList.toggle('on', x.dataset.arc === k));
+  const p = $('archiveBody').querySelector('.arc-panel'); if (p) p.scrollTop = 0;
 }
 $('archiveBody').addEventListener('click', e => {
+  const tab = e.target.closest('.side-nav [data-arc]'); if (tab){ if (tab.dataset.arc !== arcTab){ setArcTab(tab.dataset.arc); Au.sfx('page'); } return; }
   const b = e.target.closest('[data-replay]'); if (b){ Au.room(null); roomNow = null; replayStory(Number(b.dataset.replay)); return; }
   const m = e.target.closest('[data-track]'); if (m) playRoom(m.dataset.track);
 });
@@ -922,7 +942,17 @@ function renderSettings(){
 function setTab(name){
   document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('.set-panel').forEach(p => p.classList.toggle('on', p.dataset.tab === name));
+  const nav = document.querySelector('.set-tabs'), tabs = [...nav.querySelectorAll('[data-tab]')]; nav.style.setProperty('--at', tabs.findIndex(b => b.dataset.tab === name));
+  tabs.forEach(b => { b.tabIndex = b.dataset.tab === name ? 0 : -1; });
 }
+// 侧边栏（设置、档案）：↑ ↓ 切换分类，→ 进入右边的内容
+document.addEventListener('keydown', e => {
+  const nav = e.target.closest && e.target.closest('.side-nav'); if (!nav || !['ArrowUp', 'ArrowDown', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  const tabs = [...nav.querySelectorAll('[role=tab]')], at = tabs.indexOf(e.target);
+  if (e.key === 'ArrowRight'){ const panel = nav.classList.contains('set-tabs') ? document.querySelector('.set-panel.on') : $('archiveBody').querySelector('.arc-sec.on'); panel?.querySelector('input,select,button,[tabindex]:not([tabindex="-1"])')?.focus(); return; }
+  const nx = tabs[(at + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length]; nx.click(); nx.focus(); Au.sfx('move');
+}, true);
 document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
 // ---------- 改键 ----------
 const KEY_ACTIONS = [['lane0', '轨道 1'], ['lane1', '轨道 2'], ['lane2', '轨道 3'], ['lane3', '轨道 4'], ['sky', '天空音符'], ['arc', '音弧（按住）'], ['arcLeft', '音弧光标 ←'], ['arcRight', '音弧光标 →']];
@@ -952,7 +982,11 @@ window.addEventListener('keydown', e => {
   setKeyOf(K, keyWait, k); if (other) setKeyOf(K, other, old);   // 冲突时互换
   settings.keys = K; S.saveSettings(settings); Au.sfx('ok'); keyWait = null; renderKeybinds();
 }, true);
+// 滑条已填充的部分（V0.9 自定义滑条）：--fill = 当前值在范围里的百分比
+const rangeFill = el => { const a = Number(el.min || 0), b = Number(el.max || 100); el.style.setProperty('--fill', `${b > a ? (100 * (Number(el.value) - a) / (b - a)) : 0}%`); };
+document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
 function updateOutputs(){
+  document.querySelectorAll('input[type=range]').forEach(rangeFill);
   $('settingsForm').querySelectorAll('output').forEach(o => { const v = settings[o.dataset.for], k = o.dataset.for;
     o.textContent = k === 'approach' ? `${Number(v).toFixed(1)}s` : k === 'offsetMs' ? `${v > 0 ? '+' : ''}${v} ms` : /^vol/.test(k) ? `${Math.round(v * 100)}%` : k === 'autoDelay' ? `${Number(v).toFixed(1)}s` : k === 'textScale' ? `${Math.round(v * 100)}%` : (Number(v) === 0 ? '立即' : v); });
 }

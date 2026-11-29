@@ -232,6 +232,7 @@
 "标题": "Title",
 "标题、剧情的背景音乐，海浪和雨声": "Title and story background music, waves and rain",
 "档案": "Archive",
+"档案分类": "Archive categories",
 "正值让判定更晚。可以用右侧的校准自动测量": "Positive values judge later. Use calibration on the right to measure it",
 "正值让判定更晚，继续演奏后生效": "Positive values judge later. Takes effect when you resume",
 "正在读取……": "Loading…",

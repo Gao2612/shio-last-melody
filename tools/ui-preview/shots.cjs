@@ -114,10 +114,14 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
   if (want('pages')){
     await p.evaluate(() => { window.__dev.closeModal(); window.__dev.unlock(4); window.__dev.renderTitle(); }); await sleep(1200);   // 先关掉 btn 组留下的暂停弹层（预览直接跳回标题，不经过游戏里的流程）
     const menu = t => p.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
-    await menu('Settings'); await sleep(900); await shot('g1_settings'); await p.keyboard.press('Escape'); await sleep(600);
+    await menu('Settings'); await sleep(900); await shot('g1_settings');
+    for (const t of ['sound', 'display']){ await p.evaluate(t => document.querySelector(`.set-tabs [data-tab="${t}"]`).click(), t); await sleep(500); await shot(`g1_settings_${t}`); }
+    await p.evaluate(() => document.querySelector('.set-tabs [data-tab="game"]').click()); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Chapter'); await sleep(900); await shot('g2_chapter'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Ranking'); await sleep(900); await shot('g4_ranking'); await p.keyboard.press('Escape'); await sleep(600);
-    await menu('Archive'); await sleep(900); await shot('g5_archive'); await p.keyboard.press('Escape'); await sleep(600);
+    await menu('Archive'); await sleep(900); await shot('g5_archive');
+    for (const t of ['cg', 'achv', 'music']){ await p.evaluate(t => document.querySelector(`.side-nav [data-arc="${t}"]`).click(), t); await sleep(500); await shot(`g5_archive_${t}`); }
+    await p.evaluate(() => document.querySelector('.side-nav [data-arc="replay"]').click()); await p.keyboard.press('Escape'); await sleep(600);
     await p.evaluate(() => { const r = window.__dev.run; r.currentStage = 2; r.results = [0, 1].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.renderTitle(); }); await sleep(900);
     await menu('New Game'); await sleep(700); await shot('g6_modal_newrun'); await p.keyboard.press('Escape'); await sleep(600);
     await p.evaluate(() => { const r = window.__dev.run; r.completed = true; r.ending = 'HAPPY'; r.results = [0,1,2,3,4].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.showEnding(); }); await sleep(13000); await shot('g3_ending');

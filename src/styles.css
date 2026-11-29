@@ -342,7 +342,7 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 .cc-inner>div{writing-mode:vertical-rl;white-space:nowrap}
 .cc-chapter{font-size:1.15em;letter-spacing:.5em;color:color-mix(in srgb,var(--tint) 70%,#fff)}
 .cc-title{font-size:3.6em;letter-spacing:.24em;font-weight:600;line-height:1.2;color:var(--c-fg);text-shadow:0 0 .6em color-mix(in srgb,var(--tint) 35%,transparent)}
-.cc-title span{display:inline-block}
+.cc-title span{display:inline-block;white-space:pre}
 .cc-title .cc-art{display:block;height:9.6em;width:auto;filter:drop-shadow(0 0 .25em color-mix(in srgb,var(--tint) 45%,transparent))}
 .chapter-card.lettered .cc-chapter{display:none}   /* 美术字里已经写了章名 */
 .cc-day{align-self:flex-end;font-size:1em;letter-spacing:.3em;color:var(--c-fg-2)}
@@ -895,3 +895,128 @@ html:lang(en) .end-lines p.voice::before{content:"“"}html:lang(en) .end-lines 
 html:lang(en) .end-tagline{letter-spacing:.1em}
 html:lang(ja) .btn.primary,html:lang(ja) .btn.big{letter-spacing:.16em}
 html:lang(ja) .res-voice b{letter-spacing:.3em}
+
+/* ======================================================================
+   V0.9「夜潮玻璃」（2026-11-29，docs/ui-iterations/REDESIGN.md）
+   整页改为侧边栏 + 深色玻璃面板；自定义下拉、输入框、滑条；弹层、提示条改玻璃；继续标记更轻。
+   剧情对白带与演奏 HUD 不变。低演出模式：去掉虚化与位移，只保留半透明底色。
+   ====================================================================== */
+.glass,.modal:not(.pause-modal)::before,.toast{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:var(--r-glass);
+  box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi),var(--glass-shadow)}
+.stage.reduce-fx .glass,.stage.reduce-fx .modal:not(.pause-modal)::before,.stage.reduce-fx .toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,18,29,.9)}
+
+/* ---- 侧边栏（设置、档案）：竖排分类，选中项左侧一条滑动的光条 ---- */
+.side-nav{position:relative;display:flex;flex-direction:column;gap:.2em;margin:0;padding:.5em 0;border:0;align-self:start;--row:2.7em}
+.side-nav [role=tab]{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.8em;height:var(--row);padding:0 1em 0 1.3em;border:0;border-radius:var(--r-ctl);background:none;
+  font:inherit;font-size:1em;letter-spacing:.12em;color:var(--c-fg-2);text-align:left;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),transform .3s var(--spring)}
+.side-nav [role=tab]::after{content:none}
+.side-nav [role=tab] small{font-family:var(--f-num);font-size:.78em;letter-spacing:.04em;color:var(--c-fg-3);font-variant-numeric:tabular-nums}
+.side-nav [role=tab]:hover{background:rgba(255,255,255,.045);color:var(--c-fg)}
+.side-nav [role=tab].on{color:var(--c-fg);background:linear-gradient(90deg,color-mix(in srgb,var(--tint,var(--c-sea)) 16%,transparent),transparent 85%)}
+.side-nav [role=tab]:active{transform:scale(.97)}
+.side-nav [role=tab]:focus-visible{outline:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint,var(--c-sea)) 70%,transparent)}
+.side-ind{position:absolute;left:0;top:calc(.5em + var(--at,0) * (var(--row) + .2em) + .6em);width:3px;height:calc(var(--row) - 1.2em);border-radius:2px;background:var(--tint,var(--c-sea));box-shadow:0 0 .6em var(--tint,var(--c-sea));transition:top .3s var(--spring)}
+.stage.reduce-fx .side-ind,.stage.reduce-fx .side-nav [role=tab]{transition:none}
+
+/* ---- 设置：左侧侧边栏、中间设置项面板、右侧预览与按钮 ---- */
+.stage .page[data-screen="settings"]{display:grid;grid-template-columns:12.5em minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:2.2em}
+.page[data-screen="settings"] .ps-head{grid-column:1 / -1}
+.page[data-screen="settings"] .set-tabs{grid-column:1;grid-row:2;border:0}
+.page[data-screen="settings"] .settings{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 2.2em;min-height:0}
+.set-panel{padding:.5em 1.5em;align-self:start}
+.set-panel.on{animation:panel-in .3s var(--ease) both}
+@keyframes panel-in{from{opacity:0;transform:translateX(.6em)}to{opacity:1;transform:none}}
+.stage.reduce-fx .set-panel.on,.stage.reduce-fx .arc-sec.on{animation:none}
+.settings label{grid-template-columns:minmax(0,1fr) 12em 4.2em;padding:.75em .6em;margin:0 -.6em;border-bottom:1px solid rgba(255,255,255,.06);border-radius:var(--r-ctl);transition:background .2s var(--ease)}
+.settings .set-panel label:last-of-type{border-bottom:0}
+.settings label:hover{background:rgba(255,255,255,.035)}
+.settings label span{font-size:.96em;letter-spacing:.04em}
+.settings-side{padding-top:0;gap:.7em}
+.set-preview{padding:1em 1.3em 1.1em}
+.set-preview::before{content:none}
+.keybinds .kb-row > span{border-bottom-color:rgba(255,255,255,.06)}
+
+/* 输入框与下拉框（REDESIGN S3）：同一套圆角、描边；获得焦点时亮起本章色 */
+.settings input[type=text],.settings select,.rank-tools select,.keybinds .kb-row > button{appearance:none;-webkit-appearance:none;padding:.5em .85em;border:0;border-radius:var(--r-ctl);background-color:rgba(255,255,255,.055);color:var(--c-fg);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:var(--fs-small);transition:box-shadow .2s var(--ease),background-color .2s var(--ease)}
+.settings select,.rank-tools select{padding-right:2.2em;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23bcc7d2' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85em center;background-size:.75em auto}
+.settings input[type=text]:hover,.settings select:hover,.rank-tools select:hover,.keybinds .kb-row > button:hover{background-color:rgba(255,255,255,.085)}
+.settings input[type=text]:focus,.settings select:focus,.rank-tools select:focus,.keybinds .kb-row > button:focus-visible{outline:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint,var(--c-sea)) 80%,transparent),0 0 0 3px color-mix(in srgb,var(--tint,var(--c-sea)) 16%,transparent)}
+.keybinds .kb-row > button.wait{box-shadow:inset 0 0 0 1px var(--c-sea);color:var(--c-sea)}
+select option{background:#151b28}
+
+/* 滑条（REDESIGN S4）：已填充部分海色（--fill 由 app.js 写入），拖动 / 悬停时滑块变大，数值同时变亮 */
+.settings input[type=range],.pz-vol input[type=range]{-webkit-appearance:none;appearance:none;height:1.4em;background:transparent;cursor:pointer;--fill:50%}
+.settings input[type=range]::-webkit-slider-runnable-track,.pz-vol input[type=range]::-webkit-slider-runnable-track{height:.26em;border-radius:1em;background:linear-gradient(90deg,var(--c-sea) var(--fill),rgba(255,255,255,.14) var(--fill))}
+.settings input[type=range]::-webkit-slider-thumb,.pz-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:.95em;height:.95em;margin-top:-.345em;border-radius:50%;background:#eaf7fd;box-shadow:0 0 0 .22em color-mix(in srgb,var(--c-sea) 30%,transparent),0 .1em .3em rgba(0,0,0,.4);transition:transform .2s var(--spring),box-shadow .2s var(--ease)}
+.settings input[type=range]:hover::-webkit-slider-thumb,.pz-vol input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+.settings input[type=range]:active::-webkit-slider-thumb,.pz-vol input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0 0 0 .32em color-mix(in srgb,var(--c-sea) 34%,transparent),0 0 .9em color-mix(in srgb,var(--c-sea) 50%,transparent)}
+.settings input[type=range]:focus-visible{outline:none}.settings input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 .3em color-mix(in srgb,var(--c-sea) 55%,transparent)}
+.settings output{transition:color .2s,text-shadow .2s}
+.settings label:has(input[type=range]:active) output{color:#e6f6fd;text-shadow:0 0 .6em color-mix(in srgb,var(--c-sea) 70%,transparent)}
+.stage.reduce-fx .settings input[type=range]::-webkit-slider-thumb{transition:none}
+/* 复选框 */
+.settings label.check input{appearance:none;-webkit-appearance:none;flex:none;width:2.2em;height:1.2em;margin:0;border-radius:1em;background:rgba(255,255,255,.14);position:relative;cursor:pointer;transition:background .25s var(--ease)}
+.settings label.check input::after{content:"";position:absolute;left:.15em;top:.15em;width:.9em;height:.9em;border-radius:50%;background:#eaf2f7;transition:transform .3s var(--spring)}
+.settings label.check input:checked{background:color-mix(in srgb,var(--c-sea) 80%,#000)}
+.settings label.check input:checked::after{transform:translateX(1em)}
+.settings label.check input:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c-sea) 35%,transparent)}
+
+/* 右侧按钮（REDESIGN S6 / S7）：玻璃上的描边按钮；删除存档单独留在下面，保持玫红 */
+.settings-side .btn:not(.text){align-self:stretch;justify-content:center;padding:.75em 1.2em;border-radius:var(--r-ctl);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);letter-spacing:.2em;transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .3s var(--spring)}
+.settings-side .btn:not(.text)::before,.settings-side .btn:not(.text)::after{content:none}
+.settings-side .btn:not(.text):hover,.stage:not([data-input="mouse"]) .settings-side .btn:not(.text):focus-visible{background:color-mix(in srgb,var(--tint,var(--c-sea)) 12%,rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint,var(--c-sea)) 55%,transparent);outline:none}
+.settings-side .btn:not(.text):active{transform:scale(.97)}
+.settings-side #btnWipe{margin-top:1.2em}
+
+/* ---- 档案：左侧分类，右侧一个玻璃面板，一次一类（REDESIGN A1–A5） ---- */
+.archive{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:2.2em;overflow:hidden;padding-right:0;margin-right:0;flex:1 1 auto;min-height:0;align-items:stretch}
+.arc-panel{min-height:0;overflow-y:auto;padding:1.4em 1.8em 1.6em}
+.arc-sec{display:none}
+.arc-sec.on{display:block;animation:panel-in .3s var(--ease) both}
+.arc-sec h3 small{font-family:var(--f-num);font-weight:400;color:var(--c-fg-3);letter-spacing:.04em}
+.arc-sec[data-arc="achv"] .achv{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.4em}
+.arc-sec[data-arc="cg"] .cg-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em}
+.arc-sec[data-arc="music"] .music-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* CG 格（A2）：玻璃占位，悬停浮起；看过的悬停放大 */
+.cg-thumb{transition:transform .3s var(--spring)}
+.cg-thumb img,.cg-missing,.cg-lock{border:0;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cg-thumb img{transition:transform .35s var(--ease),box-shadow .3s}
+.cg-thumb:not(.locked):hover{transform:translateY(-.2em)}
+.cg-thumb:not(.locked):hover img{transform:scale(1.03);box-shadow:0 .8em 1.8em rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--tint,var(--c-sea)) 45%,transparent)}
+.cg-lock{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.cg-thumb.locked:hover{transform:translateY(-.12em)}
+.stage.reduce-fx .cg-thumb,.stage.reduce-fx .cg-thumb img{transition:none;transform:none!important}
+/* 曲目记录表头（A4）：细线 + 小号字，不用色块 */
+.arc-sec table{width:100%;border-collapse:collapse}
+.arc-sec thead th,.archive thead th{background:none!important;border-bottom:1px solid rgba(255,255,255,.12);padding:.5em .6em;font-size:var(--fs-note);font-weight:400;letter-spacing:.14em;color:var(--c-fg-3);text-align:left}
+.arc-sec tbody td{padding:.65em .6em;border-bottom:1px solid rgba(255,255,255,.06)}
+/* 细滚动条（A3） */
+.arc-panel,.modal,.log{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tint,var(--c-sea)) 50%,transparent) transparent}
+.arc-panel::-webkit-scrollbar,.modal::-webkit-scrollbar,.log::-webkit-scrollbar{width:.4em}
+.arc-panel::-webkit-scrollbar-track,.modal::-webkit-scrollbar-track,.log::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:1em}
+.arc-panel::-webkit-scrollbar-thumb,.modal::-webkit-scrollbar-thumb,.log::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tint,var(--c-sea)) 45%,transparent);border-radius:1em}
+
+/* ---- 弹层（M1 / M2）：深色玻璃；按钮同一行、同一高度，主按钮在最右 ---- */
+.modal:not(.pause-modal)::before{box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi),0 0 0 1px color-mix(in srgb,var(--tint) 10%,transparent),var(--glass-shadow)}
+.modal-layer:not(:has(.pause-modal)){background:rgba(6,9,14,.42)}
+.modal:not(.pause-modal) .modal-actions{align-items:center;gap:1.4em;padding-top:1.2em;border-top:1px solid rgba(255,255,255,.07)}
+.modal:not(.pause-modal) .modal-actions .btn{min-height:2.6em;display:inline-flex;align-items:center}
+
+/* ---- 提示条（T1）：玻璃，从上方滑入，左侧一个本章色光点 ---- */
+.toast{display:flex;align-items:center;gap:.75em;padding:.7em 1.5em .7em 1.2em;border:0;transform:translate(-50%,-.8em) scale(.98);transition:opacity .25s,transform .35s var(--spring)}
+.toast::before{content:"";flex:none;width:.45em;height:.45em;border-radius:50%;background:var(--tint,var(--c-sea));box-shadow:0 0 .6em var(--tint,var(--c-sea))}
+.toast.show{transform:translate(-50%,0) scale(1)}
+.stage.reduce-fx .toast{transition:opacity .2s}
+
+/* ---- 继续标记（N1）：小三角 + 一圈缓慢散开的水波，打完一句才出现 ---- */
+.dlg-next{width:0;height:0;border-radius:0;background:none;border-left:.38em solid transparent;border-right:.38em solid transparent;border-top:.5em solid var(--tint);filter:drop-shadow(0 0 .3em color-mix(in srgb,var(--tint) 70%,transparent))}
+.dlg-next::after{inset:auto;left:-.85em;top:-1.1em;width:1.7em;height:1.7em;border-color:color-mix(in srgb,var(--tint) 70%,transparent)}
+.dialog.done .dlg-next{animation:next-bob 1.6s ease-in-out infinite}
+@keyframes next-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(.18em)}}
+.stage.reduce-fx .dialog.done .dlg-next{animation:none}
+.side-nav [role=tab] small{white-space:nowrap}
+.side-nav [role=tab] span{line-height:1.25}
+html:lang(en) .side-nav [role=tab]{letter-spacing:.04em;font-size:.94em}
+html:lang(en) .stage .page[data-screen="settings"],html:lang(en) .archive{grid-template-columns:15.5em minmax(0,1fr)}
+.arc-sec[data-arc="replay"] .replays{flex-direction:column;align-items:flex-start;gap:.9em}
