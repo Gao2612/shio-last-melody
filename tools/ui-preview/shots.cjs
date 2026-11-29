@@ -22,7 +22,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
   await p.evaluate(() => { const e = window.__shio.engine, c = e.configure.bind(e); e.configure = s => c({ ...s, autoplay:true }); });
   await p.evaluate(r => { window.__dev.storyFlags.route = r; }, process.env.ROUTE === 'f' ? 'f' : 'm');   // 直接进剧情：跳过周目开始时的性别选择（ROUTE=f 截闺蜜线）
   const R0 = { score:987654, accuracy:.968, fullCombo:true, clear:true, counts:{ pure:412, far:18, good:3, lost:0 }, total:433, maxCombo:433, durationMs:128000, timing:{ meanMs:-6, early:12, late:9, clock:'audio' } };
-  const setResults = (n, accelAt = -1) => p.evaluate(([n, a]) => { const r = window.__dev.run; r.results = []; for (let i = 0; i < n; i++) r.results.push({ stageIndex:i, mode:i === a ? 'ACCELERATED' : 'FULL', score:900000, durationMs:120000 }); r.currentStage = n; }, [n, accelAt]);
+  const setResults = (n, accelAt = -1) => p.evaluate(([n, a]) => { const r = window.__dev.run; r.completed = false; r.ending = null; r.results = []; for (let i = 0; i < n; i++) r.results.push({ stageIndex:i, mode:i === a ? 'ACCELERATED' : 'FULL', score:900000, durationMs:120000 }); r.currentStage = n; }, [n, accelAt]);
   if (want('res')){
     await setResults(2);
     await p.evaluate(() => window.__dev.setPrevBest(975308));
@@ -100,7 +100,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.mouse.move(tb[0], tb[1]); await sleep(400); await crop('res_hover_text', '#resActions', 40, 30);
     await p.mouse.move(5, 5); await p.keyboard.press('Tab'); await sleep(300); await crop('res_focus', '#resActions', 40, 30);
     await p.mouse.move(pb[0] - 30, pb[1] + 6); await p.mouse.down(); await sleep(70); await crop('res_press', '#resActions', 40, 30); await sleep(150); await crop('res_ripple', '#resActions', 40, 30); await p.mouse.up();
-    await p.evaluate(() => { window.__dev.unlock(4); const r = window.__dev.run; r.results = [{ stageIndex:0, mode:'FULL', score:900000, durationMs:1 }]; r.currentStage = 1; window.__dev.openSelect('story', 1); }); await sleep(1500);
+    await p.evaluate(() => { window.__dev.unlock(4); const r = window.__dev.run; r.completed = false; r.ending = null; r.results = [{ stageIndex:0, mode:'FULL', score:900000, durationMs:1 }]; r.currentStage = 1; window.__dev.openSelect('story', 1); }); await sleep(1500);
     await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement.blur()); await sleep(300); await crop('sel_idle', '.sel-actions', 40, 30);
     const sp = await p.evaluate(() => { const r = document.getElementById('selPlay').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await p.mouse.move(sp[0], sp[1]); await sleep(400); await crop('sel_hover', '.sel-actions', 40, 30);
@@ -127,6 +127,8 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => { const r = window.__dev.run; r.completed = true; r.ending = 'HAPPY'; r.results = [0,1,2,3,4].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.showEnding(); }); await sleep(13000); await shot('g3_ending');
     await p.evaluate(() => window.__dev.popAchievements([{ id:'y', name:'春天仍会到来' }])); await sleep(1400); await shot('g3b_ending_achv');
   }
+  if (want('card')){ for (let i = 0; i < 5; i++){ await p.evaluate(i => window.__dev.startStory(i), i); await sleep(1600); await shot(`s0_card${i}`); }
+    await p.evaluate(() => { window.__dev.story.stop(); window.__dev.renderTitle(); }); await sleep(800); }   // 放在最后：章节卡会开始剧情，留下的状态会影响后面的画面组
   if (want('gif')){
     // 按钮交互动图的帧：结算画面的按钮组
     const fdir = `${OUT}/gif`; fs.mkdirSync(fdir, { recursive:true }); let fi = 0;
@@ -171,13 +173,13 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => window.__dev.showChoices(['我会去听你的演出。', '先别想那么多，把今天过完。', '……'], () => {})); await sleep(800);
     await p.keyboard.press('2'); await sleep(140); await shot('a10_choice_picked');
   }
-  if (want('card')) for (let i = 0; i < 5; i++){ await p.evaluate(i => window.__dev.startStory(i), i); await sleep(1600); await shot(`s0_card${i}`); }
   if (want('sel')){
     await p.evaluate(() => { window.__dev.unlock(4); const r = window.__dev.run; r.results = [{ stageIndex:0, mode:'FULL', score:900000, durationMs:1 }, { stageIndex:1, mode:'FULL', score:900000, durationMs:1 }, { stageIndex:2, mode:'ACCELERATED', score:0, durationMs:1 }]; r.currentStage = 3; window.__dev.openSelect('story', 3); }); await sleep(1800); await shot('p1_select');
     await p.keyboard.press('ArrowLeft'); await sleep(1200); await shot('p1b_select_done');
     await p.keyboard.press('ArrowRight'); await sleep(800);
   }
   if (want('play')){
+    await p.evaluate(() => window.__dev.openSelect('story', 3)); await sleep(900);   // 固定选中第三章（方向键动画中途按下时可能停在还没走到的终章）
     await p.evaluate(() => { document.getElementById('selPlay').click(); }); await sleep(9000); await shot('p2_play');
     await p.keyboard.press('Escape'); await sleep(600); await shot('p3_pause');
     // 暂停里的判定偏移：按两次「+」应变成 +10 ms，并且直接写进引擎设置

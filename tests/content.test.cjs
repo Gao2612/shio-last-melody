@@ -178,3 +178,13 @@ test('档案「音乐」栏覆盖全部 BGM 与插曲，曲名都有译文', () 
   for (const n of Object.values(names)) assert.ok(strings.includes(`('${n}',`), `BGM 名「${n}」缺少译文`);
   assert.ok(Object.keys(interludes).length === 6);
 });
+
+test('舞台铺满窗口，不锁 16:9（全屏或窗口比例不同时不留黑边）；字号按最大的 16:9 区域计算', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../src/styles.css'), 'utf8');
+  const stage = css.match(/^\.stage\{[^}]*\}/m)[0];
+  assert.match(stage, /width:100vw/); assert.match(stage, /height:100dvh/);
+  assert.doesNotMatch(stage, /aspect-ratio/);
+  assert.match(stage, /--u:min\(1\.85dvh,calc\(1\.85dvw \* 9 \/ 16\)\)/);
+  const eng = require('fs').readFileSync(require('path').join(__dirname, '../src/engine.js'), 'utf8');
+  assert.match(eng, /this\.unitW = Math\.min\(r\.width, r\.height \* 16 \/ 9\)/, '演奏轨道宽度按 16:9 区域计算，超宽屏不拉宽');
+});

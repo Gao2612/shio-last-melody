@@ -84,6 +84,7 @@ class RhythmEngine{
     const r = this.canvas.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
     this.width = r.width; this.height = r.height;
+    this.unitW = Math.min(r.width, r.height * 16 / 9);   // 轨道宽度按 16:9 区域算：超宽屏不会把轨道拉宽，较高的屏幕按宽度缩小
     const dpr = Math.min(root.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(r.width * dpr); this.canvas.height = Math.round(r.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -150,7 +151,7 @@ class RhythmEngine{
   get arcHeld(){ return this.keyHeld.has(this.keys.arc) || this.pointerSky || !!this.pad?.arc; }
   get skyHeld(){ return this.keyHeld.has(this.keys.sky) || !!this.pad?.sky; }
   /** 屏幕横坐标（判定线处）→ arc 坐标 */
-  screenToArc(px){ return clamp((px - this.width / 2) / (this.width * .15 * ARC_W), -1.2, 1.2); }
+  screenToArc(px){ return clamp((px - this.width / 2) / (this.unitW * .15 * ARC_W), -1.2, 1.2); }
   /** 正在判定或即将开始（0.3 秒内）的音弧 */
   currentArc(t){ let best = null; for (const n of this.chart || []){ if (n.type !== 'arc' || n.status !== 'pending') continue; if (t >= n.time - .3 && t <= n.endTime && (!best || n.time < best.time)) best = n; } return best; }
   /** 按下 A：光标吸附到缎带当前位置（键盘没有绝对位置，这是「抓住」音弧的动作） */
@@ -235,7 +236,7 @@ class RhythmEngine{
   }
 
   // ---------- 投影 ----------
-  P(x, y, z){ const s = 1 / Math.max(.4, 1 + z * .42); return [this.width / 2 + x * this.width * .15 * s, this.height * .3 + (CAM_H - y) * (this.height * .56 / CAM_H) * s, s]; }
+  P(x, y, z){ const s = 1 / Math.max(.4, 1 + z * .42); return [this.width / 2 + x * this.unitW * .15 * s, this.height * .3 + (CAM_H - y) * (this.height * .56 / CAM_H) * s, s]; }
   poly(pts, fill, stroke, lw){ const c = this.ctx; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } if (stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } }
   line(a, b, stroke, lw){ const c = this.ctx; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
   lin(x0, y0, x1, y1, stops){ const g = this.ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }

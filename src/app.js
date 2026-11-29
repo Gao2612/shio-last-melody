@@ -176,7 +176,7 @@ const fx = {
   cg(id){
     // 闺蜜线（女性主人公）：有 cg_{id}_f 就用它；画面里是男性主人公的 CG 没有专属版本时不显示（只显示背景）
     if (id && storyFlags.route === 'f'){ if (A.cgPath(`${id}_f`)) id = `${id}_f`; else if (MALE_PROTAGONIST_CG.has(id)) id = null; }
-    if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
+    if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.setProperty('--cg', `url('${new URL(src, document.baseURI).href}')`);   /* 变量里的 url() 按样式表的位置解析，所以写成绝对地址 */ el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
   voice(id){ Au.voice(id); },
   bgm(id){ Au.bgm(id); if (id) hear(`bgm:${id}`); }

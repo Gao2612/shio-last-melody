@@ -11,7 +11,8 @@ button:disabled{cursor:not-allowed}
 [hidden]{display:none!important}
 noscript{position:fixed;inset:auto 0 0 0;padding:1em;background:#fff;color:#000;text-align:center}
 
-.stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9;overflow:hidden;container-type:size;font-size:1.85cqh;background:var(--c-ink);user-select:none;--on:var(--c-ink);--on2:var(--c-ink-2)}
+/* V0.9：舞台铺满整个窗口（以前锁定 16:9，窗口比例不同时两侧或上下是黑边）。字号 --u 按「放得下的最大 16:9 区域」计算：16:9 时与以前完全一样，更宽的屏幕两侧多出画面，更高的屏幕上下多出画面 */
+.stage{position:relative;width:100vw;height:100dvh;overflow:hidden;container-type:size;--u:min(1.85dvh,calc(1.85dvw * 9 / 16));font-size:var(--u);background:var(--c-ink);user-select:none;--on:var(--c-ink);--on2:var(--c-ink-2)}
 .stage[data-tone="dark"]{--on:var(--c-fg);--on2:var(--c-fg-2)}
 /* V0.8.3 章节色调：--acc = 本章 stage.color（app.js 写入）；--tint 提亮后用于线、字、光点；--wash 是带本章色调的深色，用于面板 */
 .stage{--tint:color-mix(in srgb,var(--acc,#8fd0ef) 84%,#fff);--wash:color-mix(in srgb,var(--acc,#8fd0ef) 16%,rgb(9 11 19))}
@@ -42,7 +43,11 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 @keyframes fw{0%{transform:scale(.15);opacity:0}8%{opacity:1}45%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.08);opacity:0}}
 .pt{animation:pt 10s linear infinite;animation-delay:calc(var(--d) * -1)}
 @keyframes pt{from{transform:translate(var(--x),-30px) rotate(0) scale(var(--s))}to{transform:translate(calc(var(--x) - 260px),940px) rotate(520deg) scale(var(--s))}}
-.cg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .9s ease}
+/* CG 不裁切（V0.9）：整张按原比例放在画面里，窗口比 16:9 更宽或更高时，多出来的地方用同一张图虚化铺满 */
+.cg{position:absolute;inset:0;isolation:isolate;overflow:hidden;opacity:0;transition:opacity .9s ease}
+.cg::before,.cg::after{content:"";position:absolute;background:var(--cg,none) center no-repeat}
+.cg::before{inset:-6%;background-size:cover;filter:blur(2.4em) brightness(.72) saturate(1.1)}   /* 底层：同一张图虚化铺满 */
+.cg::after{inset:0;background-size:contain}   /* 上层：整张 CG，不裁切 */
 .cg.on{opacity:1}
 .scene-shade{position:absolute;inset:0;pointer-events:none;transition:background .6s ease}
 .blackout{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
@@ -886,7 +891,7 @@ html:lang(en) #titleMenu small{display:none}
 .sprite canvas.motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* 英文下暂停标题只显示 PAUSE，不再重复一行 Pause */
 html:lang(en) .pause-modal h2{font-size:0;gap:0}
-html:lang(en) .pause-modal h2::before{font-size:6.6cqh}
+html:lang(en) .pause-modal h2::before{font-size:calc(var(--u) * 6.6 / 1.85)}
 /* 宽字距只适合汉字：英文收窄，日文取中间值（按钮、汐的名字、结算状态） */
 html:lang(en) .btn,html:lang(en) .btn.primary,html:lang(en) .btn.big{letter-spacing:.06em}
 html:lang(en) .res-voice b,html:lang(en) .res-status{letter-spacing:.12em}
@@ -1020,3 +1025,6 @@ select option{background:#151b28}
 html:lang(en) .side-nav [role=tab]{letter-spacing:.04em;font-size:.94em}
 html:lang(en) .stage .page[data-screen="settings"],html:lang(en) .archive{grid-template-columns:15.5em minmax(0,1fr)}
 .arc-sec[data-arc="replay"] .replays{flex-direction:column;align-items:flex-start;gap:.9em}
+
+/* 宽屏（比 16:9 宽）时整页内容留在中间的 16:9 区域里，不铺到两边；--u × 96.1 = 16:9 区域的宽度 */
+.page{padding-left:max(7%,calc((100cqw - var(--u) * 96.1) / 2 + var(--u) * 6.73));padding-right:max(7%,calc((100cqw - var(--u) * 96.1) / 2 + var(--u) * 6.73))}
