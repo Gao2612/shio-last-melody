@@ -90,11 +90,12 @@ shio_casual_lean_thinking   shio_summer_hold_neutral    shio_casual_lean_smile
 
    ```
    python3 tools/sprites/normalize_cast.py --check
+   python3 tools/sprites/to_webp.py
    npm run manifest
    node --test tests/*.test.cjs
    ```
 
-   三条都要通过。
+   都要通过。`to_webp.py` 会给每张新 PNG 生成同名 WebP（游戏和安装包用 WebP，PNG 原图留在仓库里），WebP 也一起提交。
 2. 在 `assets/LICENSES.md` 末尾逐张登记，格式照抄已有的行：路径、作者（本项目，写上用的生成工具）、授权、日期、说明。
 3. 直接提交到 `main` 分支并推送。不要建分支或 PR，不要改 `src/`、`tools/`、`story-drafts/` 里的任何文件。
 4. 最后汇报：交了哪些文件、哪些没做成以及原因；附一张所有新图的缩略图拼图。

@@ -137,7 +137,7 @@ class Rig {
   loadBlink(img){
     this.hasBlink = false; this.blinkSeed = Math.random() * 1000;
     const base = img.getAttribute('src'), list = new Set(root.SHIO_ASSET_MANIFEST || []);
-    const names = ['_blink-half', '_blink-closed'].map(x => base.replace(/\.png$/, `${x}.png`));
+    const names = ['_blink-half', '_blink-closed'].map(x => base.replace(/\.(png|webp)$/, `${x}.$1`));
     if (!names.every(n => list.has(n))) return;
     let ok = 0;
     names.forEach((n, i) => {

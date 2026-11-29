@@ -190,6 +190,8 @@ const EXPR_NEAR = { laugh:['smile'], smile:['neutral', 'laugh'], shy:['smile', '
   teary:['sad', 'sadsmile', 'crying'], crying:['teary', 'sad'], tired:['sad', 'sadsmile', 'neutral'], determined:['neutral', 'smile'], neutral:['smile', 'listening'] };
 const POSE_NEAR = { stand:['headphones', 'lean', 'hold'], hold:['stand', 'lean', 'headphones'], lean:['stand', 'hold', 'headphones'], headphones:['stand', 'lean', 'hold'] };
 const spriteFallbacks = new Map();
+// 立绘按 .png 名字查找（仓库里的原图）；显示时用同名 .webp（tools/sprites/to_webp.py 生成，发行包只带 WebP）
+const imgSrc = (p) => { const w = p.replace(/\.png$/, '.webp'); return w !== p && has(w) ? w : p; };
 function spriteFile(outfit, pose, expr){
   const p = `assets/characters/shio/shio_${outfit}_${pose}_${expr}.png`;
   return has(p) ? p : null;
@@ -211,11 +213,11 @@ const OUTFIT_STANDIN = { hospital:'casual' };
 function spriteMarkup(spec){
   const dir = 'assets/characters/shio/', { outfit = 'casual', pose = 'stand', expr = 'neutral' } = spec;
   const base = `${dir}shio_${outfit}_${pose}_base.png`, face = `${dir}shio_${pose}_face_${expr}.png`;
-  if (!spriteFile(outfit, pose, expr) && has(base)) return `<img src="${base}" alt="" draggable="false">${has(face) ? `<img src="${face}" alt="" draggable="false">` : ''}`;
+  if (!spriteFile(outfit, pose, expr) && has(base)) return `<img src="${imgSrc(base)}" alt="" draggable="false">${has(face) ? `<img src="${imgSrc(face)}" alt="" draggable="false">` : ''}`;
   const file = resolveSprite(outfit, pose, expr);
   if (!file) return null;   // 这套服装没有任何正式立绘 → 使用 Rig
   const want = `${outfit}_${pose}_${expr}`; if (!file.endsWith(`_${want}.png`)) spriteFallbacks.set(want, file.replace(/^.*shio_|\.png$/g, ''));
-  return `<img src="${file}" alt="" draggable="false">`;
+  return `<img src="${imgSrc(file)}" alt="" draggable="false">`;
 }
 function renderSprite(container, spec, opts){
   const art = spriteMarkup(spec);
@@ -245,13 +247,13 @@ function npcImage(id, look){
     || list.find(x => x.endsWith(`_${e}.png`)) || list.find(x => x.endsWith('_stand_neutral.png')) || list[0];
 }
 function npcMarkup(id, look){
-  const img = npcImage(id, look); if (img) return `<img src="${img}" alt="" draggable="false">`;
+  const img = npcImage(id, look); if (img) return `<img src="${imgSrc(img)}" alt="" draggable="false">`;
   const sh = NPC_SHAPES[id]; if (!sh) return '';
   return `<svg viewBox="0 0 410 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="npcg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".55" stop-color="#0b0f19"/><stop offset="1" stop-color="#07090f" stop-opacity=".2"/></linearGradient></defs>` +
     `<g fill="url(#npcg-${id})"><path d="${sh.body}"/><path d="${sh.head}"/></g></svg>`;
 }
 
-root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, npcMarkup, npcImage, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
+root.ShioAssets = { SCENES, has, sceneMarkup, jacketMarkup, renderSprite, cgPath, resolveSprite, npcMarkup, npcImage, imgSrc, get spriteFallbacks(){ return Object.fromEntries(spriteFallbacks); },
   logoPath:() => firstExisting(['assets/logo/shio-logo.png', 'assets/logo/shio-logo.webp']),
   get EXPRESSIONS(){ return root.ShioCharacter.EXPRESSIONS; }, get POSES(){ return root.ShioCharacter.POSES; }, get OUTFITS(){ return root.ShioCharacter.OUTFITS; } };
 })(typeof window !== 'undefined' ? window : globalThis);

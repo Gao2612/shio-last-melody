@@ -165,6 +165,29 @@ test('配角立绘的退路：缺的组合换成同一个人最接近的一张�
   assert.match(A.npcMarkup('chen'), /<svg/);
 });
 
+test('立绘显示同名 WebP（发行包不带角色 PNG）；没有 WebP 时用 PNG', () => {
+  const ctx = { window:{}, document:undefined }; ctx.window = ctx;
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  const files = ['assets/characters/xu/xu_casual_stand_neutral.png', 'assets/characters/xu/xu_casual_stand_neutral.webp', 'assets/characters/chen/chen_shop_stand_neutral.png',
+    'assets/characters/shio/shio_casual_stand_neutral.png', 'assets/characters/shio/shio_casual_stand_neutral.webp'];
+  vm.createContext(ctx); vm.runInContext(`window.SHIO_ASSET_MANIFEST = ${JSON.stringify(files)};`, ctx);
+  for (const f of ['src/character.js', 'src/assets.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx);
+  const A = ctx.ShioAssets;
+  assert.equal(A.npcImage('xu'), files[0], '查找仍按 PNG 名字');
+  assert.match(A.npcMarkup('xu'), /xu_casual_stand_neutral\.webp"/);
+  assert.match(A.npcMarkup('chen'), /chen_shop_stand_neutral\.png"/);
+  assert.equal(A.imgSrc(A.resolveSprite('casual', 'stand', 'neutral')), files[4]);
+});
+
+test('每张立绘 PNG 都有最新的 WebP（python3 tools/sprites/to_webp.py），发行包不带角色 PNG', () => {
+  const { execFileSync } = require('child_process'), path = require('path');
+  execFileSync('python3', [path.join(__dirname, '..', 'tools/sprites/to_webp.py'), '--check'], { stdio:'pipe' });
+  const files = require('../package.json').build.files;
+  assert.ok(files.includes('!assets/characters/**/*.png'), 'package.json build.files 要排除角色 PNG');
+  const prep = require('fs').readFileSync(path.join(__dirname, '..', 'mobile/prepare-www.cjs'), 'utf8');
+  assert.match(prep, /characters[\s\S]*\.png/, '安卓包也不复制角色 PNG');
+});
+
 test('语音文件按台词编号自动对应：汐的台词与录音里的环境声有，手机消息、旁白、配角没有', () => {
   const v = require('../src/story.js') && globalThis.StoryEngine.voiceId;
   assert.equal(v({ t:'say', who:'汐', id:'1-4#3fa2c1d0', text:'嗯。' }), '1-4_3fa2c1d0');
