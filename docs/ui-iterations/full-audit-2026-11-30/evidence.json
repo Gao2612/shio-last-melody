@@ -1,0 +1,98 @@
+{
+  "base": "a07042c",
+  "initialBase": "93ad848",
+  "sourceVersions": {
+    "shots-latest": "a07042c",
+    "shots-1920": "93ad848"
+  },
+  "capture": "Electron preview clone; staged UI fixtures, isolated save; images resized in full without compositing",
+  "accepted": [
+    {
+      "id": "01-title",
+      "source": "shots-latest/x00_title_1366x768.png"
+    },
+    {
+      "id": "02-chapter",
+      "source": "shots-1920/s0_card1_1920x1080.png"
+    },
+    {
+      "id": "03-story",
+      "source": "shots-latest/latest_story_1366x768.png"
+    },
+    {
+      "id": "04-choices",
+      "source": "shots-1920/s3_choices_1920x1080.png"
+    },
+    {
+      "id": "05-log",
+      "source": "shots-1920/s2_log_1920x1080.png"
+    },
+    {
+      "id": "06-menu",
+      "source": "shots-latest/latest_menu_1366x768.png"
+    },
+    {
+      "id": "07-select",
+      "source": "shots-1920/p1_select_1920x1080.png"
+    },
+    {
+      "id": "08-play",
+      "source": "shots-latest/x_play_1366x768.png"
+    },
+    {
+      "id": "09-pause",
+      "source": "shots-latest/x_pause_1366x768.png"
+    },
+    {
+      "id": "10-result",
+      "source": "shots-1920/r1_clear_1920x1080.png"
+    },
+    {
+      "id": "11-fail",
+      "source": "shots-1920/r2_fail_1920x1080.png"
+    },
+    {
+      "id": "12-skip",
+      "source": "shots-1920/r3_skip_1920x1080.png"
+    },
+    {
+      "id": "13-ending-happy",
+      "source": "shots-1920/e2_happy_fb_roll_1920x1080.png"
+    },
+    {
+      "id": "14-ending-bad",
+      "source": "shots-1920/e3_badb_roll_1920x1080.png"
+    },
+    {
+      "id": "15-chapters",
+      "source": "shots-1920/g2_chapter_1920x1080.png"
+    },
+    {
+      "id": "16-rank",
+      "source": "shots-latest/x_rank_empty_1366x768.png"
+    },
+    {
+      "id": "17-archive",
+      "source": "shots-latest/latest_archive_achv_1366x768.png"
+    },
+    {
+      "id": "18-settings",
+      "source": "shots-latest/x_settings_game_1366x768.png"
+    },
+    {
+      "id": "19-keys",
+      "source": "shots-latest/x_settings_keys_1366x768.png"
+    },
+    {
+      "id": "20-editor",
+      "source": "shots-latest/x_editor.png"
+    }
+  ],
+  "rejected": [
+    "p2_play_1920x1080",
+    "p3_pause_1920x1080",
+    "g3_ending_1920x1080",
+    "g3b_ending_achv_1920x1080"
+  ],
+  "notes": "Combination capture stopped at missing pause controls after completed-run fixture; independent free-play capture and extra system/editor capture completed with empty error and missing-translation logs."
+}
