@@ -4,8 +4,8 @@
 
 | # | 曲子 | 手写版脚本 | 状态 |
 |---|---|---|---|
-| 1 | BGM 雨（rain） | `tools/audio/compose/hand/rain.py` | ☑ 2026-11-29 |
-| 2 | BGM 黄昏（dusk） | `tools/audio/compose/hand/dusk.py` | ☑ 2026-11-29 |
+| 1 | BGM 雨（rain） | `tools/audio/compose/hand/rain.py` | ☑ 2026-11-29（已换进 `assets/bgm/`） |
+| 2 | BGM 黄昏（dusk） | `tools/audio/compose/hand/dusk.py` | ☑ 2026-11-29（已换进 `assets/bgm/`） |
 | 3 | BGM 夜（night） | `tools/audio/compose/hand/night.py` | ☐ |
 | 4 | BGM 清晨（morning） | `tools/audio/compose/hand/morning.py` | ☐ |
 | 5 | BGM 春天（spring） | `tools/audio/compose/hand/spring.py` | ☐ |
@@ -16,6 +16,8 @@
 | 10 | 插曲 I-4 蝉与冰棍 | `tools/audio/compose/hand/interlude-4.py` | ☐ |
 | 11 | 插曲 I-5 夜海 | `tools/audio/compose/hand/interlude-5.py` | ☐ |
 | 12 | 插曲 I-6 后台的练习 | `tools/audio/compose/hand/interlude-6.py` | ☐ |
+
+先生 2026-11-29：daily v2、rain、dusk 三首手写版已替换 `assets/bgm/` 里的第一版器乐。之后的手写曲照旧先放试听台，**等先生确认后再换进 `assets/`**（插曲换的时候要同步更新 `src/data.js` 的 `bars`）。
 
 ## 每一首的做法（照 `tools/audio/compose/bgm_daily_v2.py`）
 

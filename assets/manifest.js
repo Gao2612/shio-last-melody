@@ -185,6 +185,8 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/characters/shio/shio_summer_lean_surprised.png',
   'assets/characters/shio/shio_summer_lean_teary.png',
   'assets/characters/shio/shio_summer_lean_thinking.png',
+  'assets/characters/shio/shio_summer_lean_thinking_blink-closed.png',
+  'assets/characters/shio/shio_summer_lean_thinking_blink-half.png',
   'assets/characters/shio/shio_summer_stand_laugh.png',
   'assets/characters/shio/shio_summer_stand_listening.png',
   'assets/characters/shio/shio_summer_stand_neutral.png',

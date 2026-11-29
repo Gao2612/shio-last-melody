@@ -61,7 +61,32 @@
 |---|---|---|---|---|
 | Salamander Grand Piano V3 | Alexander Holm | CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） | 序章、插曲三的试听稿（钢琴） | 必须署名：「Salamander Grand Piano by Alexander Holm, CC BY 3.0」 |
 | VSCO 2 Community Edition | Versilian Studios | CC0 | 序章试听稿（小提琴） | 不需要 |
-| FluidR3_GM 音色库 | Frank Wen 等 | MIT | Claude 编曲试作（`docs/music/claude/`，由 `tools/audio/compose/` 渲染） | MIT 要求在随附的许可说明里保留版权声明；正式采用时加进「第三方许可」 |
+| FluidR3_GM 音色库 | Frank Wen 等 | MIT | BGM daily、rain、dusk（Claude 手写编曲）与试听稿 | 保留下方版权声明 |
+
+FluidR3_GM 的版权声明（MIT）：
+
+```
+Copyright (c) 2000-2002, 2008 Frank Wen
+Copyright (c) 2008 Toby Smithe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
 
 ## 程序库 / ライブラリ
 
@@ -289,9 +314,9 @@
 | 文件 | 作者 / 来源 | 授权 | 日期 | 说明 |
 |---|---|---|---|---|
 | assets/bgm/morning.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/bgm/daily.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/bgm/rain.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/bgm/dusk.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/daily.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/bgm_daily_v2.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
+| assets/bgm/rain.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/rain.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
+| assets/bgm/dusk.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/dusk.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
 | assets/bgm/night.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/bgm/spring.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/bgm/silence.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
