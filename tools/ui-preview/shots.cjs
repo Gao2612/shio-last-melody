@@ -167,7 +167,7 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await p.evaluate(() => window.__dev.showChoices(['我会去听你的演出。', '先别想那么多，把今天过完。', '……'], () => {})); await sleep(800);
     await p.keyboard.press('2'); await sleep(140); await shot('a10_choice_picked');
   }
-  if (want('card')){ await p.evaluate(() => window.__dev.startStory(1)); await sleep(1600); await shot('s0_card'); }
+  if (want('card')) for (let i = 0; i < 5; i++){ await p.evaluate(i => window.__dev.startStory(i), i); await sleep(1600); await shot(`s0_card${i}`); }
   if (want('sel')){
     await p.evaluate(() => { window.__dev.unlock(4); const r = window.__dev.run; r.results = [{ stageIndex:0, mode:'FULL', score:900000, durationMs:1 }, { stageIndex:1, mode:'FULL', score:900000, durationMs:1 }, { stageIndex:2, mode:'ACCELERATED', score:0, durationMs:1 }]; r.currentStage = 3; window.__dev.openSelect('story', 3); }); await sleep(1800); await shot('p1_select');
     await p.keyboard.press('ArrowLeft'); await sleep(1200); await shot('p1b_select_done');

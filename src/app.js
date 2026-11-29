@@ -344,13 +344,27 @@ $('choices').addEventListener('keydown', e => {
   const items = [...$('choices').querySelectorAll('button')], at = items.indexOf(document.activeElement);
   items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); Au.sfx('move');
 });
+/** 章节卡：本章第一个场景虚化压暗做底图，竖排标题放在深色玻璃竖条里，标题逐字浮现（REDESIGN C1 / C2） */
+//  专门画的背景 assets/chapter/card_{id}.webp 与标题美术字 title_{id}.png 到位后自动使用（要求见 docs/art-briefs/CHAPTER_CARDS.md）；
+//  美术字只有简体（繁体另有 title_{id}.zh-TW.png 时才用），其他语言用字体
+function chapterCard(id, chapter, title, day, scene){
+  const card = $('chapterCard'), lang = I18N.lang, bg = A.has(`assets/chapter/card_${id}.webp`) ? `assets/chapter/card_${id}.webp` : null;
+  const art = lang === 'zh-CN' ? `assets/chapter/title_${id}.png` : lang === 'zh-TW' ? `assets/chapter/title_${id}.zh-TW.png` : '';
+  $('ccChapter').textContent = chapter; $('ccDay').textContent = day;
+  const tt = $('ccTitle'); tt.textContent = ''; tt.setAttribute('aria-label', title);
+  if (art && A.has(art)){ const im = new Image(); im.src = art; im.alt = ''; im.className = 'cc-art'; tt.append(im); }
+  else [...title].forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', k); sp.setAttribute('aria-hidden', 'true'); tt.append(sp); });
+  card.classList.toggle('lettered', !!(art && A.has(art)));
+  card.classList.toggle('painted', !!bg);
+  $('ccBg').innerHTML = bg ? `<div class="scene-img" style="background-image:url('${bg}')"></div>` : scene ? A.sceneMarkup(scene) : '';
+}
 function startStory(i){
   if (!storyFlags.route){ chooseRoute(() => startStory(i)); return; }
   closeModal(); Au.preview(null); Au.bgm(null);   // 剧情的 BGM 由脚本的 {t:'bgm'} 事件决定
   const s = stages[i];
   $('storyChapter').textContent = s.chapter; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
-  $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  chapterCard(s.id, s.chapter, s.title, I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`, s.scene);
   $('choices').hidden = true; fx.scene(s.scene); accent(s); show('story'); story.start(s, i);
 }
 function startEndingStory(k){
@@ -358,7 +372,7 @@ function startEndingStory(k){
   const st = { id:key, ending:k, chapter:k === 'HAPPY' ? 'Happy End' : 'Bad End', title:e.title, day:120, place:info.place || '', scene:e.scene, story:D.endingStory[k] };
   closeModal(); Au.preview(null); Au.bgm(null); story.stage = st;
   $('storyChapter').textContent = st.chapter; setStoryDay(120, st.place);
-  $('ccDay').textContent = st.chapter; $('ccChapter').textContent = t('尾声'); $('ccTitle').textContent = st.title;
+  chapterCard(key, t('尾声'), st.title, st.chapter, st.scene);
   $('choices').hidden = true; fx.scene(st.scene); accent(last); show('story'); story.start(st, stages.length);
 }
 /** 档案 → 剧情回放：不影响周目、已读记录与剧情变量 */
@@ -366,7 +380,7 @@ function replayStory(i){
   const s = stages[i];
   $('storyChapter').textContent = `${s.chapter}　回放`; $('storyDay').textContent = `第 ${s.day} 天`;
   tide($('storyTide'), s.day); $('storyLeft').textContent = `还剩 ${daysLeft(s)} 天`; $('storyPlace').textContent = s.place.replace(/ · /g, '　');
-  $('ccDay').textContent = I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`; $('ccChapter').textContent = s.chapter; $('ccTitle').textContent = s.title;
+  chapterCard(s.id, s.chapter, s.title, I18N.lang.startsWith('zh') ? `第${hanNum(s.day)}天` : `第 ${s.day} 天`, s.scene);
   Au.bgm(null); $('choices').hidden = true; fx.scene(s.scene); accent(s); show('story'); story.start(s, i, { replay:true });
 }
 function showLog(){
