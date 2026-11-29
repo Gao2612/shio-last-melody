@@ -1,0 +1,16 @@
+{
+  "source": "Unmodified Electron development renderer; new game flow, input autoplay",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "shots": [
+    "02_first_meeting",
+    "story_train-dusk",
+    "story_station-piano",
+    "play_0",
+    "story_record-shop",
+    "story_street-day"
+  ],
+  "errors": []
+}

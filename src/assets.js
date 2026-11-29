@@ -142,7 +142,7 @@ const BUILDERS = {
         grad('ew', ['#565d70', '#6f7385', '#7d7f8f']) + grad('ek', ['#6f7fa6', '#d59a8e', '#f3bf8f']) + grad('ef', ['#4f5566', '#343846']) + `<clipPath id="ec"><rect x="1018" y="118" width="404" height="424"/></clipPath>`)
 };
 const SCENES = {
-  'title':{ label:'海与城市 · 清晨', tone:'light' }, 'title-rain':{ label:'海与城市 · 雨', tone:'light' }, 'title-dusk':{ label:'海与城市 · 傍晚', tone:'dark' }, 'title-night':{ label:'海与城市 · 夜', tone:'dark' },
+  'title':{ label:'海与城市 · 清晨', tone:'light' }, 'title-morning':{ label:'海与城市 · 清晨', tone:'light' }, 'title-rain':{ label:'海与城市 · 雨', tone:'light' }, 'title-dusk':{ label:'海与城市 · 傍晚', tone:'dark' }, 'title-night':{ label:'海与城市 · 夜', tone:'dark' },
   'station-dusk':{ label:'海滨车站 · 傍晚', tone:'dark' }, 'record-shop':{ label:'唱片店 · 午后', tone:'light' }, 'hospital-rain':{ label:'医院走廊 · 雨', tone:'light' },
   'summer-night':{ label:'海边步道 · 夏夜', tone:'dark' }, 'stage-finale':{ label:'Live House · 终演', tone:'dark' }, 'seaside-spring':{ label:'海边 · 春天', tone:'light' }, 'empty-room':{ label:'汐的房间 · 黄昏', tone:'dark' }
 };

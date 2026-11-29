@@ -95,7 +95,7 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 | 谱面 | 主线 5 首 × 3 难度的正式谱面；插曲谱面 | 占位谱面 / 自动生成 |
 | 剧本 | 定稿；英文、日文翻译（约 5.5 万字中文） | 中文审阅稿，英日界面下剧情显示中文 |
 | 配音 | 只配汐：1,161 句剧情 + 30 句结算（两条线合计），台本 [`docs/audio/voice_lines.csv`](docs/audio/voice_lines.csv)，规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md) | 无 |
-| 美术 | 游戏内美术已齐（立绘、背景、CG、设定稿、13 组眨眼帧）。缺 **Steam 商店与库图片**：建议先画一张统一风格的主视觉，再裁成各尺寸（`docs/ASSET_TODO.md` S1） | — |
+| 美术 | 游戏内美术已齐（立绘、背景、CG、设定稿、16 组眨眼帧）；已补标题四种差分、SVG 字标与 **Steam 商店 / 库图片及 6 张实际游戏截图**，待美术验收与后台上传（[`交付预览`](docs/art/steam/README.md)） | — |
 | 发行 | Steamworks（正式 App ID、云存档、商店页；商店图见上一行；成就图标已有）、代码签名证书、联网排行榜部署与隐私政策 | 测试 App ID，未签名 |
 | 测试 | 真实的 Windows / Mac / Steam Deck、安卓真机，两条路线、两个结局 | 自动测试与模拟截图 |
 

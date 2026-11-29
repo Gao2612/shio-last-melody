@@ -335,3 +335,53 @@ THE SOFTWARE.
 | assets/characters/shio/shio_summer_lean_thinking_blink-closed.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 眨眼帧（第 13 组） |
 
 `assets/characters/` 下每张 PNG 旁的同名 `.webp` 由 `tools/sprites/to_webp.py` 从 PNG 转换（2026-11-29 起），作者与授权和对应的 PNG 相同，不逐张登记。
+
+## 2026-11-29 美术补充
+
+| 文件 | 制作来源 | 使用范围 | 日期 | 备注 |
+|---|---|---|---|---|
+| assets/bg/bg_title-dusk.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/bg/bg_title-morning.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/bg/bg_title-night.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/bg/bg_title-rain.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_hospital_stand_neutral_blink-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_hospital_stand_neutral_blink-closed.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_hospital_stand_neutral_blink-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_hospital_stand_neutral_blink-half.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_spring_stand_smile_blink-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_spring_stand_smile_blink-closed.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_spring_stand_smile_blink-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_spring_stand_smile_blink-half.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_summer_stand_smile_blink-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_summer_stand_smile_blink-closed.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_summer_stand_smile_blink-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_summer_stand_smile_blink-half.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/logo/shio-logo-stacked.svg | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/logo/shio-logo-vector.png | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/logo/shio-logo-vector.svg | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/hospital-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/hospital-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/spring-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/spring-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/summer-closed.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/blink/source/summer-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/header_capsule.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/library_capsule.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/library_header.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/library_hero.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/library_logo.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/main_capsule.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/screenshots-preview.jpg | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/02_first_meeting.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/play_0.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/story_record-shop.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/story_station-piano.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/story_street-day.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/screenshots/story_train-dusk.png | 本项目实际游戏渲染 | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 实际 Electron 画面，未合成；详见截图采集记录 |
+| docs/art/steam/small_capsule.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/source/key-visual.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/steam/vertical_capsule.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/title/title-dusk.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/title/title-morning.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/title/title-night.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| docs/art/title/title-rain.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |

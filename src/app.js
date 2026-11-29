@@ -258,7 +258,7 @@ function renderTitle(){
   else if (after === 'HAPPY'){ fx.scene('seaside-spring'); fx.sprite({ outfit:'spring', pose:'stand', expr:'smile' }); fx.amb('sea'); fx.bgm('spring'); }
   else {
     fx.bgm(['morning', 'daily', 'rain', 'dusk', 'night'][cs]);   // 标题 BGM 随进度变化（临时合成音乐）
-    fx.scene(['title', 'title', 'title-rain', 'title-dusk', 'title-night'][cs]); fx.amb(cs === 2 ? 'rain' : 'sea');
+    fx.scene(['title-morning', 'title', 'title-rain', 'title-dusk', 'title-night'][cs]); fx.amb(cs === 2 ? 'rain' : 'sea');
     fx.sprite([{ outfit:'casual', pose:'headphones', expr:'listening' }, { outfit:'casual', pose:'hold', expr:'smile' }, { outfit:'casual', pose:'stand', expr:'sadsmile' }, { outfit:'summer', pose:'lean', expr:'smile' }, { outfit:'stage', pose:'stand', expr:'determined' }][cs]);
   }
   const items = [
