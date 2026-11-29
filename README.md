@@ -90,13 +90,13 @@ npm run dist:steam   # Steam 用的未打包目录（上架流程见 docs/STEAM.
 
 | 类别 | 缺的东西 | 现在用的 |
 |---|---|---|
-| 音乐 | 主线 5 首（汐演唱）；插曲 6 首、BGM 7 首已有器乐版（2026-11-28，听感待确认）；需求书见 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md)，技术规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md)；序章、插曲三有试听稿（`docs/music/demos/`） | 程序合成的临时音乐 |
-| 音效 | 海浪、雨声的录音（其余 9 个已用程序合成一版，`tools/audio/make_sfx.py`） | 合成的海浪、雨声 |
+| 音乐 | 主线 5 首（汐演唱）；BGM 7 首、插曲 6 首都有可用版本，其中 BGM daily、rain、dusk 已换成手写版，其余在逐首手写重编（`docs/music/claude/QUEUE.md`）；需求书见 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md)，技术规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md)；序章、插曲三有试听稿（`docs/music/demos/`） | 程序合成的临时音乐 |
+| 音效 | 更自然的海浪、雨声；汐录音里的 8 段环境声（11 个音效已用程序合成一版，`tools/audio/make_sfx.py`） | 合成音效；录音环境声只显示文字 |
 | 谱面 | 主线 5 首 × 3 难度的正式谱面；插曲谱面 | 占位谱面 / 自动生成 |
 | 剧本 | 定稿；英文、日文翻译（约 5.5 万字中文） | 中文审阅稿，英日界面下剧情显示中文 |
 | 配音 | 只配汐：1,161 句剧情 + 30 句结算（两条线合计），台本 [`docs/audio/voice_lines.csv`](docs/audio/voice_lines.csv)，规格见 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md) | 无 |
-| 立绘 | 其余立绘的眨眼帧（可选，出场最多的 12 张已有）；设定稿是草案（`docs/art/`） | — |
-| 发行 | Steamworks（正式 App ID、云存档、商店页与商店图；成就图标已有）、代码签名证书、联网排行榜部署与隐私政策 | 测试 App ID，未签名 |
+| 美术 | 游戏内美术已齐（立绘、背景、CG、设定稿、13 组眨眼帧）。缺 **Steam 商店与库图片**：建议先画一张统一风格的主视觉，再裁成各尺寸（`docs/ASSET_TODO.md` S1） | — |
+| 发行 | Steamworks（正式 App ID、云存档、商店页；商店图见上一行；成就图标已有）、代码签名证书、联网排行榜部署与隐私政策 | 测试 App ID，未签名 |
 | 测试 | 真实的 Windows / Mac / Steam Deck、安卓真机，两条路线、两个结局 | 自动测试与模拟截图 |
 
 ## 结构

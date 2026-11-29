@@ -307,7 +307,7 @@ THE SOFTWARE.
 | steam/achievements/ACH_PURE_MEMORY_locked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
 | steam/achievements/ACH_PURE_MEMORY_unlocked.jpg | 本项目（OpenAI ImageGen，眨眼局部合成、成就灰度派生） | 项目内使用，经项目方确认 | 2026-11-27 | 角色差分 / 成就图标 |
 
-| docs/art/shio_model_sheet_draft.png | 本项目（OpenAI ImageGen） | 项目内使用；草案待确认 | 2026-11-27 | 汐设定稿草案；由 1672×941 生成图放大为 3840×2160，服装以立绘为准，色号尚未标注 |
+| docs/art/shio_model_sheet_draft.png | 本项目（OpenAI ImageGen） | 项目内使用；历史草案 | 2026-11-27 | 已由 `shio_model_sheet.png` 取代，留作对照；由 1672×941 生成图放大为 3840×2160，服装以立绘为准，色号尚未标注 |
 
 ## 器乐曲目采样登记
 
@@ -327,4 +327,11 @@ THE SOFTWARE.
 | assets/music/interlude-5.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/music/interlude-6.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 
-| docs/art/shio_model_sheet_candidate_v2.png | 本项目（OpenAI ImageGen） | 项目内使用；候选稿待确认 | 2026-11-28 | 设定稿候选，原生 1672×941，尚非高清正式稿 |
+| docs/art/shio_model_sheet_candidate_v2.png | 本项目（OpenAI ImageGen） | 项目内使用；历史候选 | 2026-11-28 | 早期候选，原生 1672×941，已由 `shio_model_sheet.png` 取代，留作对照 |
+| docs/art/shio_model_sheet.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 汐正式设定稿，3840×2160：三视图、8 个表情、5 套服装、配色 |
+| docs/art/shio_profile_view.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 汐侧面视图，935×1683 |
+| docs/art/shio_back_view.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 汐背面视图，935×1683 |
+| assets/characters/shio/shio_summer_lean_thinking_blink-half.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 眨眼帧（第 13 组） |
+| assets/characters/shio/shio_summer_lean_thinking_blink-closed.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 眨眼帧（第 13 组） |
+
+`assets/characters/` 下每张 PNG 旁的同名 `.webp` 由 `tools/sprites/to_webp.py` 从 PNG 转换（2026-11-29 起），作者与授权和对应的 PNG 相同，不逐张登记。
