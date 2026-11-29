@@ -336,9 +336,9 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 .chapter-card.show .cc-bg{animation:ccDrift 2.6s var(--ease) both}
 @keyframes ccDrift{from{transform:scale(1.1)}to{transform:scale(1.04)}}
 .chapter-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 58% at 50% 50%,color-mix(in srgb,var(--tint) 22%,transparent),transparent 70%),radial-gradient(ellipse at center,transparent 45%,rgba(6,9,15,.72) 100%)}
+/* Title lettering sits directly on the illustration, without a panel. */
 .cc-inner{position:relative;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:1.6em;padding:2.6em 2.2em;font-family:var(--f-display);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--wash) 62%,transparent),color-mix(in srgb,var(--wash) 44%,transparent));-webkit-backdrop-filter:blur(1.1em) saturate(1.2);backdrop-filter:blur(1.1em) saturate(1.2);
-  border:1px solid rgba(255,255,255,.1);border-radius:.9em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2.4em 5em rgba(0,0,0,.42)}
+  background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;box-shadow:none}
 .cc-inner>div{writing-mode:vertical-rl;white-space:nowrap}
 .cc-chapter{font-size:1.15em;letter-spacing:.5em;color:color-mix(in srgb,var(--tint) 70%,#fff)}
 .cc-title{font-size:3.6em;letter-spacing:.24em;font-weight:600;line-height:1.2;color:var(--c-fg);text-shadow:0 0 .6em color-mix(in srgb,var(--tint) 35%,transparent)}
@@ -349,7 +349,7 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 /* 竖条下沿的潮线：最后画出 */
 .cc-inner::after{content:"";position:absolute;left:50%;bottom:1em;width:3.2em;height:.42em;margin-left:-1.6em;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.1em .42em repeat-x;mask:var(--wave) 0 50%/1.1em .42em repeat-x;opacity:.75}
 @keyframes reveal{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
-@keyframes ccOpen{from{clip-path:inset(0 0 100% 0 round .9em);opacity:.4}to{clip-path:inset(0 0 0 0 round .9em);opacity:1}}
+@keyframes ccOpen{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
 @keyframes ccLine{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ccChar{from{opacity:0;transform:translateY(-.35em);filter:blur(.12em)}to{opacity:1;transform:none;filter:none}}
 .chapter-card.show .cc-inner{animation:ccOpen .7s var(--ease) both .05s}
@@ -358,7 +358,7 @@ html:lang(en) .day-caption b{letter-spacing:.16em;text-indent:.16em}html:lang(en
 .chapter-card.show .cc-chapter,.chapter-card.show .cc-day{animation:reveal .6s var(--ease) both .3s}
 .chapter-card.show .cc-inner::after{animation:ccLine .6s var(--ease) both 1s}
 .stage.reduce-fx .chapter-card *,.stage.reduce-fx .chapter-card .cc-inner::after{animation:none!important}
-.stage.reduce-fx .cc-inner{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--wash) 88%,transparent)}
+.stage.reduce-fx .cc-inner{-webkit-backdrop-filter:none;backdrop-filter:none;background:none}
 
 /* ---------- 选曲 ---------- */
 .sel-top{position:absolute;left:var(--safe-x);right:var(--safe-x);top:4.2%;display:flex;align-items:baseline;justify-content:space-between}

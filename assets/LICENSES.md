@@ -385,3 +385,22 @@ THE SOFTWARE.
 | docs/art/title/title-morning.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | docs/art/title/title-night.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | docs/art/title/title-rain.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+
+## 七套章节卡（连笔标题版）
+
+| 文件 | 制作来源 | 使用范围 | 日期 | 备注 |
+|---|---|---|---|---|
+| assets/chapter/card_prologue.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_prologue.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_daily.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_daily.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_rain.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_rain.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_summer.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_summer.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_finale.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_finale.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_ending-happy.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_ending-happy.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/card_ending-bad.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/chapter/title_ending-bad.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
