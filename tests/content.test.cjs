@@ -167,3 +167,14 @@ test('插曲有正式乐曲时：拍数按曲子长度算，谱面铺满整首�
   assert.equal(D.interludeForDuration('I-1', 10), base, '曲子比占位短时不变');
   assert.deepEqual(D.interludeChart('I-1'), D.interludeChart('I-1', 'normal'), '没有正式乐曲时照旧');
 });
+
+test('档案「音乐」栏覆盖全部 BGM 与插曲，曲名都有译文', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'src/app.js'), 'utf8');
+  const m = app.match(/const BGM_NAMES = \{([^}]*)\}/); assert.ok(m, '找不到 BGM_NAMES');
+  const names = Object.fromEntries([...m[1].matchAll(/(\w+):'([^']+)'/g)].map(x => [x[1], x[2]]));
+  assert.deepEqual(Object.keys(names).sort(), [...globalThis.ShioAudio.BGM_IDS].sort(), '音乐栏的 BGM 列表要和 src/audio.js 的 BGM 一致');
+  const strings = fs.readFileSync(path.join(__dirname, '..', 'tools/i18n/strings.py'), 'utf8');
+  for (const n of Object.values(names)) assert.ok(strings.includes(`('${n}',`), `BGM 名「${n}」缺少译文`);
+  assert.ok(Object.keys(interludes).length === 6);
+});
