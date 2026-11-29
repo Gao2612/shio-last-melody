@@ -101,3 +101,13 @@ test('读档迁移：0.8.4 的已读序号按冻结的迁移表换成稳定编�
   assert.deepEqual([...S.load().read], ['1-1#aaaaaaaa']);
   S.wipe(); assert.equal('shio.read.v1' in mem, false); assert.equal('shio.read.v2' in mem, false);
 });
+
+test('听过的曲目（档案「音乐」栏）：旧存档没有这一项也能读；坏数据只保留字符串；保存后读回', () => {
+  for (const k of Object.keys(mem)) delete mem[k];
+  assert.deepEqual([...S.load().heard], []);
+  mem['shio.heard.v1'] = JSON.stringify(['bgm:rain', 3, null, 'il:I-2']);
+  assert.deepEqual([...S.load().heard], ['bgm:rain', 'il:I-2']);
+  S.saveHeard(new Set(['bgm:dusk']));
+  assert.deepEqual([...S.load().heard], ['bgm:dusk']);
+  const run = S.load().run; assert.equal(run.fastUsed, false, '听过的曲目与周目无关');
+});

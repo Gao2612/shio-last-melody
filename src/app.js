@@ -15,7 +15,8 @@ const DESK = window.shioDesktop || null;   // 桌面版（Electron）提供；�
 const ANDROID = !DESK && window.Capacitor?.getPlatform?.() === 'android';   // 安卓测试版（mobile/ 的 Capacitor 套壳）：没有 Steam、排行榜，存档在本机 localStorage
 
 // ---------- 持久化状态 ----------
-let { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen } = S.load();
+let { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen, heard } = S.load();
+const hear = key => { if (key && !heard.has(key)){ heard.add(key); S.saveHeard(heard); } };   // 档案「音乐」栏：第一次听到时解锁
 const I18N = window.ShioI18n, t = I18N.t;
 I18N.use(I18N.pick(settings.lang));   // 之后定义的常量与渲染都使用这个语言；切换语言时重新载入页面
 let storageWarned = false;
@@ -90,6 +91,7 @@ function presence(name){
 }
 function show(name){
   if (screen === 'result' && name !== 'result') Au.voice(null);   // 离开结算时停下汐的那句话
+  if (screen === 'archive' && name !== 'archive'){ Au.room(null); roomNow = null; }   // 离开档案时停下音乐栏正在放的插曲
   screen = name; stageEl.dataset.screen = name; presence(name);
   if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording', 'daycap'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
@@ -177,7 +179,7 @@ const fx = {
     if (id && !cgSeen.has(id)){ cgSeen.add(id); S.saveCgSeen(cgSeen); } const el = $('cg'), src = id ? A.cgPath(id) : null; if (src){ el.style.backgroundImage = `url('${src}')`; el.classList.add('on'); } else el.classList.remove('on'); },
   amb(id){ Au.ambience(id); },
   voice(id){ Au.voice(id); },
-  bgm(id){ Au.bgm(id); }
+  bgm(id){ Au.bgm(id); if (id) hear(`bgm:${id}`); }
 };
 stageEl.addEventListener('pointermove', (() => { let raf = 0, x = 0, y = 0; return e => { const r = stageEl.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - .5; y = (e.clientY - r.top) / r.height - .5; if (!raf) raf = requestAnimationFrame(() => { raf = 0; stageEl.style.setProperty('--px', x.toFixed(3)); stageEl.style.setProperty('--py', y.toFixed(3)); }); }; })());
 
@@ -498,6 +500,7 @@ function startPlay(p){
   closeModal(); Au.preview(null); fx.amb(null); fx.bgm(null);
   if (p.mode === 'story' && run.completed) return;
   const il = p.mode === 'interlude', s = il ? D.interludes[p.no] : stages[p.index];
+  if (il) hear(`il:${p.no}`);
   play = { ...p, chart:il ? D.interludeChart(p.no, p.diff) : chartOf(p.index, p.diff) };
   if (p.mode === 'story' && DEV_AUTOPLAY && !run.modifiedChart){ run.modifiedChart = true; save(); }
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
@@ -864,9 +867,34 @@ function renderArchive(){
     const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(cgCaption(id))}</figcaption></figure>`; }).join('');
   $('archiveBody').innerHTML = `<section><h3>回想</h3><div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div><h4 class="cg-sub">CG <small>${cgSeenN} / ${CG_ALL.length}</small></h4><div class="cg-grid">${cgs}</div></section><section><h3>成就 <small>${achv.length} / ${ACH.LIST.length}</small></h3><div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul></section><section><h3>抵达过的结局</h3>${ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'}</section>
     <section><h3>曲目记录</h3>${songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'}</section>
+    <section class="music-room"><h3>音乐 <small>${MUSIC.filter(m => heard.has(m.key)).length} / ${MUSIC.length}</small></h3>${musicRows()}</section>
     <section><h3>足迹</h3><ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul></section>`;
 }
-$('archiveBody').addEventListener('click', e => { const b = e.target.closest('[data-replay]'); if (b) replayStory(Number(b.dataset.replay)); });
+$('archiveBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-replay]'); if (b){ Au.room(null); roomNow = null; replayStory(Number(b.dataset.replay)); return; }
+  const m = e.target.closest('[data-track]'); if (m) playRoom(m.dataset.track);
+});
+// ---------- 档案「音乐」栏：重听剧情里听过的 BGM 与插曲（没听过的显示「？？？」，不剧透） ----------
+const BGM_NAMES = { morning:'清晨', daily:'日常', rain:'雨', dusk:'黄昏', night:'夜', spring:'春天', silence:'静默' };
+const MUSIC = [...Object.entries(BGM_NAMES).map(([id, name]) => ({ key:`bgm:${id}`, kind:'bgm', id, name, group:'剧情 BGM' })),
+  ...Object.entries(D.interludes).map(([no, il]) => ({ key:`il:${no}`, kind:'il', id:il.id, name:il.title, group:'插曲' }))];
+let roomNow = null;
+function musicRows(){
+  const groups = [...new Set(MUSIC.map(m => m.group))];
+  return groups.map(g => `<h4 class="music-sub">${esc(g)}</h4><ul class="music-list">${MUSIC.filter(m => m.group === g).map(m => heard.has(m.key)
+    ? `<li><button type="button" class="music-track${roomNow === m.key ? ' on' : ''}" data-track="${m.key}" aria-pressed="${roomNow === m.key}"><i class="music-ico" aria-hidden="true"></i><span>${esc(m.name)}</span></button></li>`
+    : '<li><span class="music-track locked"><i class="music-ico" aria-hidden="true"></i><span>？？？</span></span></li>').join('')}</ul>`).join('');
+}
+function playRoom(key){
+  const m = MUSIC.find(x => x.key === key); if (!m || !heard.has(key)) return;
+  if (roomNow === key){ roomNow = null; Au.room(null); Au.bgm(null); }   // 再点一下：停止
+  else {
+    roomNow = key; Au.preview(null);
+    if (m.kind === 'bgm'){ Au.room(null); Au.bgm(m.id); } else { Au.bgm(null); if (!Au.room(m.id)) toast('这首插曲的正式乐曲还没有收录'); }
+  }
+  const sec = document.querySelector('.music-room'); if (sec) sec.innerHTML = `<h3>${esc(t('音乐'))} <small>${MUSIC.filter(x => heard.has(x.key)).length} / ${MUSIC.length}</small></h3>${musicRows()}`;
+  document.querySelector(`[data-track="${key}"]`)?.focus();
+}
 
 function renderSettings(){
   const f = $('settingsForm');

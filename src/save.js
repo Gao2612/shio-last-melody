@@ -8,7 +8,7 @@
 (function(root){
 'use strict';
 const R = root.ShioRules;
-const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v2', readV1:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1', achv:'shio.achievements.v1', achvAt:'shio.achievements.at.v1', flags:'shio.storyflags.v1', cg:'shio.cg.v1' };
+const K = { run:'shio.run.v2', runV1:'shio.run.v1', fast:'shio.fastlog.v1', rank:'shio.rank.v1', settings:'shio.settings.v1', endings:'shio.endings.v1', read:'shio.read.v2', readV1:'shio.read.v1', best:'shio.best.v1', progress:'shio.progress.v1', achv:'shio.achievements.v1', achvAt:'shio.achievements.at.v1', flags:'shio.storyflags.v1', cg:'shio.cg.v1', heard:'shio.heard.v1' };
 let writable = true;
 // 桌面版：存档是用户数据目录下的 JSON 文件（主进程原子写入并保留一份备份，见 desktop/main.cjs）。
 // 浏览器开发版：localStorage。两者接口相同；桌面版第一次启动时会把 localStorage 里的旧存档迁移过去。
@@ -72,7 +72,8 @@ function load(){
   const fl = obj(store.get(K.flags, {}), {});
   const storyFlags = fl.runId === run.runId ? obj(fl.flags, {}) : {};   // 剧情变量属于当前周目；新周目自动清空
   const cgSeen = new Set(Array.isArray(store.get(K.cg, [])) ? store.get(K.cg, []).filter(x => typeof x === 'string') : []);
-  return { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen };
+  const heard = new Set(strings(store.get(K.heard, [])));   // 听过的曲目（档案「音乐」栏；只读进度，不影响周目）：'bgm:{id}'、'il:{编号}'
+  return { run, fastLog, rank, settings, seen, read, best, progress, achv, achvAt, storyFlags, cgSeen, heard };
 }
 
 const api = {
@@ -88,6 +89,7 @@ const api = {
   saveAchievements(list, at){ store.set(K.achv, list); if (at) store.set(K.achvAt, at); },
   saveStoryFlags(runId, flags){ store.set(K.flags, { runId, flags }); },
   saveCgSeen(set){ store.set(K.cg, [...set]); },
+  saveHeard(set){ store.set(K.heard, [...set]); },
   wipe(){ Object.values(K).forEach(store.del); },
 
   // ---------- 个人最佳（按 曲目 × 难度） ----------

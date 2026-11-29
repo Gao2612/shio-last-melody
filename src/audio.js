@@ -194,7 +194,7 @@ function hitSound(ctx, t, kind){
   else { tone(ctx, d, t, 1180, .05, .06, 'triangle', .002); hiss(ctx, d, t, .025, .03, 5000); }
 }
 
-let preview = null, amb = null, ambId = null, bgm = null, bgmId = null, voice = null;
+let preview = null, amb = null, ambId = null, bgm = null, bgmId = null, voice = null, room = null;
 const SFX_FILES = ['ui_ok', 'ui_back', 'ui_page', 'ui_warn', 'ui_rank', 'ui_move', 'hit_tap', 'hit_sky', 'hit_hold', 'amb_sea', 'amb_rain'];
 const api = {
   BUSES:['master', ...BUSES], BGM_IDS:Object.keys(BGM), SFX_FILES,
@@ -268,6 +268,18 @@ const api = {
       const go = () => { if (preview === s) s.start(ctx.currentTime + .12, 8, .6); };
       if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
     });
+  },
+  /** 档案「音乐」栏：整首循环播放 assets/music/{id}（插曲）；null 停止。没有文件时返回 false */
+  room(id){
+    if (room){ const r = room; room = null; fadeOut(r.g, r.ctx, .25); setTimeout(() => { try { r.s.stop(); } catch {} }, 400); }
+    const ctx = getCtx('ui'), p = id ? fileFor('music', id) : null; if (!ctx || !p) return false;
+    const token = {}; room = token;
+    load(p).then(buf => {
+      if (!buf || room !== token) return;
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = .0001; s.connect(g); g.connect(bus(ctx, 'music')); s.start();
+      g.gain.exponentialRampToValueAtTime(1, ctx.currentTime + .6); room = { s, g, ctx };
+    });
+    return true;
   },
   /** 环境音：'sea' | 'rain' | null（有 assets/sfx/amb_{id}.* 时播放文件） */
   ambience(id){
