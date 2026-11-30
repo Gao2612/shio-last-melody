@@ -25,6 +25,10 @@
   --scrim-top:linear-gradient(to bottom,rgba(10,15,24,.74),rgba(10,15,24,0));
   --scrim-left:linear-gradient(90deg,rgba(9,13,22,.86) 0%,rgba(9,13,22,.62) 42%,rgba(9,13,22,0) 72%);
   --veil:rgba(9,13,22,.9);
+  /* 系统页（章节、排行榜、档案、设置）的背景：2026-11-30 改为淡透明，让场景透出来（以前 --veil 90% + 12px 模糊，几乎是纯深色）。
+     上沿和左上角（标题、侧栏）稍深，保证标题和导航可读；内容仍在玻璃面板里 */
+  --sys-veil:linear-gradient(90deg,rgba(9,13,22,.55) 0%,rgba(9,13,22,.2) 22%,rgba(9,13,22,0) 34%,rgba(9,13,22,0) 64%,rgba(9,13,22,.32) 78%,rgba(9,13,22,.5) 100%),linear-gradient(180deg,rgba(9,13,22,.7) 0%,rgba(9,13,22,.5) 26%,rgba(9,13,22,.52) 70%,rgba(9,13,22,.64) 100%);   /* 左（侧栏）右（设置的右栏）两边再深一点，中间的场景最清楚 */
+  --sys-blur:blur(4px) saturate(.95);
   --window:linear-gradient(180deg,rgba(14,21,32,.84),rgba(9,14,23,.93));
   /* 字体：标题与台词用衬线，界面用黑体，数字与西文用西文衬线 */
   --f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;

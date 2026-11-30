@@ -1142,3 +1142,19 @@ html:not(:lang(en)) .menu{gap:.28em}
 .diff:active{transform:translateY(-.25em) scale(1.02)}
 .stage:not([data-input="mouse"]) .diff:focus-visible{outline:none}.stage:not([data-input="mouse"]) .diff:focus-visible::before{box-shadow:inset 0 0 0 2px #fff}
 .stage.reduce-fx .diff,.stage.reduce-fx .diff::before{transition:none}
+
+/* ======================================================================
+   2026-11-30 按 TRANSPARENT_SYSTEM_PAGES_PLAN.md / ALL_SCREENS_CURRENT_PLAN.md：系统页淡透明背景
+   ====================================================================== */
+.stage[data-screen="chapter"] .bg,.stage[data-screen="rank"] .bg,.stage[data-screen="archive"] .bg,.stage[data-screen="settings"] .bg{filter:var(--sys-blur);transform:scale(1.02)}
+.stage[data-screen="chapter"] .scene-shade,.stage[data-screen="rank"] .scene-shade,.stage[data-screen="archive"] .scene-shade,.stage[data-screen="settings"] .scene-shade{background:var(--sys-veil)}
+/* 从剧情打开设置 / 档案时，剧情里的 CG 不透出来（以前靠 90% 遮罩挡住，现在背景是半透明的） */
+.stage[data-screen="chapter"] .cg,.stage[data-screen="rank"] .cg,.stage[data-screen="archive"] .cg,.stage[data-screen="settings"] .cg{opacity:0;transition:opacity .3s ease}
+/* 章节页的详情区不在面板里（先生要求保持原样）：下半部分加一层局部渐变，文字压在稳定的暗底上 */
+.page[data-screen="chapter"]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(9,13,22,0),rgba(9,13,22,.62) 38%,rgba(9,13,22,.78))}
+.page[data-screen="chapter"]{isolation:isolate}
+/* 低演出模式：玻璃面板没有虚化，底色本来就更实；背景只去掉模糊，仍然看得见 */
+.stage.reduce-fx[data-screen="chapter"] .bg,.stage.reduce-fx[data-screen="rank"] .bg,.stage.reduce-fx[data-screen="archive"] .bg,.stage.reduce-fx[data-screen="settings"] .bg{filter:saturate(.95)}
+/* 系统页的背景透出来以后，注释灰和删除存档的橙红在亮背景上不够（实测 2–3:1），这四页里提亮到 4.5:1 以上 */
+.stage[data-screen="chapter"],.stage[data-screen="rank"],.stage[data-screen="archive"],.stage[data-screen="settings"]{--c-fg-3:#a9b3c0}
+.stage[data-screen="settings"] .danger-text{--fg:#f6a27e!important;color:#f6a27e!important}
