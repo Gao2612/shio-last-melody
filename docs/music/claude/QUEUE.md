@@ -8,7 +8,7 @@
 | 2 | BGM 黄昏（dusk） | `tools/audio/compose/hand/dusk.py` | ☑ 2026-11-29（已换进 `assets/bgm/`） |
 | 3 | BGM 夜（night） | `tools/audio/compose/hand/night.py` | ☑ 2026-11-30（已换进 `assets/bgm/`） |
 | 4 | BGM 清晨（morning） | `tools/audio/compose/hand/morning.py` | ☑ 2026-11-30（已换进 `assets/bgm/`） |
-| 5 | BGM 春天（spring） | `tools/audio/compose/hand/spring.py` | ☐ |
+| 5 | BGM 春天（spring） | `tools/audio/compose/hand/spring.py` | ☑ 2026-11-30 |
 | 6 | BGM 静默（silence） | `tools/audio/compose/hand/silence.py` | ☐ |
 | 7 | 插曲 I-1 便利店的门铃 | `tools/audio/compose/hand/interlude-1.py` | ☐ |
 | 8 | 插曲 I-2 潮间带的老唱片 | `tools/audio/compose/hand/interlude-2.py` | ☐ |
