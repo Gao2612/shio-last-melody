@@ -188,3 +188,17 @@ test('舞台铺满窗口，不锁 16:9（全屏或窗口比例不同时不留黑
   const eng = require('fs').readFileSync(require('path').join(__dirname, '../src/engine.js'), 'utf8');
   assert.match(eng, /this\.unitW = Math\.min\(r\.width, r\.height \* 16 \/ 9\)/, '演奏轨道宽度按 16:9 区域计算，超宽屏不拉宽');
 });
+
+test('玫红只给加速：删除存档等不可撤销操作用 --c-danger（色相离玫红至少 25°）；弹层默认焦点不在危险按钮上', () => {
+  const fs = require('fs'), path = require('path');
+  const tok = fs.readFileSync(path.join(__dirname, '../src/tokens.css'), 'utf8'), css = fs.readFileSync(path.join(__dirname, '../src/styles.css'), 'utf8');
+  const hue = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+  const rose = tok.match(/--c-rose:(#[0-9a-f]{6})/i)[1], danger = tok.match(/--c-danger:(#[0-9a-f]{6})/i)[1];
+  const dh = Math.abs(hue(rose) - hue(danger)); assert.ok(Math.min(dh, 360 - dh) >= 25, `danger ${danger} 与玫红 ${rose} 太接近`);
+  const last = rule => [...css.matchAll(new RegExp('(^|\\n)' + rule.replace(/[.]/g, '\\.') + '\\{([^}]*)\\}', 'g'))].pop()[2];
+  assert.match(last('.danger-text'), /--c-danger/); assert.doesNotMatch(last('.danger-text'), /--c-rose/);
+  assert.match(css, /\.modal\.accel-modal \.btn\.danger\{--hi:var\(--c-rose\)/, '加速确认仍是玫红');
+  const app = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
+  assert.match(app, /zone\.querySelector\('\.primary'\) \|\| zone\.querySelector\('button:not\(\.danger\)'\)/);
+});

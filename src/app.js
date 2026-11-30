@@ -229,7 +229,7 @@ function modal({ title = '', body = '', actions = [], wide = false, closeable = 
   clearTimeout(modalCloseTimer); $('modalLayer').classList.remove('closing');
   b.querySelectorAll('input[type=range]').forEach(rangeFill);
   modalCloseable = closeable; if ($('modalLayer').hidden) modalReturnFocus = document.activeElement; $('modalLayer').hidden = false;
-  setTimeout(() => (zone.querySelector('.primary, .danger') || zone.querySelector('button'))?.focus(), 30);
+  setTimeout(() => (zone.querySelector('.primary') || zone.querySelector('button:not(.danger)') || zone.querySelector('button'))?.focus(), 30);   // 有危险按钮时默认焦点在安全的那个
 }
 let modalCloseTimer = 0;
 /** 关闭弹层：缩小淡出 0.15 秒（比打开的 0.2 秒快），低演出模式直接关闭 */
@@ -242,7 +242,7 @@ function closeModal(){
 }
 const modalOpen = () => !$('modalLayer').hidden;
 $('modalLayer').addEventListener('keydown', e => {   // 焦点圈在弹层内
-  if (e.key !== 'Tab') return; const f = [...$('modalLayer').querySelectorAll('button, textarea, input')]; if (!f.length) return;
+  if (e.key !== 'Tab') return; const f = [...$('modalLayer').querySelectorAll('button, textarea, input, select, a[href], [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return;
   const first = f[0], last = f[f.length - 1];
   if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
 });
@@ -891,18 +891,20 @@ function renderArchive(){
     music:['音乐', `${MUSIC.filter(m => heard.has(m.key)).length} / ${MUSIC.length}`, musicRows()],
     facts:['足迹', '', `<ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul>`]
   };
-  const keys = Object.keys(sec); if (!keys.includes(arcTab)) arcTab = 'replay';
-  $('archiveBody').innerHTML = `<nav class="side-nav" role="tablist" aria-label="档案分类" style="--at:${keys.indexOf(arcTab)}">${keys.map(k => `<button type="button" role="tab" data-arc="${k}" class="${k === arcTab ? 'on' : ''}" aria-selected="${k === arcTab}" tabindex="${k === arcTab ? 0 : -1}"><span>${sec[k][0]}</span>${sec[k][1] ? `<small data-no-i18n>${sec[k][1]}</small>` : ''}</button>`).join('')}<i class="side-ind" aria-hidden="true"></i></nav>`
-    + `<div class="arc-panel glass">${keys.map(k => `<section class="arc-sec${k === 'music' ? ' music-room' : ''}${k === arcTab ? ' on' : ''}" data-arc="${k}" role="tabpanel"><h3>${sec[k][0]}${sec[k][1] ? ` <small data-no-i18n>${sec[k][1]}</small>` : ''}</h3>${sec[k][2]}</section>`).join('')}</div>`;
+  const keys = Object.keys(sec); if (!keys.includes(arcTab)) arcTab = 'replay'; arcShown = arcTab;
+  $('archiveBody').innerHTML = `<nav class="side-nav" role="tablist" aria-label="档案分类" style="--at:${keys.indexOf(arcTab)}">${keys.map(k => `<button type="button" role="tab" id="arc-tab-${k}" aria-controls="arc-sec-${k}" data-arc="${k}" class="${k === arcTab ? 'on' : ''}${k === 'music' && roomNow ? ' playing' : ''}" aria-selected="${k === arcTab}" tabindex="${k === arcTab ? 0 : -1}"><span>${sec[k][0]}</span>${sec[k][1] ? `<small data-no-i18n>${sec[k][1]}</small>` : ''}</button>`).join('')}<i class="side-ind" aria-hidden="true"></i></nav>`
+    + `<div class="arc-panel glass">${keys.map(k => `<section class="arc-sec${k === 'music' ? ' music-room' : ''}${k === arcTab ? ' on' : ''}" id="arc-sec-${k}" aria-labelledby="arc-tab-${k}" data-arc="${k}" role="tabpanel"><h3>${sec[k][0]}${sec[k][1] ? ` <small data-no-i18n>${sec[k][1]}</small>` : ''}</h3>${sec[k][2]}</section>`).join('')}</div>`;
 }
 let arcTab = 'replay';
 function setArcTab(k, focus){
   arcTab = k; const nav = $('archiveBody').querySelector('.side-nav'); if (!nav) return;
   const keys = [...nav.querySelectorAll('[data-arc]')].map(b => b.dataset.arc); nav.style.setProperty('--at', keys.indexOf(k));
   nav.querySelectorAll('[data-arc]').forEach(b => { const on = b.dataset.arc === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+  const p = $('archiveBody').querySelector('.arc-panel'); if (p) arcScroll.set(arcShown, p.scrollTop);
   $('archiveBody').querySelectorAll('.arc-sec').forEach(x => x.classList.toggle('on', x.dataset.arc === k));
-  const p = $('archiveBody').querySelector('.arc-panel'); if (p) p.scrollTop = 0;
+  arcShown = k; if (p) p.scrollTop = arcScroll.get(k) || 0;   // 计划 S12：切回长列表时回到上次看的位置
 }
+const arcScroll = new Map(); let arcShown = 'replay';
 $('archiveBody').addEventListener('click', e => {
   const tab = e.target.closest('.side-nav [data-arc]'); if (tab){ if (tab.dataset.arc !== arcTab){ setArcTab(tab.dataset.arc); Au.sfx('page'); } return; }
   const b = e.target.closest('[data-replay]'); if (b){ Au.room(null); roomNow = null; replayStory(Number(b.dataset.replay)); return; }
@@ -927,6 +929,7 @@ function playRoom(key){
     if (m.kind === 'bgm'){ Au.room(null); Au.bgm(m.id); } else { Au.bgm(null); if (!Au.room(m.id)) toast('这首插曲的正式乐曲还没有收录'); }
   }
   const sec = document.querySelector('.music-room'); if (sec) sec.innerHTML = `<h3>${esc(t('音乐'))} <small>${MUSIC.filter(x => heard.has(x.key)).length} / ${MUSIC.length}</small></h3>${musicRows()}`;
+  document.querySelector('.side-nav [data-arc="music"]')?.classList.toggle('playing', !!roomNow);   // 计划 S12：切到别的分类时也看得出正在试听
   document.querySelector(`[data-track="${key}"]`)?.focus();
 }
 
@@ -947,11 +950,11 @@ function setTab(name){
 }
 // 侧边栏（设置、档案）：↑ ↓ 切换分类，→ 进入右边的内容
 document.addEventListener('keydown', e => {
-  const nav = e.target.closest && e.target.closest('.side-nav'); if (!nav || !['ArrowUp', 'ArrowDown', 'ArrowRight'].includes(e.key)) return;
+  const nav = e.target.closest && e.target.closest('.side-nav'); if (!nav || !['ArrowUp', 'ArrowDown', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
   e.preventDefault(); e.stopPropagation();
   const tabs = [...nav.querySelectorAll('[role=tab]')], at = tabs.indexOf(e.target);
   if (e.key === 'ArrowRight'){ const panel = nav.classList.contains('set-tabs') ? document.querySelector('.set-panel.on') : $('archiveBody').querySelector('.arc-sec.on'); panel?.querySelector('input,select,button,[tabindex]:not([tabindex="-1"])')?.focus(); return; }
-  const nx = tabs[(at + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length]; nx.click(); nx.focus(); Au.sfx('move');
+  const nx = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(at + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length]; nx.click(); nx.focus(); Au.sfx('move');
 }, true);
 document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
 // ---------- 改键 ----------

@@ -1034,3 +1034,52 @@ html:lang(en) .stage .page[data-screen="settings"],html:lang(en) .archive{grid-t
 .rank-table-wrap{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tint,var(--c-sea)) 50%,transparent) transparent}
 .rank-table-wrap::-webkit-scrollbar{width:.4em}.rank-table-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:1em}
 .rank-table-wrap::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tint,var(--c-sea)) 45%,transparent);border-radius:1em}
+
+/* ======================================================================
+   2026-11-30：按 FULL_UI_CODE_PLAN.md（055cdf2）与 REVIEW_2026-11-30.md 修改
+   ====================================================================== */
+/* G1：不可撤销（删除存档）用 --c-danger 橙红，玫红只留给加速（加速确认弹层里的 danger 按钮仍是玫红） */
+.btn.danger{--hi:var(--c-danger);--fg:#ffd2c2}
+.modal.accel-modal .btn.danger{--hi:var(--c-rose);--fg:#ffc0cc}
+.danger-text{--fg:var(--c-danger)!important;--hi:var(--c-danger);color:var(--c-danger)!important}
+
+/* G3 / 审查 R13：玻璃面板上的主按钮不用晕染（晕染叠在虚化上发灰），改成本章色淡填充的胶囊 + 1 px 描边；次按钮保持文字按钮 */
+.modal:not(.pause-modal) .btn.primary,.settings-side .btn.primary{padding:.6em 1.6em;border-radius:2em;background:color-mix(in srgb,var(--tint) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 60%,transparent);transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .3s var(--spring)}
+.modal:not(.pause-modal) .btn.primary::before{display:none}
+.modal:not(.pause-modal) .btn.primary .bloom,.modal:not(.pause-modal) .btn.primary::after{opacity:0!important}
+.modal:not(.pause-modal) .btn.primary:hover,.stage:not([data-input="mouse"]) .modal:not(.pause-modal) .btn.primary:focus-visible{background:color-mix(in srgb,var(--tint) 30%,transparent);box-shadow:inset 0 0 0 1px var(--tint),0 0 0 3px color-mix(in srgb,var(--tint) 18%,transparent);outline:none}
+.modal:not(.pause-modal) .btn.primary:active{transform:scale(.97)}
+.modal:not(.pause-modal) .btn.danger{padding:.6em 1.6em;border-radius:2em;background:color-mix(in srgb,var(--hi) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hi) 55%,transparent)}
+.modal:not(.pause-modal) .btn.danger::before,.modal:not(.pause-modal) .btn.danger::after{opacity:0!important}
+
+/* G2 / 审查 R14：档案面板高度跟内容走，超过可用高度时在面板里滚动（和设置一致）；滚动条位置固定，内容变长时不横向跳动 */
+.arc-panel{align-self:start;max-height:100%;scrollbar-gutter:stable}
+.arc-sec[data-arc="replay"] .replays,.arc-sec .empty{margin-bottom:0}
+/* S12：正在试听时，侧栏的「音乐」后面有一个缓慢呼吸的光点 */
+.side-nav [data-arc="music"].playing span::after{content:"";display:inline-block;width:.4em;height:.4em;margin-left:.6em;border-radius:50%;vertical-align:middle;background:var(--tint,var(--c-sea));box-shadow:0 0 .5em var(--tint,var(--c-sea));animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.stage.reduce-fx .side-nav [data-arc="music"].playing span::after{animation:none}
+
+/* S5：文本记录按内容高度，最高 82%（两行字不再撑出一大块面板） */
+.log-modal{height:auto;max-height:82%}
+.log-modal .modal-body{flex:0 1 auto}
+
+/* S13：滑条透明命中区加高到 2.4em（轨道仍是细线） */
+.settings input[type=range]{height:2.4em}
+
+/* S1：中文、日文界面里本地语言是主菜单文字，英文降为副文案（只改样式，DOM 不变） */
+html:not(:lang(en)) .menu button small{order:-1;font-family:var(--f-display);font-size:1.32em;letter-spacing:.24em;color:var(--on)}
+html:not(:lang(en)) .menu button b{font-size:.92em;letter-spacing:.14em;color:var(--on2)}
+html:not(:lang(en)) .menu{gap:.28em}
+
+/* S8：暂停里的 ± 透明命中区扩大（看起来大小不变），数值等宽 */
+.pz-step{position:relative}
+.pz-step::after{content:"";position:absolute;inset:-.55em}
+
+/* S6 / 审查 R6：「演奏」紧跟在难度与最高得分下面，不再被推到底部 */
+.sel-actions{margin-top:2.2em}
+
+/* S11 / 审查 R9：章节页只有「继续故事」是主按钮，「自由演奏」降为文字按钮的分量 */
+.ch-actions .btn:not(.primary){--bloom:0}
+/* 审查 R11：排行榜两组筛选之间加一条竖分隔，看得出是两个维度 */
+.rank-tools #rankMode{padding-left:1.6em;box-shadow:inset 1px 0 0 var(--c-line)}

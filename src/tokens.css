@@ -15,7 +15,7 @@
   --c-sea-deep:#2f6688;
   --c-gold:#ffdf9e;         /* 记录、评级 */
   --c-rose:#ec7d94;         /* 只用于「加速」及其后果 */
-  --c-danger:#d9566f;
+  --c-danger:#e2703f;      /* 删除存档等不可撤销操作。V0.9 起改成橙红（色相约 18°），和只给加速用的玫红（约 348°）分开 */
   /* 难度色（选曲、演奏、结算共用） */
   --d-easy:#86d9b9; --d-normal:#8fd0ef; --d-hard:#c4a6ff;
   /* 曲目强调色：由 app.js 按 stage.color 写入 --acc；没有时用海色 */
@@ -31,7 +31,7 @@
   --f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   /* 字号（相对舞台字号；舞台字号 = 画面高度的 1.85%） */
-  --fs-note:.76em; --fs-small:.86em; --fs-body:1em; --fs-lead:1.18em; --fs-dialog:1.55em; --fs-h2:2.1em; --fs-h1:2.9em; --fs-score:4.4em; --fs-logo:8.4em;
+  --fs-note:max(.76em,12px); --fs-small:max(.86em,13px); --fs-body:1em; --fs-lead:1.18em; --fs-dialog:1.55em; --fs-h2:2.1em; --fs-h1:2.9em; --fs-score:4.4em; --fs-logo:8.4em;
   /* 间距与安全区 */
   --sp-1:.4em; --sp-2:.8em; --sp-3:1.4em; --sp-4:2.2em; --sp-5:3.4em;
   --safe-x:5%; --safe-y:5%;
