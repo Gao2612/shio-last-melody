@@ -1128,3 +1128,14 @@ html:not(:lang(en)) .menu{gap:.28em}
 /* 说明类小字统一到 --fs-small；侧栏 / 筛选字距统一 0.1em */
 .fineprint,.sp-cap{font-size:var(--fs-small)}
 .side-nav [role=tab],.seg button,.set-tabs button{letter-spacing:.1em}
+/* 2026-11-30 先生选 D：难度块改成斜切标签（参考 Phigros）。没选中的是本色的淡底 + 细描边，选中的整块填色、文字变深 */
+.diffs{gap:.7em}
+.diff{isolation:isolate;position:relative;border-top:0;background:none;box-shadow:none;clip-path:polygon(.7em 0,100% 0,calc(100% - .7em) 100%,0 100%);padding:.55em 1.4em .5em;transition:transform .3s var(--spring)}
+.diff::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:inherit;background:color-mix(in srgb,var(--dc) 10%,rgba(12,14,22,.62));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dc) 38%,transparent);transition:background .2s var(--ease)}
+.diff:hover:not(.on)::before{background:color-mix(in srgb,var(--dc) 20%,rgba(12,14,22,.6))}
+.diff.on{background:none;box-shadow:none}
+.diff.on::before{background:var(--dc);box-shadow:none}
+.diff.on b,.diff.on i,.diff.on small{color:#1d1822;text-shadow:none}
+.diff:active{transform:scale(.97)}
+.stage:not([data-input="mouse"]) .diff:focus-visible{outline:none}.stage:not([data-input="mouse"]) .diff:focus-visible::before{box-shadow:inset 0 0 0 2px #fff}
+.stage.reduce-fx .diff,.stage.reduce-fx .diff::before{transition:none}
