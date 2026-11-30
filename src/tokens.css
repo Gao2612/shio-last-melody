@@ -34,6 +34,7 @@
   --f-display:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
   --f-ui:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --f-score:"IBM Plex Sans Condensed","Noto Sans SC",system-ui,sans-serif;   /* 分数与成绩数字（P23，2026-11-30）：数字稳重、清晰，略带人文气息；等宽数字 */
   /* 字号（相对舞台字号；舞台字号 = 画面高度的 1.85%） */
   --fs-note:max(.76em,12px); --fs-small:max(.86em,13px); --fs-body:1em; --fs-lead:1.18em; --fs-dialog:1.55em; --fs-h2:2.1em; --fs-h1:2.9em; --fs-score:4.4em; --fs-logo:8.4em;
   /* 间距与安全区 */

@@ -5,7 +5,7 @@
  */
 (function(){
 'use strict';
-const DG = window.ShioDigits, R = window.ShioRules, S = window.ShioSave, D = window.ShioData, A = window.ShioAssets, Au = window.ShioAudio, stages = D.stages;
+const R = window.ShioRules, S = window.ShioSave, D = window.ShioData, A = window.ShioAssets, Au = window.ShioAudio, stages = D.stages;
 const $ = id => document.getElementById(id);
 const stageEl = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -531,7 +531,7 @@ function startPlay(p){
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
   $('phTitle').textContent = s.title; $('phChapter').innerHTML = `<span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span><span>${esc(p.mode === 'free' ? '自由演奏' : il ? `${t('插曲')} · ${t(s.chapter)}` : s.chapter)}</span>`;
   $('phJacket').innerHTML = A.jacketMarkup(stages[p.index], p.index, false); accent(stages[p.index]);
-  $('phMode').hidden = !p.accel; $('phScore').innerHTML = DG.svg('0', { weight:5.5 }); $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
+  $('phMode').hidden = !p.accel; $('phScore').textContent = '0'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
   engine.onAutoPause = () => pauseMenu();
@@ -544,7 +544,7 @@ function startPlay(p){
       if (buf && screen === 'play'){ st = D.interludeForDuration(p.no, buf.duration); if (st !== s) play.chart = D.interludeChart(p.no, p.diff, st); }
     }
     engine.start(st, play.chart, !!p.accel, u => {
-      if (u.score !== lastScore){ const el = $('phScore'); lastScore = u.score; el.innerHTML = DG.svg(score7(u.score), { weight:5.5 }); if (!settings.reduceEffects && u.score > 0){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }   // 加分时数字轻轻一跳（微交互）
+      if (u.score !== lastScore){ const el = $('phScore'); lastScore = u.score; el.textContent = score7(u.score); if (!settings.reduceEffects && u.score > 0){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }   // 加分时数字轻轻一跳（微交互）
       if (u.combo !== lastCombo){ lastCombo = u.combo; $('phCombo').textContent = u.combo >= 2 ? u.combo : ''; }
       const j = $('phJudge'); if (j.textContent !== (u.judge || '')){ j.textContent = u.judge || ''; j.dataset.j = u.judge || ''; j.classList.remove('pop'); void j.offsetWidth; if (u.judge) j.classList.add('pop'); }
       $('phProgress').style.width = `${u.progress * 100}%`;
@@ -653,7 +653,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const dBadge = `<span class="res-diff d-${diff.id}">${esc(diff.label)} ${D.level(stageIndex, diff.id)}</span>`;
   $('resMode').innerHTML = skipped ? '<span class="accel">加速，跳过了演奏</span>' : accel ? `${dBadge}<span class="accel">加速，不设成绩要求</span>` : fail ? `${dBadge}<span>未通关</span>` : `${dBadge}<span>完整演奏</span>`;
   // 评级与得分（跳过演奏时整块隐藏）
-  $('resMain').hidden = skipped; $('resBestRow').hidden = skipped; $('resJudges').hidden = skipped; $('resStats').hidden = skipped || fail; $('resSkip').hidden = !skipped;
+  $('resMain').hidden = skipped; $('resJudges').hidden = skipped; $('resStats').hidden = skipped || fail; $('resSkip').hidden = !skipped;
   const g = $('resGrade'); g.textContent = grade; g.dataset.g = grade;
   $('resNew').hidden = !newBest; $('resNew').textContent = newBest === 'first' ? '首次记录' : '新纪录';
   $('resAcc').textContent = '';   // P19-V2：命中率改成页面的主角（resAccBig），这里不再重复
@@ -665,8 +665,8 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const fc = $('resFC'); fc.hidden = fail || !result.fullCombo; fc.textContent = sc >= 1000000 ? 'ALL PURE' : 'FULL COMBO'; fc.classList.toggle('ap', sc >= 1000000);
   const c = result.counts || { pure:0, far:0, good:0, lost:0 }, total = Math.max(1, result.total || 1);
   const J = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]];
-  $('resJudges').innerHTML = `<ul class="jrow">${J.map(([k, n, v]) => `<li class="j-${k}"><b aria-label="${v}">${DG.svg(String(v), { weight:5.5 })}</b><span>${n}</span></li>`).join('')}</ul>`;   // P21：横带下方一行，数字在上、名称在下
-  $('resCombo').innerHTML = fmtMid(result.maxCombo || 0);
+  $('resJudges').innerHTML = `<ul class="jrow">${J.map(([k, n, v]) => `<li class="j-${k}"><b class="num" data-to="${v}">${v}</b><span>${n.toUpperCase()}</span></li>`).join('')}</ul>`;   // P23：数字在上、名称在下
+  $('resCombo').textContent = result.maxCombo || 0;
   $('resTime').textContent = fmt(free ? result.durationMs : fail ? run.pendingAttemptMs : entry.durationMs);
   const rt = free ? 0 : fail ? retryCount : entry.retryCount; $('resRetry').textContent = rt; $('resRetry').parentElement.hidden = !rt;   // 重试为 0 时不占位
   const tm = result.timing; $('resOffset').textContent = !tm ? '—' : `${tm.meanMs > 0 ? '+' : ''}${tm.meanMs} ms`;
@@ -705,15 +705,19 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   show('result');
   const scoreEl = $('resScore');
   const accEl = $('resAccBig');
-  if (skipped){ scoreEl.textContent = '—'; accEl.innerHTML = ''; }
-  else if (low){ scoreEl.innerHTML = fmtBig(sc); accEl.innerHTML = fmtAcc(acc10); }
+  // P23 演出（约 1 秒）：评级先出现 → 分数滚动 → 落定后才亮出新纪录 / 满连标记；满连落定时一次暖金光晕；失败只淡入，不抖动
+  root.dataset.mood = fail ? 'fail' : sc >= 1000000 ? 'ap' : result.fullCombo ? 'fc' : 'clear';
+  const flags = $('resStats').parentElement.querySelector('.res-flags'); flags.classList.remove('on');
+  if (skipped){ scoreEl.textContent = '—'; accEl.innerHTML = ''; flags.classList.add('on'); }
+  else if (low){ scoreEl.textContent = score7(sc); accEl.innerHTML = fmtAcc(acc10); flags.classList.add('on'); }
   else {
-    rollNum(scoreEl, sc, 700, 900, fmtBig, () => { scoreEl.classList.remove('land'); void scoreEl.offsetWidth; scoreEl.classList.add('land'); });
-    rollNum(accEl, acc10, 800, 900, fmtAcc);
-    rollNum($('resCombo'), result.maxCombo || 0, 1000, 600, fmtMid);
+    rollNum(scoreEl, sc, 250, 650, score7, () => { scoreEl.classList.remove('land'); void scoreEl.offsetWidth; scoreEl.classList.add('land'); flags.classList.add('on'); });
+    rollNum(accEl, acc10, 300, 600, fmtAcc);
+    rollNum($('resCombo'), result.maxCombo || 0, 350, 550, String);
+    $('resJudges').querySelectorAll('b[data-to]').forEach((b, k) => rollNum(b, Number(b.dataset.to), 450 + k * 40, 450, String));
   }
-  if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 500);
-  resSeq = { done:false, primary }; resSeq.timer = setTimeout(() => finishResultSeq(false), low ? 60 : 1900);
+  if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 120);
+  resSeq = { done:false, primary }; resSeq.timer = setTimeout(() => finishResultSeq(false), low ? 60 : 1150);
 }
 // 计划 S9：结算的顺序演出可以跳过——演出中第一次按 Enter / 空格 / 点击，所有数字直接到位、按钮出现并获得焦点（第二次才执行按钮）
 let resSeq = { done:true };
@@ -737,11 +741,8 @@ function rollNum(el, to, delayMs, durMs, fmt, onLand){
   })();
 }
 /** 结算页的命中率：整数部分大、小数和百分号小（P19-V2） */
-function fmtAcc(v){ return DG.svg(`${Math.floor(v / 10)}.${v % 10}%`, { weight:5 }); }
+function fmtAcc(v){ return `${Math.floor(v / 10)}.${v % 10}<i>%</i>`; }
 fmtAcc.html = true;
-/** 大号数字用自绘字形（src/digits.js）：分数、最大连击 */
-const fmtBig = v => DG.svg(score7(v), { weight:4.2 }); fmtBig.html = true;
-const fmtMid = v => DG.svg(String(v), { weight:5 }); fmtMid.html = true;
 
 // =====================================================================
 // 结局

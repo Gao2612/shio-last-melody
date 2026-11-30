@@ -8,6 +8,7 @@
 | （例）assets/cg/cg_prologue_meet.webp | 姓名・联系方式 | 可商用 / 可修改 / 非独占 / 署名 | 2026-12-01 | 源文件位置 |
 | assets/fonts/noto-serif-sc-*.woff2 | Google / Adobe（Noto Serif CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1：可商用、可嵌入、可再发布；不得单独出售字体 | 2026-11-19 | 许可证全文 assets/fonts/OFL-noto-serif-sc.txt |
 | assets/fonts/noto-sans-sc-*.woff2 | Google / Adobe（Noto Sans CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1 | 2026-11-19 | assets/fonts/OFL-noto-sans-sc.txt |
+| assets/fonts/ibm-plex-sans-condensed-latin-{400,500}-normal.woff2 | IBM Corp.（IBM Plex Sans Condensed），经 @fontsource/ibm-plex-sans-condensed 5.3.0 | SIL Open Font License 1.1：可商用、可嵌入、可再发布；不得单独出售字体 | 2026-11-30 | assets/fonts/OFL-ibm-plex-sans-condensed.txt；只用于结算与演奏 HUD 的数字 |
 
 | assets/characters/shio/shio_casual_headphones_listening.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_headphones_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
