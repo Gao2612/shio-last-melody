@@ -1372,3 +1372,38 @@ html:lang(en) .res .lbl{letter-spacing:.12em}   /* 英文标签和数字的视�
 @keyframes fade-in{from{opacity:0}}
 .stage.reduce-fx .screen[data-screen="result"] .grade,.stage.reduce-fx .screen[data-screen="result"] .grade::after{animation:none!important}
 .screen[data-screen="result"] .rp-head b,.screen[data-screen="result"] .need-line::after{font-family:var(--f-score);font-weight:500}
+
+/* ======================================================================
+   2026-11-30 P23 最终调整（日本前端的意见；布局、站位、背景、分数设计不变）
+   1 小字再放大一档；2 ALL PURE 专属演出；3 失败页明确「未通关」与原因，「再试一次」更突出；4 汐的台词更大、更稳
+   ====================================================================== */
+/* 1. 小字：最小一档在 1920×1080 约 15px、1280×800 约 12px，颜色 ≥ 4.5:1 */
+.res .lbl{font-size:.8em}
+.res-judges .jrow span{font-size:.85em;letter-spacing:.14em}
+.res-judges .jrow b{font-size:1.5em}
+.screen[data-screen="result"] .res-stats{font-size:.9em;color:#c2b8ad}
+.screen[data-screen="result"] .res-best{font-size:.9em}
+.screen[data-screen="result"] .rp-head{font-size:.9em;color:#d2c8bd}
+.screen[data-screen="result"] .rp-nodes li span{font-size:.88em;color:#b3a89d}
+.screen[data-screen="result"] .res-mode,.screen[data-screen="result"] .res-tags{font-size:.88em}
+/* 2. ALL PURE：分数下方一条金色细线从左向右画出，分数带一层很淡的金色渐变；评级金色涟漪（上一轮）；标记换成金底 */
+.screen[data-screen="result"][data-mood="ap"] .rm-score{position:relative}
+.screen[data-screen="result"][data-mood="ap"] .rm-score::after{content:"";position:absolute;left:0;right:-1em;bottom:-.55em;height:1px;
+  background:linear-gradient(90deg,rgba(244,214,160,.95),rgba(244,214,160,.35) 70%,transparent);transform-origin:left;animation:ap-line .7s var(--ease) both .75s}
+@keyframes ap-line{from{transform:scaleX(0)}}
+.screen[data-screen="result"][data-mood="ap"] #resScore{background:linear-gradient(180deg,#fff6e4 20%,#efd3a0 95%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.3))}
+.screen[data-screen="result"][data-mood="ap"] .chip.fc.ap{color:#2a1f14;background:linear-gradient(90deg,#f6dfae,#e9c48a);border-color:transparent}
+.stage.reduce-fx .screen[data-screen="result"][data-mood="ap"] .rm-score::after{animation:none}
+/* 3. 失败：「未通关 · 还差 x%」作为一行标题，原因和建议加大；「再试一次」是带底色的主按钮 */
+.screen[data-screen="result"] .res-need p.need-title{display:flex;align-items:baseline;gap:.8em;margin:0 0 .8em;font-family:var(--f-display);font-size:1.35em;font-weight:600;letter-spacing:.2em;color:#e8e1d8}
+.res-need .need-title span{font-family:var(--f-score);font-weight:500;font-size:.72em;letter-spacing:.06em;color:var(--c-gold)}
+.screen[data-screen="result"] .res-need p{font-size:1em}
+.screen[data-screen="result"] .res-need p.tip{font-size:1.05em}
+.screen[data-screen="result"][data-mood="fail"] .btn.res-btn.is-primary{background:rgba(255,235,210,.16);box-shadow:inset 0 0 0 1px rgba(255,235,210,.6);color:#fff8ee;min-height:3em;padding:0 1.9em;font-size:1.06em}
+.screen[data-screen="result"][data-mood="fail"] .btn.res-btn.is-primary::before{opacity:1;transform:none}
+/* 4. 汐的台词：字号放大、背后晕染更实、阴影更清晰 */
+.screen[data-screen="result"] .res-voice{width:21%}
+.screen[data-screen="result"] .res-voice p{font-size:calc(1.36em * var(--text-scale,1));line-height:1.75;color:#fbf6ef;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 .8em rgba(0,0,0,.6)}
+.screen[data-screen="result"] .res-voice::before{inset:-2.6em -3em;filter:saturate(.9);opacity:1;background:radial-gradient(closest-side,rgba(18,13,11,.7) 0%,rgba(18,13,11,.5) 50%,rgba(18,13,11,0) 100%)}
+.screen[data-screen="result"] .res-voice b{font-size:1.05em}
+.screen[data-screen="result"][data-mood="fail"] .res-foot{margin-top:2.2em}

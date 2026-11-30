@@ -350,6 +350,7 @@
 "返回选曲": "Song select",
 "返回（Esc）": "Back (Esc)",
 "还剩 {n} 天": "{n} days left",
+"还差 {p}%": "{p}% short",
 "还差一点": "Almost",
 "还没到的日子": "A day not yet reached",
 "还没有可以回放的剧情。": "No story scenes to replay yet.",

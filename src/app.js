@@ -644,7 +644,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const sc = result.score || 0, grade = fail || skipped ? '' : gradeOf(sc), low = settings.reduceEffects;
   const diff = D.DIFFICULTIES.find(d => d.id === (play?.diff || 'normal')) || D.DIFFICULTIES[1];
   fx.scene(s.scene); accent(s);
-  const root = document.querySelector('[data-screen="result"]');
+  const root = document.querySelector('.screen[data-screen="result"]');   // 只取结算页本身（舞台元素也带 data-screen，已经在结算页时会先匹配到舞台）
   root.dataset.kind = skipped ? 'skip' : fail ? 'fail' : 'clear';
   // 页眉：章节 / 状态 / 曲名 / 难度
   $('resEyebrow').textContent = free ? '自由演奏' : s.chapter;
@@ -676,6 +676,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   $('resNeed').hidden = !fail;
   if (fail){
     $('resNeedFill').style.setProperty('--p', Math.min(1, result.accuracy || 0)); $('resNeedText').textContent = `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%`;
+    $('resNeedGap').textContent = t('还差 {p}%', { p:Math.max(0.1, 50 - (result.accuracy || 0) * 100).toFixed(1) });   // 失败页：一眼看出离通关线差多少
     // 失败页说明原因并给一条对应的建议（只是提示，不改变任何设置）
     const lostShare = c.lost / total, bias = tm && Math.abs(tm.meanMs) >= 30 ? tm.meanMs : 0;
     $('resTip').textContent = bias > 0 ? t('按键普遍偏晚 {ms} ms：可以在「设置」里做一次延迟校准', { ms:Math.round(bias) })
@@ -710,7 +711,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const scoreEl = $('resScore');
   const accEl = $('resAccBig');
   // P23 演出（约 1 秒）：评级先出现 → 分数滚动 → 落定后才亮出新纪录 / 满连标记；满连落定时一次暖金光晕；失败只淡入，不抖动
-  root.dataset.mood = fail ? 'fail' : sc >= 1000000 ? 'ap' : result.fullCombo ? 'fc' : 'clear';
+  $('resMain').closest('.screen').dataset.mood = fail ? 'fail' : sc >= 1000000 ? 'ap' : result.fullCombo ? 'fc' : 'clear';
   const flags = $('resStats').parentElement.querySelector('.res-flags'); flags.classList.remove('on');
   if (skipped){ scoreEl.textContent = '—'; accEl.innerHTML = ''; flags.classList.add('on'); }
   else if (low){ scoreEl.textContent = score7(sc); accEl.innerHTML = fmtAcc(acc10); flags.classList.add('on'); }

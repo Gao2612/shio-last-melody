@@ -423,6 +423,7 @@ S = [
 ('本周目已使用加速', 'Acceleration used in this playthrough', 'この周回では加速を使いました'),
 ('个人最佳', 'Personal best', '自己ベスト'),
 ('未通关', 'Not cleared', '未クリア'),
+('还差 {p}%', '{p}% short', 'あと {p}%'),
 ('成就解锁', 'Achievement unlocked', '実績解除'),
 # 档案「音乐」栏（P11，2026-11-29）
 ('音乐', 'Music', '音楽'),
