@@ -1,101 +1,104 @@
-"""BGM「morning」手写版：清晨的海边小城，清爽、刚醒（第一、三章的早上；标题·序章进度）。D 大调，80 BPM，没有鼓，40 小节无缝循环。
-核心动机：「醒过来」的上行——A↗D 纯四度再级进到 E、F♯（A 段第 1 小节），第 3 小节移到 B↗D E F♯，第 5 小节再往上 D↗F♯ G A；A' 长笛把它放宽成分解和弦；B 段钟琴用上行四度应答弦乐。
-引子 4（竖琴四分音符分解、铺底）→ A 8 钢琴旋律、尼龙吉他八分音符分解 → A' 8 长笛接旋律、竖琴十六分音符琶音、吉他改成每拍一个低音 → B 8 弦乐唱、转到下属方向、钟琴应答、低音全音符 → A'' 8 钢琴高八度 + 长笛下方三度、吉他回来 → 尾句 4（竖琴 + 钢琴经过句回到开头）。"""
+"""BGM「morning」手写版（第 2 版，2026-11-30 先生：清晨要清脆欢快一点）：清晨的海边小城，刚醒、清爽、轻快。
+D 大调，100 BPM，40 小节无缝循环。没有鼓组，只有很轻的沙锤。
+核心动机：马林巴的跳音——F♯ A F♯ D 往下跳一圈再弹到 A（A 段第 1 小节），之后每小节都是八分音符跳音 + 一个长一点的落点；
+A' 长笛 + 钟琴把它拉成切分的上行，第 5 小节到全曲最高点 A6；B 段拨奏弦乐 + 钢片琴，琶音一路往上。
+引子 4（尼龙吉他跳音分解、钟琴点缀）→ A 8 马林巴旋律、吉他八分音符跳音、拨奏低音 → A' 8 长笛 + 钟琴、沙锤进来 → B 8 转到下属方向，拨奏弦乐 + 钢片琴、低音改成四分音符走动 → A'' 8 马林巴 + 长笛下方三度、全部乐器 → 尾句 4（吉他、钟琴，经过句接回开头）。"""
 import sys
 from _common import Song, chord, render, voicing, bass_note, put, scale_third_below
 
 DMAJ = [2, 4, 6, 7, 9, 11, 1]
-INTRO = [['Dmaj7'], ['Gmaj7'], ['Em7'], ['A7sus4', 'A7']]
-A = [['Dmaj7'], ['F#m7'], ['Gmaj7'], ['A7'], ['Bm7'], ['F#m7'], ['Em7'], ['A7sus4', 'A7']]
-B = [['Gmaj7'], ['A/G'], ['F#m7'], ['Bm7'], ['Em7'], ['A/C#'], ['D/F#'], ['Em7', 'A7']]
-TURN = [['Gmaj7'], ['F#m7'], ['Em7'], ['A7sus4']]
+INTRO = [['D'], ['A/C#'], ['G'], ['A7sus4', 'A7']]
+A = [['D'], ['A/C#'], ['Bm'], ['G'], ['D/F#'], ['Em7'], ['G', 'A'], ['D', 'A7']]
+B = [['G'], ['A'], ['F#m'], ['Bm'], ['Em'], ['A'], ['D'], ['A7sus4', 'A7']]
+TURN = [['G'], ['A'], ['Bm'], ['A7sus4']]
 
-MEL_A = [   # 钢琴
-    [(0, 69, .5), (.5, 74, .5), (1, 76, .5), (1.5, 78, 1.5), (3, 73, 1)],   # A↗D E F♯（醒过来）C♯
-    [(0, 73, 1), (1, 69, 1), (2, 66, 2)],                                     # C♯ A F♯
-    [(0, 71, .5), (.5, 74, .5), (1, 76, .5), (1.5, 78, 1.5), (3, 74, 1)],   # B↗D E F♯（动机移位）D
-    [(0, 76, 2), (2, 73, 1), (3, 67, 1)],                                     # E C♯ G（问句，停在属七）
-    [(0, 74, .5), (.5, 78, .5), (1, 79, .5), (1.5, 81, 1.5), (3, 78, 1)],   # D↗F♯ G A（再往上）F♯
-    [(0, 76, 1.5), (1.5, 73, .5), (2, 69, 1), (3, 73, 1)],
-    [(0, 79, 1.5), (1.5, 78, .5), (2, 76, 1), (3, 71, 1)],                  # 高点 G，落下
-    [(0, 74, 2), (2, 73, 1), (3, 69, 1)],                                     # D C♯ A → 回 D
+S = .45   # 跳音（八分音符的一半多一点）
+MEL_A = [   # 马林巴
+    [(0, 78, S), (.5, 81, S), (1, 78, S), (1.5, 74, S), (2, 81, .9), (3, 86, S), (3.5, 85, S)],
+    [(0, 85, .9), (1, 81, S), (1.5, 76, S), (2, 81, .9), (3, 83, S), (3.5, 85, S)],
+    [(0, 86, .9), (1, 83, S), (1.5, 78, S), (2, 83, 1.5), (3.5, 81, S)],
+    [(0, 79, S), (.5, 83, S), (1, 86, S), (1.5, 83, S), (2, 79, 1), (3, 81, .5), (3.5, 83, .5)],
+    [(0, 86, S), (.5, 85, S), (1, 83, S), (1.5, 81, S), (2, 78, 1), (3, 81, S), (3.5, 78, S)],
+    [(0, 79, .9), (1, 76, S), (1.5, 79, S), (2, 83, 1), (3, 86, .5), (3.5, 88, .5)],
+    [(0, 86, .9), (1, 83, S), (1.5, 79, S), (2, 85, 1), (3, 88, .5), (3.5, 85, .5)],
+    [(0, 86, 1.5), (1.5, 81, .5), (2, 79, .9), (3, 76, S), (3.5, 73, S)],
 ]
-MEL_A2 = [  # 长笛：把动机放宽成分解和弦
-    [(0, 74, 1), (1, 78, 1), (2, 81, 2)],
-    [(0, 81, 1.5), (1.5, 78, .5), (2, 76, 2)],
-    [(0, 79, 1), (1, 83, 1), (2, 86, 2)],
-    [(0, 85, 1), (1, 83, .5), (1.5, 81, .5), (2, 79, 2)],
-    [(0, 78, 1), (1, 81, 1), (2, 83, 2)],
-    [(0, 81, 2), (2, 78, 1), (3, 76, 1)],
-    [(0, 79, 1), (1, 76, 1), (2, 74, 1), (3, 71, 1)],
-    [(0, 74, 2), (2, 73, 2)],
+MEL_A2 = [  # 长笛（钟琴高八度重叠）：切分的上行
+    [(0, 74, .5), (.5, 78, 1), (1.5, 81, .5), (2, 86, 1.5), (3.5, 85, .5)],
+    [(0, 81, 1), (1, 76, .5), (1.5, 81, .5), (2, 85, 2)],
+    [(0, 83, .5), (.5, 86, 1), (1.5, 90, .5), (2, 86, 1.5), (3.5, 83, .5)],
+    [(0, 86, 1), (1, 83, 1), (2, 79, 2)],
+    [(0, 81, .5), (.5, 86, 1), (1.5, 90, .5), (2, 93, 1.5), (3.5, 90, .5)],   # 全曲最高点 A6
+    [(0, 88, 1), (1, 86, 1), (2, 83, 2)],
+    [(0, 83, 1), (1, 86, 1), (2, 88, 1), (3, 85, 1)],
+    [(0, 86, 2), (2, 85, 1), (3, 81, 1)],
 ]
-MEL_B = [   # 弦乐（写在高八度，放的时候降八度、再加低八度）
-    [(0, 83, 2), (2, 86, 2)],
-    [(0, 85, 3), (3, 81, 1)],
-    [(0, 81, 2), (2, 78, 2)],
-    [(0, 78, 1), (1, 74, 1), (2, 71, 2)],
-    [(0, 79, 2), (2, 83, 2)],
-    [(0, 85, 2), (2, 88, 2)],          # 全曲最高点 E
-    [(0, 86, 3), (3, 81, 1)],
-    [(0, 83, 2), (2, 85, 2)],
+MEL_B = [   # 钢片琴；拨奏弦乐低八度跟着
+    [(0, 79, S), (.5, 83, S), (1, 86, S), (1.5, 83, S), (2, 91, .9), (3, 86, S), (3.5, 83, S)],
+    [(0, 81, S), (.5, 85, S), (1, 88, S), (1.5, 85, S), (2, 93, .9), (3, 88, S), (3.5, 85, S)],
+    [(0, 90, .9), (1, 85, S), (1.5, 81, S), (2, 85, 1), (3, 90, .5), (3.5, 88, .5)],
+    [(0, 86, .9), (1, 83, S), (1.5, 78, S), (2, 83, 1.5), (3.5, 85, .5)],
+    [(0, 88, S), (.5, 91, S), (1, 95, S), (1.5, 91, S), (2, 88, 1), (3, 91, .5), (3.5, 93, .5)],
+    [(0, 93, 1.5), (1.5, 88, .5), (2, 85, 1), (3, 88, .5), (3.5, 93, .5)],
+    [(0, 90, 1), (1, 86, .5), (1.5, 90, .5), (2, 93, 1.5), (3.5, 90, .5)],
+    [(0, 86, 1.5), (1.5, 88, .5), (2, 85, 1), (3, 81, 1)],
 ]
-ANSWER_B = {0: [(1, 86, .5), (1.5, 91, 1.5)], 2: [(1, 85, .5), (1.5, 90, 1.5)], 4: [(1, 83, .5), (1.5, 88, 1.5)]}   # 钟琴：上行四度应答
-PICKUP = [(2, 66, .5), (2.5, 67, .5), (3, 69, .5), (3.5, 71, .5)]   # 尾句最后一小节：F♯ G A B → 回到开头
+INTRO_BELLS = {0: [(2, 93, .5), (2.5, 90, .5)], 2: [(2, 91, .5), (2.5, 86, .5)]}   # 钟琴在引子里点两下
+PICKUP = [(2, 74, S), (2.5, 76, S), (3, 78, S), (3.5, 76, S)]   # 尾句最后一小节：D E F♯ E → 回到开头的 F♯
 
 
-def build(seed=5):
-    s = Song(80, seed=seed)
-    pno = s.track('pno', 0, 0, volume=96, pan=58, reverb=72)
-    fl = s.track('flute', 73, 1, volume=76, pan=80, reverb=86)
-    gt = s.track('gt', 24, 2, volume=76, pan=40, reverb=58)
-    hp = s.track('harp', 46, 3, volume=66, pan=30, reverb=88)
-    st = s.track('str', 49, 4, volume=72, pan=70, reverb=100)
-    pad = s.track('pad', 89, 5, volume=46, pan=64, reverb=100)
-    gl = s.track('glock', 9, 6, volume=50, pan=88, reverb=100)
-    bs = s.track('bass', 32, 7, volume=82, pan=64, reverb=30)
+def build(seed=7):
+    s = Song(100, seed=seed)
+    mar = s.track('marimba', 12, 0, volume=96, pan=60, reverb=58)
+    fl = s.track('flute', 73, 1, volume=74, pan=78, reverb=80)
+    gl = s.track('glock', 9, 2, volume=52, pan=84, reverb=90)
+    cel = s.track('celesta', 8, 3, volume=70, pan=70, reverb=84)
+    pz = s.track('pizz', 45, 4, volume=80, pan=44, reverb=60)
+    gt = s.track('gt', 24, 5, volume=74, pan=36, reverb=50)
+    pad = s.track('pad', 89, 6, volume=38, pan=64, reverb=100)
+    bs = s.track('bass', 32, 7, volume=80, pan=64, reverb=26)
+    s.tracks['dr'] = dict(program=0, ch=9, vol=44, pan=70, rev=30, cho=0, notes=[])
     form = [('intro', INTRO), ('A', A), ('A2', A), ('B', B), ('A3', A), ('turn', TURN)]
     bar = 0; prev = None
     for sec, prog in form:
-        dyn = {'intro': 58, 'A': 56, 'A2': 58, 'B': 60, 'A3': 64, 'turn': 58}[sec]
+        dyn = {'intro': 64, 'A': 60, 'A2': 62, 'B': 64, 'A3': 66, 'turn': 64}[sec]
         for i, cs in enumerate(prog):
             b0 = bar * 4
             for j, sym in enumerate(cs):
                 r, iv, _ = chord(sym); pcs = [(r + x) % 12 for x in iv]; t0 = b0 + j * 4 / len(cs); L = 4 / len(cs)
-                v = voicing(pcs, prev, 54, 71); prev = v; bn = bass_note(sym, 38)
-                # 竖琴：引子 / 尾句四分音符上行分解；A' 每拍十六分音符琶音
-                if sec in ('intro', 'turn'):
-                    for k in range(int(L)): s.note(hp, t0 + k, sorted(v)[k % len(v)] + 12, 1.8, dyn - 4)
-                if sec == 'A2':
+                v = voicing(pcs, prev, 55, 72); prev = v; bn = bass_note(sym, 38)
+                # 尼龙吉他：八分音符跳音分解（低音—和弦音往返），B 段改成反拍扫弦，更有弹性
+                if sec == 'B':
                     for k in range(int(L)):
-                        for m, x in enumerate(sorted(v)): s.note(hp, t0 + k + m * .25, x + 12, .9, dyn - 10 - m * 2)
-                # 尼龙吉他：A 与 A'' 八分音符分解（低音—三度—五度—七度往返），A' 每拍一个低音，B 段停
-                if sec in ('A', 'A3'):
-                    shape = [bn + 12, v[1], v[2], v[-1], v[2], v[1], v[0] + 12, v[2]]
-                    for k in range(int(L / .5)): s.note(gt, t0 + k * .5, shape[k % 8], .85, dyn - 8 - (5 if k % 2 else 0))
-                elif sec == 'A2':
-                    for k in range(int(L)): s.note(gt, t0 + k, bn + 12 if k % 2 == 0 else v[0], .9, dyn - 12)
-                elif sec in ('intro', 'turn'):   # 引子 / 尾句：吉他二分音符扫弦，接缝两边的音量和中段接近
-                    for h in range(int(L // 2) or 1):
-                        for m, x in enumerate([bn + 12] + v): s.note(gt, t0 + h * 2 + m * .04, x, 1.9, dyn - 10)
-                # 低音：A 系列是根音 + 五度 + 接近音，B 段全音符，引子 / 尾句只在第 1 拍
-                nxt = bass_note(prog[(i + 1) % len(prog)][0], 38) if j == len(cs) - 1 else bass_note(cs[j + 1], 38)
-                if sec in ('A', 'A2', 'A3') and L == 4:
-                    s.note(bs, t0, bn, 1.5, dyn + 12); s.note(bs, t0 + 2, bn + 7 if bn + 7 < 52 else bn - 5, 1.4, dyn + 4)
-                    s.note(bs, t0 + 3.5, nxt + (1 if (nxt - bn) % 12 > 6 else -1), .5, dyn)
-                else: s.note(bs, t0, bn, L - .1, dyn + 10)
-                for x in v[:3]: s.note(pad, t0, x, L, dyn - 22, human=False)
-            if sec == 'turn' and i == len(prog) - 1: put(s, pno, bar, [PICKUP], vel=dyn + 10)
+                        for m, x in enumerate(v): s.note(gt, t0 + k + .5 + m * .02, x, .3, dyn - 10)
+                else:
+                    shape = [bn + 12, v[2], v[1], v[-1], v[0] + 12, v[2], v[1], v[-1]]
+                    for k in range(int(L / .5)): s.note(gt, t0 + k * .5, shape[k % 8], .32, dyn - 8 - (6 if k % 2 else 0))
+                # 低音：A 系列拨奏根音 + 五度（短），B 段四分音符走动，引子 / 尾句只在第 1、3 拍
+                if sec == 'B':
+                    walk = [bn, bn + 7 if bn + 7 < 50 else bn - 5, bn + 12 if bn + 12 < 55 else bn, bn + 7 if bn + 7 < 50 else bn - 5]
+                    for k in range(int(L)): s.note(bs, t0 + k, walk[k % 4], .5, dyn + 8 - (4 if k % 2 else 0))
+                else:
+                    for k in range(0, int(L), 2): s.note(bs, t0 + k, bn if k == 0 else (bn + 7 if bn + 7 < 50 else bn - 5), .6, dyn + 10)
+                for x in v[:3]: s.note(pad, t0, x, L, dyn - 24, human=False)
+                # 引子 / 尾句：马林巴在反拍轻敲和弦（接缝两边的音量和中段接近，听起来也更「醒着」）
+                if sec in ('intro', 'turn'):
+                    for k in range(int(L)):
+                        for x in v[1:]: s.note(mar, t0 + k + .5, x + 12, .3, dyn - 4)
+            # 沙锤：A'、B、A'' 十六分音符，重音在反拍（很轻）
+            if sec in ('A2', 'B', 'A3'):
+                for k in range(16): s.note('dr', b0 + k * .25, 70, .1, dyn - 26 + (8 if k % 4 == 2 else 0))
+            if sec == 'turn' and i == len(prog) - 1: put(s, mar, bar, [PICKUP], vel=dyn + 14)
             bar += 1
         b = bar - len(prog)
-        if sec == 'A': put(s, pno, b, MEL_A, vel=dyn + 24)
-        if sec == 'A2': put(s, fl, b, MEL_A2, vel=dyn + 22)
-        if sec == 'B':
-            put(s, st, b, MEL_B, vel=dyn + 14, shift=-12); put(s, st, b, MEL_B, vel=dyn, shift=-24)
-            for k, notes in ANSWER_B.items(): put(s, gl, b + k, [notes], vel=dyn + 6)
+        if sec == 'intro':
+            for k, notes in INTRO_BELLS.items(): put(s, gl, b + k, [notes], vel=dyn + 4)
+        if sec == 'A': put(s, mar, b, MEL_A, vel=dyn + 28)
+        if sec == 'A2': put(s, fl, b, MEL_A2, vel=dyn + 22); put(s, gl, b, MEL_A2, vel=dyn - 2, shift=12)
+        if sec == 'B': put(s, cel, b, MEL_B, vel=dyn + 18); put(s, pz, b, MEL_B, vel=dyn + 10, shift=-12)
         if sec == 'A3':
-            put(s, pno, b, MEL_A, vel=dyn + 20, shift=12)
-            put(s, fl, b, [[(bt, scale_third_below(p, DMAJ), d) for bt, p, d in bar_] for bar_ in MEL_A], vel=dyn + 10, shift=12)
+            put(s, mar, b, MEL_A, vel=dyn + 26)
+            put(s, fl, b, [[(bt, scale_third_below(p, DMAJ), d) for bt, p, d in bar_] for bar_ in MEL_A], vel=dyn + 12)
     return s, bar
 
 
