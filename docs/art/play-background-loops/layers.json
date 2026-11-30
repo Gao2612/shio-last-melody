@@ -1,0 +1,150 @@
+{
+  "sourceSize": [
+    1672,
+    941
+  ],
+  "objects": {
+    "01-prologue": [
+      {
+        "label": "站台吊灯",
+        "file": "objects/station-lamp.png",
+        "left": 408,
+        "top": 79,
+        "width": 81,
+        "height": 62,
+        "pivot": [
+          43,
+          5
+        ]
+      }
+    ],
+    "02-record-shop": [
+      {
+        "label": "唱片店吊灯",
+        "file": "objects/pendant-lamp.png",
+        "left": 199,
+        "top": 0,
+        "width": 140,
+        "height": 121,
+        "pivot": [
+          69,
+          3
+        ]
+      },
+      {
+        "label": "左窗纱",
+        "file": "objects/curtain-left.png",
+        "left": 386,
+        "top": 21,
+        "width": 128,
+        "height": 225,
+        "pivot": [
+          49,
+          4
+        ]
+      },
+      {
+        "label": "右窗纱",
+        "file": "objects/curtain-right.png",
+        "left": 1319,
+        "top": 7,
+        "width": 120,
+        "height": 259,
+        "pivot": [
+          46,
+          1
+        ]
+      }
+    ],
+    "03-rain": [
+      {
+        "label": "雨棚灯",
+        "file": "objects/canopy-light.png",
+        "left": 411,
+        "top": 46,
+        "width": 50,
+        "height": 47,
+        "pivot": [
+          13,
+          1
+        ]
+      }
+    ],
+    "04-fireworks": [
+      {
+        "label": "大风铃",
+        "file": "objects/wind-chime-large.png",
+        "left": 291,
+        "top": 29,
+        "width": 106,
+        "height": 268,
+        "pivot": [
+          68,
+          2
+        ]
+      },
+      {
+        "label": "小风铃",
+        "file": "objects/wind-chime-small.png",
+        "left": 196,
+        "top": 65,
+        "width": 62,
+        "height": 193,
+        "pivot": [
+          35,
+          5
+        ]
+      },
+      {
+        "label": "木廊灯",
+        "file": "objects/lantern.png",
+        "left": 85,
+        "top": 110,
+        "width": 75,
+        "height": 98,
+        "pivot": [
+          40,
+          4
+        ]
+      }
+    ],
+    "05-finale": [
+      {
+        "label": "舞台左帘",
+        "file": "objects/stage-drape-left.png",
+        "left": 0,
+        "top": 10,
+        "width": 197,
+        "height": 306,
+        "pivot": [
+          156,
+          4
+        ]
+      },
+      {
+        "label": "舞台右帘",
+        "file": "objects/stage-drape-right.png",
+        "left": 1411,
+        "top": 40,
+        "width": 235,
+        "height": 343,
+        "pivot": [
+          163,
+          5
+        ]
+      },
+      {
+        "label": "舞台顶灯",
+        "file": "objects/stage-spotlight.png",
+        "left": 205,
+        "top": 35,
+        "width": 53,
+        "height": 47,
+        "pivot": [
+          18,
+          4
+        ]
+      }
+    ]
+  }
+}
