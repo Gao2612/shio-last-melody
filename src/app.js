@@ -694,12 +694,16 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const re = D.reaction(stageIndex, fail ? 'fail' : skipped ? 'skip' : grade);
   fx.sprite({ outfit:stageOutfit(stageIndex), pose:'stand', expr:re.expr }); $('resVoiceText').textContent = `「${re.text}」`; Au.voice(re.voice);   // 有结算语音文件时念出来
   const actions = $('resActions'); actions.replaceChildren();
-  const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn ${kind}${kind === 'primary' ? ' cta' : ''}`; b.textContent = text; b.onclick = fn; actions.append(b); return b; };
+  // P23 按钮（先生 11-30：发光胶囊有网页感）：细描边 + 微弱底色的方按钮；主按钮右侧标出确认键（键盘 Enter / 手柄 A，跟着输入设备切换）
+  const mk = (text, kind, fn) => { const b = document.createElement('button'); b.className = `btn res-btn ${kind === 'primary' ? 'is-primary' : 'is-secondary'}`; const l = document.createElement('span'); l.textContent = text; b.append(l);
+    if (kind === 'primary'){ const k = document.createElement('kbd'); k.dataset.k = 'ok'; k.setAttribute('aria-hidden', 'true'); b.append(k); }
+    b.onclick = fn; actions.append(b); return b; };
   let primary;
   if (free){ primary = mk('再来一次', 'primary', () => startPlay(play)); mk('返回选曲', 'text', () => openSelect('free', stageIndex)); mk('回到标题', 'text', renderTitle); }
   else if (fail){ primary = mk('再试一次', 'primary', () => startPlay(play)); mk('返回选曲', 'text', () => openSelect('story', stageIndex)); }
   else if (run.completed) primary = mk('继续', 'primary', showEnding);
   else { primary = mk('继续故事', 'primary', () => startStory(run.currentStage)); mk('回到标题', 'text', renderTitle); }
+  renderHints();
   // 顺序演出：评级 → 分数滚动 → 判定 → 统计 → 进度 → 操作
   root.classList.remove('play-seq'); $('stage').classList.remove('seq-skip'); void root.offsetWidth; root.classList.add('play-seq');
   show('result');

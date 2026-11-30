@@ -59,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         if (cur === 3){ await w.keyboard.press('Escape'); await sleep(500); await shot('07_pause'); await w.keyboard.press('Escape'); await sleep(2400); } }
       await sleep(400); continue;
     }
-    if (s === 'result'){ await sleep(2400); if (!done[`res${cur}`]){ done[`res${cur}`] = 1; if (cur === 1 || cur === 5 || (ROUTE === 'bad' && cur === 2)) await shot(`08_result_${cur}`); } await w.click('#resActions .btn.primary'); await sleep(600); continue; }
+    if (s === 'result'){ await sleep(2400); if (!done[`res${cur}`]){ done[`res${cur}`] = 1; if (cur === 1 || cur === 5 || (ROUTE === 'bad' && cur === 2)) await shot(`08_result_${cur}`); } await w.click('#resActions .btn.is-primary'); await sleep(600); continue; }
     await sleep(300);
   }
   await w.click('#endActions .btn.text'); await sleep(1500); await shot(`15_title_after_${ROUTE}`);

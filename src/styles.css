@@ -1321,3 +1321,54 @@ html:lang(en) .res .lbl i{display:none}   /* 英文界面里名称本来就是�
 /* 演奏 HUD 的分数也换成同一款数字 */
 .ph-score{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
 .res-skip b{font-family:var(--f-score);font-style:normal}
+
+/* ======================================================================
+   2026-11-30 P23 第二轮（先生的意见）：
+   P0 次要信息放大、提高对比；P0 主分数字距 +3%，七位数不挤；P1 左侧遮罩减轻；P1 按钮改成克制的日式游戏按钮；
+   P2 全 Pure / 满连 / 失败 / 跳过各自的结算节奏（布局与站位不动）
+   ====================================================================== */
+#resScore{letter-spacing:.03em}
+/* 次要信息：放大一档，颜色提亮（暗底上实测 ≥ 4.5:1） */
+.res .lbl{font-size:.75em;color:#b8ada2}
+.res .lbl i{font-size:.95em}
+.res-judges .jrow span{font-size:.78em;letter-spacing:.18em}
+.res-judges .jrow b{font-size:1.4em}
+.screen[data-screen="result"] .res-best{font-size:.85em;color:#c7bdb2}
+.screen[data-screen="result"] .res-best b{color:#efe6da}
+.screen[data-screen="result"] .res-stats{font-size:.82em;color:#b8ada2}
+.screen[data-screen="result"] .res-stats b{color:#e3d9cd}
+.screen[data-screen="result"] .rp-head{font-size:.85em;color:#c7bdb2}
+.screen[data-screen="result"] .rp-nodes li span{font-size:.8em;color:#a99e93}
+.screen[data-screen="result"] .rp-nodes li.done span,.screen[data-screen="result"] .rp-nodes li.next span{color:#e3d9cd}
+html:lang(en) .res .lbl{letter-spacing:.12em}   /* 英文标签和数字的视觉高度对齐：不再用过宽的字距把它压小 */
+/* 失败：原因和建议比普通统计更醒目 */
+.screen[data-screen="result"] .res-need p{font-size:.95em;color:#d9cfc4}
+.screen[data-screen="result"] .res-need p.tip{font-size:1em;color:#f3ece2;padding:.35em 0 .35em .9em}
+/* 左侧遮罩减轻：成绩区仍有足够对比（文字本身带阴影），场景透出更多 */
+.screen[data-screen="result"]::before{background:linear-gradient(90deg,rgba(18,13,11,.7) 0%,rgba(18,13,11,.58) 26%,rgba(18,13,11,.26) 44%,rgba(18,13,11,0) 58%)}
+.screen[data-screen="result"] .res{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+/* 按钮：细描边 + 微弱底色，选中 / 悬停 / 按下才提亮；左侧一条短竖线在获得焦点时滑入；主按钮右侧标确认键 */
+.res-actions{gap:1.1em}
+.btn.res-btn{position:relative;display:inline-flex;align-items:center;gap:.9em;min-height:2.7em;padding:0 1.5em;border-radius:.18em;
+  font-family:var(--f-display);font-size:1em;letter-spacing:.3em;color:#efe6da;text-shadow:none;
+  background:rgba(255,235,210,.04);box-shadow:inset 0 0 0 1px rgba(255,235,210,.26);transition:background .18s var(--ease),box-shadow .18s var(--ease),color .18s var(--ease),transform .12s var(--ease)}
+.btn.res-btn::before{content:"";position:absolute;left:0;top:.6em;bottom:.6em;width:2px;border-radius:1px;background:var(--tint);opacity:0;transform:translateX(.5em);transition:opacity .2s var(--ease),transform .25s var(--spring)}
+.btn.res-btn::after{content:none}
+.btn.res-btn.is-primary{background:rgba(255,235,210,.07);box-shadow:inset 0 0 0 1px rgba(255,235,210,.42)}
+.btn.res-btn.is-secondary{font-size:.9em;letter-spacing:.24em;color:#cfc5ba;box-shadow:inset 0 0 0 1px rgba(255,235,210,.16)}
+.btn.res-btn:hover,.stage:not([data-input="mouse"]) .btn.res-btn:focus-visible,.stage:not([data-input="mouse"]) .btn.res-btn:focus{background:rgba(255,235,210,.12);color:#fff8ee;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 70%,rgba(255,235,210,.6));outline:none}
+.btn.res-btn:hover::before,.stage:not([data-input="mouse"]) .btn.res-btn:focus::before{opacity:1;transform:none}
+.btn.res-btn:active{transform:translateY(1px);background:rgba(255,235,210,.16)}
+.btn.res-btn kbd{font-family:var(--f-score);font-size:.7em;letter-spacing:.04em;min-width:2.2em;height:1.8em;color:#b8ada2;border-color:rgba(255,235,210,.3);opacity:.9}
+.stage[data-input="mouse"] .btn.res-btn kbd{opacity:.55}
+.stage.reduce-fx .btn.res-btn,.stage.reduce-fx .btn.res-btn::before{transition:none}
+/* P2 各结局节奏（时长都在 1 秒左右，排版不变）
+   全 Pure：评级菱形落定后一圈金色涟漪扩散 + 评级字一次金光；满连：分数暖金光晕（上一轮）；失败：只淡入；跳过：保持安静，不加演出 */
+.screen[data-screen="result"][data-mood="ap"].play-seq .grade::after{animation:ap-ring .9s var(--ease) backwards .45s;border-style:solid}
+@keyframes ap-ring{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.6);opacity:0}}   /* 评级圆环一圈金色涟漪 */
+.screen[data-screen="result"][data-mood="ap"].play-seq .grade{animation:stamp .4s var(--ease) both .05s,ap-glow 1s var(--ease) .45s}
+@keyframes ap-glow{35%{text-shadow:0 0 .35em rgba(255,226,170,.95),0 0 .9em rgba(255,214,150,.5)}}
+.screen[data-screen="result"][data-mood="fail"].play-seq .rm-score,.screen[data-screen="result"][data-mood="fail"].play-seq .rm-sub{animation:fade-in .5s ease both .15s}
+@keyframes fade-in{from{opacity:0}}
+.stage.reduce-fx .screen[data-screen="result"] .grade,.stage.reduce-fx .screen[data-screen="result"] .grade::after{animation:none!important}
+.screen[data-screen="result"] .rp-head b,.screen[data-screen="result"] .need-line::after{font-family:var(--f-score);font-weight:500}
