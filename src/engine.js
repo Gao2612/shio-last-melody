@@ -63,7 +63,7 @@ class RhythmEngine{
       e.preventDefault();
       const r2 = canvas.getBoundingClientRect(), x = (e.clientX - r2.left) / r2.width, y = (e.clientY - r2.top) / r2.height;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
-      if (y > .62){ this.pointerLane = clamp(Math.floor((x - .2) / .6 * 4), 0, 3); this.press('ground', this.pointerLane); }
+      if (y > .62){ this.pointerLane = this.laneAt(e.clientX - r2.left); this.press('ground', this.pointerLane); }
       else { this.pointerSky = true; this.pointerX = this.screenToArc(e.clientX - r2.left); this.cursorSrc = 'pointer'; this.press('sky'); }
     };
     this.onPointerMove = e => { if (!this.pointerSky) return; const r2 = canvas.getBoundingClientRect(); this.pointerX = this.screenToArc(e.clientX - r2.left); };
@@ -151,6 +151,8 @@ class RhythmEngine{
   get arcHeld(){ return this.keyHeld.has(this.keys.arc) || this.pointerSky || !!this.pad?.arc; }
   get skyHeld(){ return this.keyHeld.has(this.keys.sky) || !!this.pad?.sky; }
   /** 屏幕横坐标（判定线处）→ arc 坐标 */
+  /** 地面点击落在哪条轨道：与绘制用同一个 16:9 宽度单位（判定线处四条轨道占中间 0.6 × unitW），超宽屏上也对得上 */
+  laneAt(px){ const u = this.unitW || this.width, left = this.width / 2 - .3 * u; return clamp(Math.floor((px - left) / (.6 * u) * 4), 0, 3); }
   screenToArc(px){ return clamp((px - this.width / 2) / (this.unitW * .15 * ARC_W), -1.2, 1.2); }
   /** 正在判定或即将开始（0.3 秒内）的音弧 */
   currentArc(t){ let best = null; for (const n of this.chart || []){ if (n.type !== 'arc' || n.status !== 'pending') continue; if (t >= n.time - .3 && t <= n.endTime && (!best || n.time < best.time)) best = n; } return best; }

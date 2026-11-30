@@ -126,3 +126,17 @@ test('V0.5 改键：自定义按键用于判定、长按与音弧；非法配置
   assert.equal(N(null).sky, ' ');
   assert.equal(w.RhythmEngine.keyName(' '), '空格'); assert.equal(w.RhythmEngine.keyName('arrowleft'), '←');
 });
+
+test('鼠标 / 触摸点地面：轨道边界与绘制同一个 16:9 单位，16:9 与超宽屏都落在正确的轨道', () => {
+  const { w } = sandbox();
+  const eng = engineWith({}, w);
+  // 16:9（1600×900）：与以前一样，四条轨道占画面宽度 20%–80%
+  eng.width = 1600; eng.height = 900; eng.unitW = 1600;
+  assert.deepEqual([330, 500, 700, 900, 1100, 1270].map(px => eng.laneAt(px)), [0, 0, 1, 2, 3, 3]);
+  // 21:9（2100×900）：unitW = 1600，轨道仍是 1600 × 0.6 = 960 px 宽、居中（570–1530）
+  eng.width = 2100; eng.height = 900; eng.unitW = 1600;
+  assert.deepEqual([580, 800, 1000, 1100, 1300, 1520].map(px => eng.laneAt(px)), [0, 0, 1, 2, 3, 3]);
+  // 以前按整幅宽度算：x = 760 px 是 (760/2100 − .2) / .6 × 4 ≈ 1.08 → 第 2 条，但画出来的第 1 条轨道是 570–810 px
+  assert.equal(eng.laneAt(760), 0, '点在画出来的第 1 条轨道上');
+  assert.equal(eng.laneAt(1050), 2, '画面正中是第 3 条轨道的左缘');
+});
