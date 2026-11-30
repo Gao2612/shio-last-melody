@@ -76,3 +76,13 @@ input[type=range]{ accent-color:var(--c-sea); }
 .ed-toast.show{ opacity:1; transform:translate(-50%, 0); }
 
 @media (max-width:1400px){ .ed{ grid-template-columns:84px 1fr 300px; } }
+
+/* 2026-11-30 计划 S15：选中的工具更明显、分区标题更清楚、问题按「错误 / 提醒」分组 */
+.ed-tools button.on{ box-shadow:inset 3px 0 0 var(--c-sea), 0 0 0 1px var(--c-sea); }
+.ed-tools button.on span,.ed-tools button.on{ color:#fff; }
+.ed-side h2{ font-size:14px; color:var(--c-fg); padding-left:8px; border-left:2px solid var(--c-sea); }
+.ed-issues .grp{ margin:6px 0 2px; font-size:11px; letter-spacing:.1em; color:var(--c-fg-3); }
+.ed-issues .grp.error{ color:var(--c-danger); }
+.ed-issues button.error{ box-shadow:inset 2px 0 0 var(--c-danger); }
+.ed-issues button.warn{ box-shadow:inset 2px 0 0 var(--c-gold); }
+.ed-hint{ font-size:12.5px; background:rgba(11,15,24,.72); padding:3px 8px; border-radius:4px; }

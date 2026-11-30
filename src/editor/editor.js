@@ -146,7 +146,11 @@ function renderIssues(){
   $('issueCount').innerHTML = issues.length ? `<span class="e">${e} 错误</span> · <span class="w">${w} 提醒</span>` : '';
   box.replaceChildren();
   if (!issues.length){ box.innerHTML = '<div class="ok">✓ 没有问题。音弧期间右手轨道（J / K）无音符。</div>'; return; }
-  for (const x of issues.slice(0, 200)){
+  // 计划 S15：错误在前、提醒在后，两组之间有小标题（同组内按拍号排）
+  const ordered = [...issues].sort((a, b) => (a.level === 'error' ? 0 : 1) - (b.level === 'error' ? 0 : 1) || (a.beat || 0) - (b.beat || 0)).slice(0, 200);
+  let lastLevel = null;
+  for (const x of ordered){
+    if (x.level !== lastLevel){ lastLevel = x.level; const h = document.createElement('div'); h.className = 'grp ' + x.level; h.textContent = x.level === 'error' ? '错误（必须修）' : '提醒'; box.append(h); }
     const b = document.createElement('button'); b.className = x.level;
     b.innerHTML = `<i>${x.level === 'error' ? '✕' : '!'}</i><span>${esc(x.message)}</span>`;
     b.onclick = () => { if (x.id){ sel = new Set([x.id]); } playhead = x.beat; reveal(x.beat); renderProps(); draw(); };
