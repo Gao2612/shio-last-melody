@@ -364,7 +364,9 @@ class RhythmEngine{
     c.fillStyle = 'rgba(255,255,255,.7)'; c.textAlign = 'center'; c.font = `600 ${Math.max(11, Math.round(H * .02))}px system-ui`;
     const pad = RhythmEngine.padHints;   // 用手柄时显示手柄按键（由 app.js 按输入设备设置）。按键标签画在判定线下方的按键区（z=-.2；原来 -.6 在画面外）
     for (let i = 0; i < 4; i++){ const p = this.P(i - 1.5, 0, -.2); c.fillText(pad ? PAD_LANES[i] : keyName(this.keys.lanes[i]), p[0], p[1] + H * .012); }
-    c.font = `500 ${Math.max(10, Math.round(H * .015))}px system-ui`; c.fillStyle = 'rgba(255,200,230,.75)'; c.textAlign = 'left';
+    // 天空 / 音弧的操作提示：只在每首的前 8 秒显示，之后 1.5 秒淡出（整首常驻是视觉噪声；暂停里有完整说明）
+    const hintA = !this.active ? .75 : .75 * clamp(1 - ((this.elapsed || 0) - 8) / 1.5, 0, 1);
+    c.font = `500 ${Math.max(10, Math.round(H * .015))}px system-ui`; c.fillStyle = `rgba(255,200,230,${hintA.toFixed(3)})`; c.textAlign = 'left';
     const K = this.keys, sk = keyName(K.sky), ak = keyName(K.arc), tr = root.ShioI18n ? root.ShioI18n.t : (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
     if (pad) c.fillText(tr('{sky} · 天空音符　　推摇杆 · 音弧', { sky:'X / Y' }), s1[0] + W * .012, s1[1] + 4); else
     c.fillText(this.settings.arcAssist ? tr('{sky} · 天空音符　　按住 {arc} · 音弧（辅助）', { sky:sk, arc:ak }) : tr('{sky} · 天空音符　　按住 {arc} + {l} {r} · 音弧', { sky:sk, arc:ak, l:keyName(K.arcLeft), r:keyName(K.arcRight) }), s1[0] + W * .012, s1[1] + 4);
