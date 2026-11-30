@@ -357,11 +357,14 @@ function chapterCard(id, chapter, title, day, scene){
   $('ccChapter').textContent = chapter; $('ccDay').textContent = day;
   // 先翻译整句再拆开（拆成单字后翻译表就查不到了）；中日文逐字浮现，英文逐词
   const tt = $('ccTitle'), shown = t(title); tt.textContent = ''; tt.setAttribute('data-no-i18n', ''); tt.setAttribute('aria-label', shown);
-  if (art && A.has(art)){ const im = new Image(); im.src = art; im.alt = ''; im.className = 'cc-art'; tt.append(im); }
-  else (/^(zh|ja)/.test(lang) ? [...shown] : shown.split(/(?<= )/)).forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', k); sp.setAttribute('aria-hidden', 'true'); tt.append(sp); });
-  card.classList.toggle('lettered', !!(art && A.has(art)));
+  const typeset = () => { tt.textContent = ''; card.classList.remove('lettered'); (/^(zh|ja)/.test(lang) ? [...shown] : shown.split(/(?<= )/)).forEach((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', k); sp.setAttribute('aria-hidden', 'true'); tt.append(sp); }); };
+  // 素材缺失时的退路：清单里登记了、但文件读不出来（损坏或打包时漏掉）时，标题退回字体、背景退回本章场景，章节卡不会变成空白
+  if (art && A.has(art)){ const im = new Image(); im.alt = ''; im.className = 'cc-art'; im.onerror = typeset; im.src = art; tt.append(im); card.classList.add('lettered'); }
+  else typeset();
   card.classList.toggle('painted', !!bg);
-  $('ccBg').innerHTML = bg ? `<div class="scene-img" style="background-image:url('${bg}')"></div>` : scene ? A.sceneMarkup(scene) : '';
+  const fallbackBg = () => { card.classList.remove('painted'); $('ccBg').innerHTML = scene ? A.sceneMarkup(scene) : ''; };
+  if (bg){ $('ccBg').innerHTML = `<div class="scene-img" style="background-image:url('${bg}')"></div>`; const probe = new Image(); probe.onerror = fallbackBg; probe.src = bg; }
+  else fallbackBg();
 }
 function startStory(i){
   if (!storyFlags.route){ chooseRoute(() => startStory(i)); return; }
