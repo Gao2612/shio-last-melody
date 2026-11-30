@@ -1112,7 +1112,7 @@ html:not(:lang(en)) .menu{gap:.28em}
    2026-11-30 先生选定：P12 选 B、P13 选 A、P14 第一批（结算页保留晕染）
    ====================================================================== */
 /* P12-B：选项移到画面下部、对白带上方，宽度收窄，压暗从下往上渐淡，汐的脸露出来 */
-.choices{top:auto;bottom:36%;transform:translateX(-50%);width:min(34em,60%);gap:.5em}
+.choices{top:auto;bottom:36%;transform:translateX(-50%);width:min(38em,70%);gap:.5em}   /* 宽度保持原来的 38em / 70%：收窄到 34em 后 1280×800 下一行选项会折出单独的「完。」 */
 .choices button{padding-top:.7em;padding-bottom:.7em}
 .choices::before{background:linear-gradient(0deg,rgba(6,9,14,.75),rgba(6,9,14,.2) 45%,rgba(6,9,14,0) 70%)}
 /* P13-A：「加速」移到「演奏」下面一行，字号降一级（仍只用玫红，规则与确认弹层不变） */
