@@ -12,7 +12,7 @@
 | A4 | 眨眼 / 口型差分 或 Live2D | 待定 | 分层 PSD + Cubism 绑定（`docs/LIVE2D.md`） | 现在用整张立绘做网格变形（呼吸、摆动、视线，`src/motion.js`）；眨眼帧（`*_blink-half.png` / `*_blink-closed.png`） | ◐ 眨眼帧 16 组（32 帧）已入库，覆盖出场最多的立绘，游戏会眨眼；其余立绘可选补；口型需要分层素材，暂不做 |
 | B1 | 背景 | 8 张（+ 标题 3 个时段可选） | 2560×1440 WebP，`bg_{scene}.webp` | `assets/bg/` | ☑ 基础 8 张；清晨、黄昏、夜晚与雨天标题差分已补齐并接入，见 `art/SUPPLEMENT_2026-11-29.md` |
 | B3 | **章节卡：专门的背景 + 标题美术字**（2026-11-29 先生要求重画） | 7 张卡（5 章 + 两个结局），每张 1 背景 + 1 标题字 | 背景 2560×1440 `assets/chapter/card_{id}.webp`；标题字透明 PNG `assets/chapter/title_{id}.png`（要求见 `docs/art-briefs/CHAPTER_CARDS.md`） | 已接入，到一张用一张 | ☑ 7 张专用静物背景 + 7 张透明连笔行草标题已交，见 `art/chapter-cards/README.md`；已按约定文件名接入 |
-| B4 | **演奏远景**（2026-11-30 先生要求） | 5 张（每章 1 张，插曲沿用本章） | 2560×1440 WebP，地平线在 30% 高度，下面 70% 只画延伸的水面 / 地面（要求见 `docs/art-briefs/PLAY_BACKGROUNDS.md`） | `assets/stage/play_{stageId}.webp` | ☐ 程序已接入，到一张用一张；没有图时用现在的程序背景 |
+| B4 | **演奏远景**（2026-11-30 先生要求） | 5 张（每章 1 张，插曲沿用本章） | 2560×1440 WebP，地平线在 30% 高度，下面 70% 只画延伸的水面 / 地面（要求见 `docs/art-briefs/PLAY_BACKGROUNDS.md`） | `assets/stage/play_{stageId}.webp` | ☑ 2026-11-30 五张已交（`docs/art/play-background-previews/`，1672×941）并接入 `assets/stage/`；之后若交 2560×1440 版直接替换同名文件 |
 | C1 | 事件 CG P0 | 6 张 | 2560×1440，`cg_{id}.webp` | `assets/cg/` | ☑ 6 张已入库并接入（主线 4 张在剧本中，结局 2 张在结局画面） |
 | D1 | 曲目封面 | 5 张 | 1200×1200，`jacket_{stageId}.webp` | `assets/jackets/` | ☑ |
 | E1 | 乐曲 | 5 首 | ogg（44.1 / 48 kHz），附 BPM 与首拍位置 | `assets/music/{stageId}.ogg`，然后 `npm run manifest`；在谱面编辑器里对 Offset（已接入，V0.5） | ☐ |

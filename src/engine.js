@@ -255,7 +255,7 @@ class RhythmEngine{
       // 远景图按「铺满」画（地平线在图的 30% 高度，和轨道的消失点对齐）；地平线以下逐渐压暗，保证音符和判定线清楚
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
       g.drawImage(im, (W - w) / 2, hy - h * .3, w, h);
-      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.22)'], [hy / H * .85, 'rgba(6,6,14,.1)'], [hy / H, rgba(th[1], .2)], [hy / H + .05, 'rgba(5,5,12,.62)'], [hy / H + .25, 'rgba(4,4,10,.84)'], [1, 'rgba(4,4,10,.94)']]); g.fillRect(0, 0, W, H);
+      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.22)'], [hy / H * .8, 'rgba(6,6,14,.1)'], [hy / H, 'rgba(5,5,12,.3)'], [hy / H + .12, 'rgba(5,5,12,.64)'], [hy / H + .32, 'rgba(4,4,10,.85)'], [1, 'rgba(4,4,10,.94)']]); g.fillRect(0, 0, W, H);
     } else {
       g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
       g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
@@ -284,7 +284,7 @@ class RhythmEngine{
     }
     if (!low){
       if (!this.bgImg) for (const [sx, sy, r, ph] of this.stars){ c.fillStyle = `rgba(255,255,255,${(.35 + .45 * Math.sin(t * 1.7 + ph)).toFixed(2)})`; c.fillRect(sx * W, sy * H, r, r); }
-      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], (this.bgImg ? .03 : .06) + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
+      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], this.bgImg ? (E * .2 + pulse * .1) * .35 : .06 + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
       // 高潮段的光带：只在强度 > 0.55 的乐段出现，随拍子缓慢起伏（参考 B 的霓虹只限强调场景）
       if (E > .55){
         const k = (E - .55) / .45;

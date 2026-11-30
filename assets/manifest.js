@@ -433,5 +433,10 @@ window.SHIO_ASSET_MANIFEST = [
   'assets/sfx/ui_ok.ogg',
   'assets/sfx/ui_page.ogg',
   'assets/sfx/ui_rank.ogg',
-  'assets/sfx/ui_warn.ogg'
+  'assets/sfx/ui_warn.ogg',
+  'assets/stage/play_daily.webp',
+  'assets/stage/play_finale.webp',
+  'assets/stage/play_prologue.webp',
+  'assets/stage/play_rain.webp',
+  'assets/stage/play_summer.webp'
 ];

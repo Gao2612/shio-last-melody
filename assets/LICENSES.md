@@ -404,3 +404,8 @@ THE SOFTWARE.
 | assets/chapter/title_ending-happy.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
 | assets/chapter/card_ending-bad.webp | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 章节静物空镜，无人物文字；来源与提示见 docs/art/chapter-cards/README.md |
 | assets/chapter/title_ending-bad.png | 本项目（OpenAI 内置 ImageGen） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-29 | 透明连笔行草标题，非现成字体排版；来源与提示见 docs/art/chapter-cards/README.md |
+| assets/stage/play_prologue.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「序章 · 黄昏海滨站」，无人物文字；原图 `docs/art/play-background-previews/01-prologue.webp`（1672×941） |
+| assets/stage/play_daily.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「第一章 · 潮间带唱片店」，无人物文字；原图 `docs/art/play-background-previews/02-record-shop.webp`（1672×941） |
+| assets/stage/play_rain.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「第二章 · 雨夜海岸」，无人物文字；原图 `docs/art/play-background-previews/03-rain.webp`（1672×941） |
+| assets/stage/play_summer.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「第三章 · 夏夜烟花」，无人物文字；原图 `docs/art/play-background-previews/04-fireworks.webp`（1672×941） |
+| assets/stage/play_finale.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「终章 · 海边舞台」，无人物文字；原图 `docs/art/play-background-previews/05-finale.webp`（1672×941） |
