@@ -1246,4 +1246,17 @@ html:not(:lang(en)) .menu{top:42%}
 .ph-combo b{text-shadow:0 0 .35em rgba(0,0,0,.5)}
 .ph-combo span{color:#eadfce}
 /* 结算页的演奏得分（先生 2026-11-30：和演奏中的分数一起改）：细衬线 → 加粗一档、字距收紧、带暗色描影，和演奏 HUD 一致 */
-.res-score b{font-weight:600;letter-spacing:.03em;color:#fbf6ef;text-shadow:0 .03em .06em rgba(0,0,0,.45),0 0 .3em rgba(0,0,0,.35)}
+#resScore{font-weight:600;letter-spacing:.03em;color:#fbf6ef;text-shadow:0 .03em .06em rgba(0,0,0,.45),0 0 .3em rgba(0,0,0,.35)}
+/* 分数字样（先生 11-30：加粗的直立衬线太僵硬）：改成衬线斜体（和评级 S、连击、判定字同一家族），常规字重，字距略收；
+   不再补前导 0，千位分组。微交互：演奏中每次加分数字轻轻上跳 0.16 秒；结算页滚动结束落定时，一道暖光从左扫到右。低演出模式都关闭 */
+.ph-score{font-style:italic;font-weight:500;letter-spacing:.02em;font-size:2.6em;padding-right:.1em}
+.ph-score.bump{animation:score-bump .16s var(--ease)}
+@keyframes score-bump{40%{transform:translateY(-.06em);color:#fff}}
+.ph-score{transform-origin:right 70%}
+#resScore{font-style:italic;font-weight:500;letter-spacing:.01em;padding-right:.14em;margin-right:-.14em;
+  background:linear-gradient(100deg,#fbf6ef 0 40%,#ffe3b8 50%,#fbf6ef 60% 100%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .03em .05em rgba(0,0,0,.45))}
+#resScore{text-shadow:none}
+#resScore.land{animation:land .32s var(--spring),score-shine .9s var(--ease) .1s}
+@keyframes score-shine{from{background-position:100% 0}to{background-position:0 0}}   /* 尺寸 250%：位置 100% 时高光在左侧画外、0 时在右侧画外，整段都铺满文字 */
+.stage.reduce-fx .ph-score.bump,.stage.reduce-fx #resScore.land{animation:none}

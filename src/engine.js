@@ -106,12 +106,15 @@ class RhythmEngine{
     // P17 = N3（先生 2026-11-30）：音符、长按、判定线光晕不再用霓虹青，统一象牙白；本章色移到轨道两条边线（主题第 3 项）
     const th0 = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
     this.theme = [th0[0], th0[1], /^#[0-9a-f]{6}$/i.test(stage.color || '') ? stage.color : th0[2], NOTE_IVORY];
+    this.accent = /^#[0-9a-f]{6}$/i.test(stage.color || '') ? stage.color : th0[3];   // 本章色：音块、命中光、判定线光晕的点缀
     // 专用演奏远景（docs/art-briefs/PLAY_BACKGROUNDS.md）：有图就画图，图没到 / 读不出来时照旧用程序画的夜空与城市剪影
     this.bgImg = null; this._bg = null;
     if (opts.bg && typeof root.Image === 'function'){ const im = new root.Image(); im.onload = () => { if (this.stage === stage){ this.bgImg = im; this._bg = null; } }; im.src = opts.bg; }
     const tm = this.tm = T.TimingMap.of(stage);
     this.beatSec = tm.spbAt(0); this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = tm.timeOf(stage.beats) + 1;
     this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', started:false, acc:0, time:tm.timeOf(n.beat), endTime:tm.timeOf(n.endBeat ?? n.beat) }));
+    { const at = new Map(); for (const n of this.chart) if (n.type === 'tap' || n.type === 'hold'){ const k = Math.round(n.beat * 96); at.set(k, (at.get(k) || 0) + 1); }
+      for (const n of this.chart) if ((n.type === 'tap' || n.type === 'hold') && at.get(Math.round(n.beat * 96)) > 1) n.double = true; }   // 双押（同一拍两个以上地面音符）
     const fromBeat = Math.max(0, Math.floor(opts.fromBeat || 0)), fromTime = fromBeat ? tm.timeOf(fromBeat) : 0; this.fromTime = fromTime;
     this.cursorX = 0; this.cursorSrc = 'key'; this.pointerX = null; this.energy = this.targetEnergy(fromTime - LEAD);
     this.active = true; this.elapsed = fromTime - LEAD; this.lastTime = fromTime - LEAD; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hitCount = 0; this.miss = 0;
@@ -282,6 +285,9 @@ class RhythmEngine{
     const tb = tm.beatOf(t), tbEnd = tm.beatOf(t + ap), pulse = low ? 0 : Math.max(0, 1 - (((tb % 1) + 1) % 1) * 2.4) * (.4 + E * .6);
     const zOf = (time) => (time - t) / ap * ZF, glow = (col, b) => { if (!low){ c.shadowColor = col; c.shadowBlur = b; } }, noGlow = () => { c.shadowBlur = 0; };
     const timeOf = (n) => n.time ?? tm.timeOf(n.beat), endOf = (n) => n.endTime ?? tm.timeOf(n.endBeat ?? n.beat);
+    const ac = this.accent || th[3], NS = this.noteStyle || RhythmEngine.noteStyle || 'chapter';
+    // 音块颜色（先生 11-30：象牙白太单调）。chapter：本章色 → 象牙白渐变；type：单押象牙白、长按本章色、双押暖金；lane：外侧两轨本章色、内侧两轨象牙白
+    const noteCol = (n) => NS === 'type' ? (n.double ? '#ffcf86' : n.type === 'hold' ? ac : NOTE_IVORY) : NS === 'lane' ? (n.lane === 0 || n.lane === 3 ? ac : NOTE_IVORY) : ac;
 
     // 背景：夜空 → 地平线的光 → 海面
     c.clearRect(0, 0, W, H);
@@ -341,12 +347,12 @@ class RhythmEngine{
       const z = zOf(timeOf(n));
       if (n.type === 'tap'){
         const x = n.lane - 1.5, a = this.P(x - .44, 0, z + .55), b = this.P(x + .44, 0, z + .55), d = this.P(x + .44, 0, z), e = this.P(x - .44, 0, z);
-        c.save(); glow(th[3], 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], .75)], [1, '#fffaf2']])); c.restore();
+        const nc = noteCol(n); c.save(); glow(nc, 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], NS === 'chapter' ? [[0, rgba(nc, .95)], [.7, rgba(nc, .8)], [1, '#fffaf2']] : [[0, rgba(nc, .8)], [1, nc === NOTE_IVORY ? '#fffaf2' : rgba(nc, .55)]])); c.restore();
         this.line(e, d, '#ffffff', 1.5 + e[2] * 2);
       } else if (n.type === 'hold'){
         const x = n.lane - 1.5, z0 = n.started ? Math.max(0, z) : z, z1 = Math.min(ZF, zOf(endOf(n)));
         if (z1 > z0){ const a = this.P(x - .36, 0, z1), b = this.P(x + .36, 0, z1), d = this.P(x + .36, 0, z0), e = this.P(x - .36, 0, z0), on = n.started && (n.auto || this.laneHeld(n.lane));
-          c.save(); if (on) glow(th[3], 18); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], on ? .5 : .28)], [1, rgba(th[3], on ? .85 : .5)]]), rgba('#ffffff', on ? .9 : .5), 1.2); c.restore();
+          const hc = noteCol(n); c.save(); if (on) glow(hc, 18); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(hc, on ? .5 : .28)], [1, rgba(hc, on ? .85 : .5)]]), rgba('#ffffff', on ? .9 : .5), 1.2); c.restore();
           this.line(this.P(x, 0, z1), this.P(x, 0, z0), 'rgba(255,255,255,.6)', 1);
           const h0 = this.P(x - .44, 0, z0 + .5), h1 = this.P(x + .44, 0, z0 + .5), h2 = this.P(x + .44, 0, z0), h3 = this.P(x - .44, 0, z0); this.poly([h0, h1, h2, h3], '#fffaf2'); }
       } else if (n.type === 'sky'){
@@ -370,7 +376,7 @@ class RhythmEngine{
 
     // 判定线
     const j0 = this.P(-2, 0, 0), j1 = this.P(2, 0, 0), s0 = this.P(-2, SKY, 0), s1 = this.P(2, SKY, 0);
-    c.save(); glow(th[3], 16 + pulse * 10); this.line(j0, j1, '#fff8ee', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.skyHeld || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
+    c.save(); glow(ac, 16 + pulse * 10); this.line(j0, j1, '#fff8ee', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.skyHeld || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
     this.line(j0, s0, rgba(th[2], .5), 1.5); this.line(j1, s1, rgba(th[2], .5), 1.5);   // 判定门：把地面线与天空线连成一个框
     for (let l = 0; l < 4; l++){ const a = this.P(l - 2 + .08, 0, .3), b = this.P(l - 1 - .08, 0, .3), d = this.P(l - 1 - .08, 0, -.3), e = this.P(l - 2 + .08, 0, -.3); this.poly([a, b, d, e], this.laneHeld(l) ? rgba(th[3], .5) : null, 'rgba(255,255,255,.4)', 1); }
 
@@ -388,7 +394,7 @@ class RhythmEngine{
     // 命中特效
     for (const f of this.fx){
       const a = (t - f.t) / .36; if (a < 0 || a > 1) continue;
-      const sky = f.type === 'sky' || f.type === 'arc', p = this.P(sky ? f.x * 1.4 : f.lane - 1.5, sky ? SKY : 0, 0), col = sky ? '#ff9ad6' : th[3], k = W / 1600;
+      const sky = f.type === 'sky' || f.type === 'arc', p = this.P(sky ? f.x * 1.4 : f.lane - 1.5, sky ? SKY : 0, 0), col = sky ? '#ff9ad6' : ac, k = W / 1600;
       c.save(); c.globalAlpha = (1 - a) * (f.pure ? 1 : .6);
       c.strokeStyle = col; c.lineWidth = 3 * (1 - a) + 1; c.beginPath(); c.ellipse(p[0], p[1], (sky ? 70 : 62) * k * (.4 + a * 1.2), 18 * k * (.4 + a * 1.2), 0, 0, Math.PI * 2); c.stroke();
       if (!low){

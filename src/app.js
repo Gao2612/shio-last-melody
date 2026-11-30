@@ -68,7 +68,8 @@ const pct = () => Math.floor(run.currentStage / stages.length * 100);
 const daysLeft = (s) => Math.max(0, 121 - s.day);
 function hanNum(n){ const d = '零一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); if (n < 100) return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); const r = n % 100; return d[Math.floor(n / 100)] + '百' + (r === 0 ? '' : r < 10 ? '零' + d[r] : (r < 20 ? '一' : '') + hanNum(r)); }
 const playerName = () => (settings.playerName || '').trim() || '我';
-const score7 = (n) => String(Math.round(n)).padStart(7, '0');
+// 分数显示（先生 11-30：为什么固定七位、前面有个 0）：不再补前导 0，按千位分组（满分 1,000,000）；等宽数字，滚动时不跳
+const score7 = (n) => Math.max(0, Math.round(n)).toLocaleString('en-US');
 const gradeOf = (sc) => sc >= 950000 ? 'S' : sc >= 850000 ? 'A' : sc >= 700000 ? 'B' : 'C';   // 仅展示
 const stageOutfit = (i) => { const ev = [...stages[i].story].reverse().find(e => e.t === 'char' && e.outfit); return ev ? ev.outfit : 'casual'; };
 const known = (i) => i <= Math.min(progress.maxStage, stages.length - 1);           // 标题与封面是否已经可以公开
@@ -530,7 +531,7 @@ function startPlay(p){
   const d = D.DIFFICULTIES.find(x => x.id === p.diff) || D.DIFFICULTIES[1];
   $('phTitle').textContent = s.title; $('phChapter').innerHTML = `<span class="res-diff d-${d.id}">${esc(d.label)}${il ? '' : ` ${D.level(p.index, p.diff)}`}</span><span>${esc(p.mode === 'free' ? '自由演奏' : il ? `${t('插曲')} · ${t(s.chapter)}` : s.chapter)}</span>`;
   $('phJacket').innerHTML = A.jacketMarkup(stages[p.index], p.index, false); accent(stages[p.index]);
-  $('phMode').hidden = !p.accel; $('phScore').textContent = '0000000'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
+  $('phMode').hidden = !p.accel; $('phScore').textContent = '0'; $('phCombo').textContent = ''; $('phJudge').textContent = ''; $('phProgress').style.width = '0'; $('phRemain').textContent = ''; $('phCount').textContent = '';
   fx.scene(s.scene); fx.sprite(null); show('play');
   engine.configure({ approach:settings.approach, offsetMs:settings.offsetMs, volume:settings.volume, reduceEffects:settings.reduceEffects, arcAssist:!!settings.arcAssist, keys:settings.keys, autoplay:DEV_AUTOPLAY });
   engine.onAutoPause = () => pauseMenu();
@@ -543,7 +544,7 @@ function startPlay(p){
       if (buf && screen === 'play'){ st = D.interludeForDuration(p.no, buf.duration); if (st !== s) play.chart = D.interludeChart(p.no, p.diff, st); }
     }
     engine.start(st, play.chart, !!p.accel, u => {
-      if (u.score !== lastScore){ lastScore = u.score; $('phScore').textContent = score7(u.score); }
+      if (u.score !== lastScore){ const el = $('phScore'); lastScore = u.score; el.textContent = score7(u.score); if (!settings.reduceEffects && u.score > 0){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }   // 加分时数字轻轻一跳（微交互）
       if (u.combo !== lastCombo){ lastCombo = u.combo; $('phCombo').textContent = u.combo >= 2 ? u.combo : ''; }
       const j = $('phJudge'); if (j.textContent !== (u.judge || '')){ j.textContent = u.judge || ''; j.dataset.j = u.judge || ''; j.classList.remove('pop'); void j.offsetWidth; if (u.judge) j.classList.add('pop'); }
       $('phProgress').style.width = `${u.progress * 100}%`;
