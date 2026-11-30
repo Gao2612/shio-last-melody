@@ -25,9 +25,10 @@
 | 切角 | `--cut` | .7em | 按钮、对白窗 |
 | 动效 | `--t-fast` / `--t-mid` / `--t-slow`，`--ease` | .15s / .4s / 1.2s | 悬停 / 画面切换 / 背景交叉淡入 |
 | 层级 | `--z-scene … --z-toast` | 0 … 30 | |
-| 玻璃（V0.9） | `--glass-bg` / `--glass-blur` | 深色半透明渐变 / blur 1.1em + saturate 1.25 | 整页面板、弹层、提示条（类名 `.glass`）；低演出模式去掉虚化 |
-| | `--glass-line` / `--glass-hi` / `--glass-shadow` | 白 9% / 白 15% / 下方投影 | 1 px 描边 / 上沿高光 / 投影 |
-| | `--r-glass` / `--r-ctl` | .9em / .5em | 玻璃面板圆角 / 输入框、下拉框、侧边栏项圆角 |
+| 系统面板（P15-L3） | `--glass-bg` / `--glass-blur` / `--glass-solid` | 暖炭灰 55% + 细颗粒 / blur 2px / 暖炭灰 90% | 整页面板、弹层、提示条（类名 `.glass`）；低演出模式去掉虚化，改用 `--glass-solid` |
+| | `--c-ui` | #e0a35c 暖琥珀 | 系统界面（设置、档案、排行榜、弹层、提示条、暂停滑条）的强调色，替代海蓝 |
+| | `--glass-line` / `--glass-hi` / `--glass-shadow` | 暖白 12% / 暖白 6% / 淡投影 | 1 px 描边 / 上沿高光 / 投影 |
+| | `--r-glass` / `--r-ctl` | .35em / .3em | 玻璃面板圆角 / 输入框、下拉框、侧边栏项圆角 |
 | 深色模式 | `color-scheme: dark` | — | 原生控件（下拉展开、滚动条）也是深色 |
 | 焦点 | `--focus` | 2px `--c-sea` | 键盘焦点 |
 
