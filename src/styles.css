@@ -1293,3 +1293,53 @@ html:not(:lang(en)) .menu{top:42%}
 .res-stats b{font-size:1.15em;color:var(--c-fg-2)}
 .res-offset .fl{display:none}
 .stage.reduce-fx .res-accbig.land,.stage.reduce-fx .res-accbig.land b,.stage.reduce-fx .res-accbig.land span{animation:none}
+
+/* ======================================================================
+   2026-11-30 P21 横带结算（先生：做成参考图那样的结算界面，可以额外画图；字体要真的有变化）
+   - 数字改用项目自绘的几何细线字形（src/digits.js，SVG 描边），不再是衬线 / 系统黑体
+   - 一条横贯画面的半透明暖炭灰带子：左命中率、菱形评级、中间分数、右最大连击；上方新纪录与个人最佳；
+     下方一条更窄的带子放 Pure / Far / Good / Lost（数字在上、名称在下），再下面一行统计
+   - 汐站在带子后面（带子半透明，像从她身前横过）
+   ====================================================================== */
+.dg{display:inline-block;height:1em;vertical-align:-.08em;overflow:visible}
+.screen[data-screen="result"] .res-main{position:absolute;left:0;right:0;top:37%;height:15%;margin:0;padding:0 4%;border:0;display:flex;align-items:center;justify-content:center;gap:3.4em;
+  background:linear-gradient(90deg,rgba(20,15,13,0),rgba(20,15,13,.74) 14%,rgba(20,15,13,.74) 86%,rgba(20,15,13,0));
+  box-shadow:inset 0 1px 0 rgba(255,235,210,.14),inset 0 -1px 0 rgba(255,235,210,.14)}
+.screen[data-screen="result"] .res-main[hidden],.res-best-row[hidden]{display:none}
+.rb-side{display:grid;gap:.35em;justify-items:center;min-width:9em}
+.rb-side small,.rb-score small{font-size:var(--fs-note);letter-spacing:.24em;color:var(--c-fg-3)}
+.rb-acc .res-accbig{font-size:2.3em;line-height:1;color:#fbf6ef;filter:none;text-shadow:none}
+.rb-combo b{font-size:2.3em;line-height:1;color:#fbf6ef;font-weight:400}
+.rb-score{display:grid;justify-items:center;gap:.25em}
+.screen[data-screen="result"] #resScore{display:block;font-size:5.4em;line-height:1;color:#fbf6ef;letter-spacing:0;padding:0;margin:0;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.4))}
+#resScore.land{animation:land .32s var(--spring),acc-glow-svg 1s var(--ease)}
+@keyframes acc-glow-svg{30%{filter:drop-shadow(0 0 .12em rgba(255,214,160,.8));color:#fff4e2}}
+/* 菱形评级：转 45° 的方框 + 内框，评级色淡填充 */
+.screen[data-screen="result"] .grade{width:1.55em;height:1.55em;font-size:4.4em;margin:0 .1em}
+.screen[data-screen="result"] .grade::before{inset:.08em;border:2px solid currentColor;border-radius:.06em;opacity:.75;transform:rotate(45deg);background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:0 0 .25em color-mix(in srgb,currentColor 35%,transparent)}
+.screen[data-screen="result"] .grade::after{inset:.2em;border:1px solid currentColor;border-radius:.04em;opacity:.3;transform:rotate(45deg)}
+/* 新纪录 / 个人最佳：带子正上方居中 */
+.res-best-row{position:absolute;left:0;right:0;top:31.5%;display:flex;justify-content:center;align-items:baseline;gap:1.6em}
+.res-best-row .res-badges{display:flex;gap:.8em;margin:0}
+.res-best-row .res-best{margin:0}
+.res-best-row .res-best b,.res-best-row .res-best em{font-family:var(--f-ui);font-style:normal}
+/* 判定：窄带子，四栏 */
+.screen[data-screen="result"] .res-judges{position:absolute;left:0;right:0;top:53.2%;width:auto;margin:0;padding:.7em 0 .6em;background:linear-gradient(90deg,rgba(20,15,13,0),rgba(20,15,13,.5) 22%,rgba(20,15,13,.5) 78%,rgba(20,15,13,0))}
+.res-judges .jrow{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:4.4em}
+.res-judges .jrow li{display:grid;justify-items:center;gap:.3em;min-width:3.6em}
+.res-judges .jrow b{font-size:1.75em;line-height:1;color:var(--c-fg)}
+.res-judges .jrow span{font-family:var(--f-ui);font-size:var(--fs-note);letter-spacing:.2em;color:var(--j)}
+.j-pure{--j:#f3ece2}.j-far{--j:var(--c-gold)}.j-good{--j:#c4a6ff}.j-lost{--j:#9aa6b4}
+/* 统计：一行小字，居中在判定下面 */
+.screen[data-screen="result"] .res-stats{position:absolute;left:0;right:0;top:62.5%;justify-content:center;margin:0}
+/* 失败：通关线移到左下（带子下面） */
+.screen[data-screen="result"] .res-need{position:absolute;left:0;top:63%;width:26em;margin:0}
+/* 汐的一句话：放到带子上方右侧，靠近她 */
+.screen[data-screen="result"] .res-voice{top:11%;left:52%}
+.stage.reduce-fx #resScore.land{animation:none}
+/* 带子里的内容居中在左边约 6 成的区域，右边留给汐（带子本身仍横贯全屏，从她身前半透明地经过） */
+.screen[data-screen="result"] .res-main{padding:0 36% 0 3%}
+.res-best-row,.screen[data-screen="result"] .res-judges,.screen[data-screen="result"] .res-stats{right:36%}
+.screen[data-screen="result"] .res-judges{background:linear-gradient(90deg,rgba(20,15,13,0),rgba(20,15,13,.5) 18%,rgba(20,15,13,.5) 82%,rgba(20,15,13,0))}
+.screen[data-screen="result"] .res-need{top:67%}
+.screen[data-screen="result"] .res-need{top:65%;width:44em}

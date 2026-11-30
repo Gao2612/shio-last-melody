@@ -26,6 +26,7 @@
   <script src="src/timing.js" defer></script>
   <script src="src/input.js" defer></script>
   <script src="src/audio.js" defer></script>
+  <script src="src/digits.js" defer></script>
   <script src="src/engine.js" defer></script>
   <script src="src/story.js" defer></script>
   <script src="src/app.js" defer></script>
@@ -126,23 +127,6 @@
         <h1 id="resTitle"></h1>
         <div class="res-mode" id="resMode"></div>
       </header>
-      <!-- 正常 / 失败：评级与得分 -->
-      <div class="res-main" id="resMain">
-        <div class="grade" id="resGrade" aria-label="评级"></div>
-        <div class="res-score">
-          <div class="res-accbig" id="resAccBig" aria-label="命中率"></div>
-          <div class="res-scoreline"><small>演奏得分</small><b id="resScore">0</b></div>
-          <div class="res-badges"><span class="res-acc" id="resAcc"></span><span class="chip fc" id="resFC" hidden></span><em class="chip new" id="resNew" hidden>新纪录</em></div>
-          <div class="res-best" id="resBest" hidden></div>
-        </div>
-      </div>
-      <div class="res-judges seq" id="resJudges"></div>
-      <div class="res-stats seq" id="resStats">
-        <div><small>最大连击</small><b id="resCombo">0</b></div>
-        <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
-        <div><small>重试</small><b id="resRetry">0</b></div>
-        <div class="res-offset"><small>平均偏移</small><b id="resOffset">—</b><span class="fl" id="resFL"></span></div>
-      </div>
       <!-- 失败：离通关线还差多少 -->
       <div class="res-need seq" id="resNeed" hidden><div class="need-bar"><i id="resNeedFill"></i><span class="need-line"></span></div><p id="resNeedText"></p><p class="tip" id="resTip"></p></div>
       <!-- 加速跳过：没有演奏，不留下得分 -->
@@ -155,6 +139,21 @@
         <div class="rp" id="resRoute"></div>
         <div class="res-actions" id="resActions"></div>
       </div>
+    </div>
+    <!-- P21（2026-11-30 先生：做成参考图那样的横带结算）：一条横贯画面的带子——左命中率、菱形评级、中间分数、右最大连击；
+         带子上方是新纪录 / 个人最佳，下方是判定与一行统计 -->
+    <div class="res-best-row seq" id="resBestRow"><span class="res-badges"><span class="res-acc" id="resAcc"></span><span class="chip fc" id="resFC" hidden></span><em class="chip new" id="resNew" hidden>新纪录</em></span><div class="res-best" id="resBest" hidden></div></div>
+    <div class="res-main" id="resMain">
+      <div class="rb-side rb-acc"><small>命中率</small><div class="res-accbig" id="resAccBig" aria-label="命中率"></div></div>
+      <div class="grade" id="resGrade" aria-label="评级"></div>
+      <div class="rb-score"><small>演奏得分</small><b id="resScore">0</b></div>
+      <div class="rb-side rb-combo"><small>最大连击</small><b id="resCombo">0</b></div>
+    </div>
+    <div class="res-judges seq" id="resJudges"></div>
+    <div class="res-stats seq" id="resStats">
+      <div><small>本关有效用时</small><b id="resTime">00:00</b></div>
+      <div><small>重试</small><b id="resRetry">0</b></div>
+      <div class="res-offset"><small>平均偏移</small><b id="resOffset">—</b><span class="fl" id="resFL"></span></div>
     </div>
     <div class="res-voice seq" id="resVoice"><b>汐</b><p id="resVoiceText"></p></div>
   </section>
