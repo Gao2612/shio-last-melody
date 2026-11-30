@@ -1260,3 +1260,5 @@ html:not(:lang(en)) .menu{top:42%}
 #resScore.land{animation:land .32s var(--spring),score-shine .9s var(--ease) .1s}
 @keyframes score-shine{from{background-position:100% 0}to{background-position:0 0}}   /* 尺寸 250%：位置 100% 时高光在左侧画外、0 时在右侧画外，整段都铺满文字 */
 .stage.reduce-fx .ph-score.bump,.stage.reduce-fx #resScore.land{animation:none}
+/* 结算页的汐（先生 11-30：右侧展示得太高）：整体下移并略缩小，头顶落在画面约 1/5 处 */
+.stage[data-screen="result"] .sprite{bottom:-20%;height:100%}

@@ -24,7 +24,8 @@ const ARC_W = 1.5;                // arc 坐标 → 世界坐标
 const WIN = { pure:.075, far:.145, good:.24 };
 const ZF = 10, CAM_H = 1.55, SKY = 1.0, LEAD = 1.6;
 const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];
-const NOTE_IVORY = '#f3ece2';   // 地面音符 / 长按 / 判定线光晕 / 按下的轨道（P17-N3）   // 天顶 / 地平线光 / 轨道边线 / 强调
+const NOTE_IVORY = '#f3ece2';
+const LANE_COLORS = ['#f4a58c', '#f2cf86', '#94d9bd', '#b7a6f0'];   // 四轨音块颜色（P18 multi）   // 地面音符 / 长按 / 判定线光晕 / 按下的轨道（P17-N3）   // 天顶 / 地平线光 / 轨道边线 / 强调
 /** 默认按键（可在设置中改键；值为 KeyboardEvent.key 的小写） */
 const DEFAULT_KEYS = Object.freeze({ lanes:['d', 'f', 'j', 'k'], sky:' ', arc:'a', arcLeft:'arrowleft', arcRight:'arrowright' });
 const KEY_NAMES = { ' ':'空格', arrowleft:'←', arrowright:'→', arrowup:'↑', arrowdown:'↓', shift:'Shift', control:'Ctrl', alt:'Alt', enter:'Enter', backspace:'Backspace', tab:'Tab' };
@@ -285,9 +286,11 @@ class RhythmEngine{
     const tb = tm.beatOf(t), tbEnd = tm.beatOf(t + ap), pulse = low ? 0 : Math.max(0, 1 - (((tb % 1) + 1) % 1) * 2.4) * (.4 + E * .6);
     const zOf = (time) => (time - t) / ap * ZF, glow = (col, b) => { if (!low){ c.shadowColor = col; c.shadowBlur = b; } }, noGlow = () => { c.shadowBlur = 0; };
     const timeOf = (n) => n.time ?? tm.timeOf(n.beat), endOf = (n) => n.endTime ?? tm.timeOf(n.endBeat ?? n.beat);
-    const ac = this.accent || th[3], NS = this.noteStyle || RhythmEngine.noteStyle || 'chapter';
+    const ac = this.accent || th[3], NS = this.noteStyle || RhythmEngine.noteStyle || 'multi';
     // 音块颜色（先生 11-30：象牙白太单调）。chapter：本章色 → 象牙白渐变；type：单押象牙白、长按本章色、双押暖金；lane：外侧两轨本章色、内侧两轨象牙白
-    const noteCol = (n) => NS === 'type' ? (n.double ? '#ffcf86' : n.type === 'hold' ? ac : NOTE_IVORY) : NS === 'lane' ? (n.lane === 0 || n.lane === 3 ? ac : NOTE_IVORY) : ac;
+    // multi（先生 11-30 定：音块颜色要多种多样）：四条轨道各一种柔和的颜色（珊瑚 / 杏黄 / 薄荷 / 薰衣草，避开只给加速用的玫红和天空音符的粉），
+    // 长按沿用本轨颜色，双押换成象牙白，提醒同时按
+    const noteCol = (n) => NS === 'multi' ? (n.double ? NOTE_IVORY : LANE_COLORS[n.lane] || NOTE_IVORY) : NS === 'type' ? (n.double ? '#ffcf86' : n.type === 'hold' ? ac : NOTE_IVORY) : NS === 'lane' ? (n.lane === 0 || n.lane === 3 ? ac : NOTE_IVORY) : ac;
 
     // 背景：夜空 → 地平线的光 → 海面
     c.clearRect(0, 0, W, H);
@@ -347,7 +350,7 @@ class RhythmEngine{
       const z = zOf(timeOf(n));
       if (n.type === 'tap'){
         const x = n.lane - 1.5, a = this.P(x - .44, 0, z + .55), b = this.P(x + .44, 0, z + .55), d = this.P(x + .44, 0, z), e = this.P(x - .44, 0, z);
-        const nc = noteCol(n); c.save(); glow(nc, 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], NS === 'chapter' ? [[0, rgba(nc, .95)], [.7, rgba(nc, .8)], [1, '#fffaf2']] : [[0, rgba(nc, .8)], [1, nc === NOTE_IVORY ? '#fffaf2' : rgba(nc, .55)]])); c.restore();
+        const nc = noteCol(n); c.save(); glow(nc, 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], NS === 'chapter' || NS === 'multi' ? [[0, rgba(nc, .95)], [.7, rgba(nc, .85)], [1, '#fffaf2']] : [[0, rgba(nc, .8)], [1, nc === NOTE_IVORY ? '#fffaf2' : rgba(nc, .55)]])); c.restore();
         this.line(e, d, '#ffffff', 1.5 + e[2] * 2);
       } else if (n.type === 'hold'){
         const x = n.lane - 1.5, z0 = n.started ? Math.max(0, z) : z, z1 = Math.min(ZF, zOf(endOf(n)));

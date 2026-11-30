@@ -68,8 +68,8 @@ const pct = () => Math.floor(run.currentStage / stages.length * 100);
 const daysLeft = (s) => Math.max(0, 121 - s.day);
 function hanNum(n){ const d = '零一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); if (n < 100) return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); const r = n % 100; return d[Math.floor(n / 100)] + '百' + (r === 0 ? '' : r < 10 ? '零' + d[r] : (r < 20 ? '一' : '') + hanNum(r)); }
 const playerName = () => (settings.playerName || '').trim() || '我';
-// 分数显示（先生 11-30：为什么固定七位、前面有个 0）：不再补前导 0，按千位分组（满分 1,000,000）；等宽数字，滚动时不跳
-const score7 = (n) => Math.max(0, Math.round(n)).toLocaleString('en-US');
+// 分数显示（先生 11-30：不要固定七位的前导 0，也不要千位逗号）：直接显示整数（满分 1000000）；等宽数字，滚动时不跳
+const score7 = (n) => String(Math.max(0, Math.round(n)));
 const gradeOf = (sc) => sc >= 950000 ? 'S' : sc >= 850000 ? 'A' : sc >= 700000 ? 'B' : 'C';   // 仅展示
 const stageOutfit = (i) => { const ev = [...stages[i].story].reverse().find(e => e.t === 'char' && e.outfit); return ev ? ev.outfit : 'casual'; };
 const known = (i) => i <= Math.min(progress.maxStage, stages.length - 1);           // 标题与封面是否已经可以公开
@@ -660,7 +660,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   // 与之前的个人最佳比较（首次记录、失败、跳过时不显示）
   const pbEl = $('resBest'), showPb = !skipped && !fail && newBest !== undefined && prevBest != null;
   pbEl.hidden = !showPb;
-  if (showPb){ const d = sc - prevBest; pbEl.innerHTML = `<span>${esc(t('个人最佳'))}</span><b>${score7(Math.max(sc, prevBest))}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toLocaleString('en-US')}</em>`; }
+  if (showPb){ const d = sc - prevBest; pbEl.innerHTML = `<span>${esc(t('个人最佳'))}</span><b>${score7(Math.max(sc, prevBest))}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}</em>`; }
   const fc = $('resFC'); fc.hidden = fail || !result.fullCombo; fc.textContent = sc >= 1000000 ? 'ALL PURE' : 'FULL COMBO'; fc.classList.toggle('ap', sc >= 1000000);
   const c = result.counts || { pure:0, far:0, good:0, lost:0 }, total = Math.max(1, result.total || 1);
   $('resJudges').innerHTML = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]]
