@@ -103,6 +103,9 @@ class RhythmEngine{
     if (this.active) this.stop();
     this.stage = stage; this.accelerated = accelerated; this.onUpdate = onUpdate; this.onComplete = onComplete;
     this.theme = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
+    // 专用演奏远景（docs/art-briefs/PLAY_BACKGROUNDS.md）：有图就画图，图没到 / 读不出来时照旧用程序画的夜空与城市剪影
+    this.bgImg = null; this._bg = null;
+    if (opts.bg && typeof root.Image === 'function'){ const im = new root.Image(); im.onload = () => { if (this.stage === stage){ this.bgImg = im; this._bg = null; } }; im.src = opts.bg; }
     const tm = this.tm = T.TimingMap.of(stage);
     this.beatSec = tm.spbAt(0); this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = tm.timeOf(stage.beats) + 1;
     this.chart = chart.map((n, i) => ({ ...n, id:i, status:'pending', started:false, acc:0, time:tm.timeOf(n.beat), endTime:tm.timeOf(n.endBeat ?? n.beat) }));
@@ -242,14 +245,21 @@ class RhythmEngine{
   poly(pts, fill, stroke, lw){ const c = this.ctx; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } if (stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } }
   line(a, b, stroke, lw){ const c = this.ctx; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
   staticBg(W, H, th, hy){
-    const dpr = Math.min(root.devicePixelRatio || 1, 2), key = `${W}x${H}@${dpr}|${th.join(',')}`;
+    const dpr = Math.min(root.devicePixelRatio || 1, 2), im = this.bgImg, key = `${W}x${H}@${dpr}|${th.join(',')}|${im ? im.src : ''}`;
     if (this._bg && this._bg.key === key) return this._bg.cv;
     const make = (w, h) => typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : (root.document && root.document.createElement ? Object.assign(root.document.createElement('canvas'), { width:w, height:h }) : null);
     const cv = make(Math.round(W * dpr), Math.round(H * dpr)), g = cv && cv.getContext && cv.getContext('2d'); if (!g || !g.createLinearGradient) return null;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const lin = (x0, y0, x1, y1, st) => { const gr = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
-    g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
-    g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
+    if (im && im.naturalWidth){
+      // 远景图按「铺满」画（地平线在图的 30% 高度，和轨道的消失点对齐）；地平线以下逐渐压暗，保证音符和判定线清楚
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      g.drawImage(im, (W - w) / 2, hy - h * .3, w, h);
+      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.22)'], [hy / H * .85, 'rgba(6,6,14,.1)'], [hy / H, rgba(th[1], .2)], [hy / H + .05, 'rgba(5,5,12,.62)'], [hy / H + .25, 'rgba(4,4,10,.84)'], [1, 'rgba(4,4,10,.94)']]); g.fillRect(0, 0, W, H);
+    } else {
+      g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
+      g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
+    }
     this._bg = { key, cv }; return cv;
   }
   lin(x0, y0, x1, y1, stops){ const g = this.ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
@@ -273,8 +283,8 @@ class RhythmEngine{
       c.fillStyle = this.lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); c.fillRect(0, hy, W, H - hy);
     }
     if (!low){
-      for (const [sx, sy, r, ph] of this.stars){ c.fillStyle = `rgba(255,255,255,${(.35 + .45 * Math.sin(t * 1.7 + ph)).toFixed(2)})`; c.fillRect(sx * W, sy * H, r, r); }
-      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], .06 + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
+      if (!this.bgImg) for (const [sx, sy, r, ph] of this.stars){ c.fillStyle = `rgba(255,255,255,${(.35 + .45 * Math.sin(t * 1.7 + ph)).toFixed(2)})`; c.fillRect(sx * W, sy * H, r, r); }
+      c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], (this.bgImg ? .03 : .06) + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
       // 高潮段的光带：只在强度 > 0.55 的乐段出现，随拍子缓慢起伏（参考 B 的霓虹只限强调场景）
       if (E > .55){
         const k = (E - .55) / .45;
@@ -285,9 +295,11 @@ class RhythmEngine{
         }
       }
     }
+    if (!this.bgImg){   // 方块城市剪影只是没有远景图时的占位
     c.fillStyle = 'rgba(6,8,24,.92)';
     for (const [x, w, h] of this.city) c.fillRect(x * W, hy - h * H, w * W + 1, h * H + 1);
     if (!low){ c.fillStyle = rgba(th[3], .5); for (const [x, w, h, k] of this.city) if (k > .45) c.fillRect((x + w * .3) * W, hy - h * H * (.3 + k * .5), 2, 2); }
+    }
 
     // 路灯与拱门：只负责速度感，低演出模式不绘制
     if (!low){

@@ -351,6 +351,8 @@ $('choices').addEventListener('keydown', e => {
 /** 章节卡：本章第一个场景虚化压暗做底图，竖排标题放在深色玻璃竖条里，标题逐字浮现（REDESIGN C1 / C2） */
 //  专门画的背景 assets/chapter/card_{id}.webp 与标题美术字 title_{id}.png 到位后自动使用（要求见 docs/art-briefs/CHAPTER_CARDS.md）；
 //  美术字只有简体（繁体另有 title_{id}.zh-TW.png 时才用），其他语言用字体
+// 演奏远景：每章一张，插曲用所属章节那张（docs/art-briefs/PLAY_BACKGROUNDS.md）；没有图时返回 null，引擎照旧画程序背景
+const playBgPath = st => { const id = st.interlude ? st.stage : st.id, p = `assets/stage/play_${id}.webp`; return A.has(p) ? p : null; };
 function chapterCard(id, chapter, title, day, scene){
   const card = $('chapterCard'), lang = I18N.lang, bg = A.has(`assets/chapter/card_${id}.webp`) ? `assets/chapter/card_${id}.webp` : null;
   const art = lang === 'zh-CN' ? `assets/chapter/title_${id}.png` : lang === 'zh-TW' ? `assets/chapter/title_${id}.zh-TW.png` : '';
@@ -547,7 +549,7 @@ function startPlay(p){
       $('phProgress').style.width = `${u.progress * 100}%`;
       $('phRemain').textContent = `−${fmt(u.remain * 1000)}`;
       const cnt = $('phCount'), ct = u.countdown > .05 ? 'Ready' : ''; if (cnt.textContent !== ct) cnt.textContent = ct;
-    }, onPlayComplete).catch(err => {
+    }, onPlayComplete, { bg:playBgPath(st) }).catch(err => {
       engine.stop(); openSelect(p.mode, p.index);
       modal({ title:'无法开始演奏', body:`<p>${esc(err && err.message || err)}</p>`, actions:[{ text:'知道了', kind:'primary', action:closeModal }] });
     });
