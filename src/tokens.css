@@ -27,7 +27,7 @@
   --veil:rgba(9,13,22,.9);
   /* 系统页（章节、排行榜、档案、设置）的背景：2026-11-30 改为淡透明，让场景透出来（以前 --veil 90% + 12px 模糊，几乎是纯深色）。
      上沿和左上角（标题、侧栏）稍深，保证标题和导航可读；内容仍在玻璃面板里 */
-  --sys-veil:linear-gradient(90deg,rgba(9,13,22,.55) 0%,rgba(9,13,22,.2) 22%,rgba(9,13,22,0) 34%,rgba(9,13,22,0) 64%,rgba(9,13,22,.32) 78%,rgba(9,13,22,.5) 100%),linear-gradient(180deg,rgba(9,13,22,.7) 0%,rgba(9,13,22,.5) 26%,rgba(9,13,22,.52) 70%,rgba(9,13,22,.64) 100%);   /* 左（侧栏）右（设置的右栏）两边再深一点，中间的场景最清楚 */
+  --sys-veil:linear-gradient(90deg,rgba(20,15,13,.55) 0%,rgba(20,15,13,.2) 22%,rgba(20,15,13,0) 34%,rgba(20,15,13,0) 64%,rgba(20,15,13,.32) 78%,rgba(20,15,13,.5) 100%),linear-gradient(180deg,rgba(20,15,13,.7) 0%,rgba(20,15,13,.5) 26%,rgba(20,15,13,.52) 70%,rgba(20,15,13,.64) 100%);   /* 左（侧栏）右（设置的右栏）两边再深一点，中间的场景最清楚 */
   --sys-blur:blur(4px) saturate(.95);
   --window:linear-gradient(180deg,rgba(14,21,32,.84),rgba(9,14,23,.93));
   /* 字体：标题与台词用衬线，界面用黑体，数字与西文用西文衬线 */
@@ -46,13 +46,16 @@
   --t-fast:.15s; --t-mid:.4s; --t-slow:1.2s;
   /* 层级 */
   --z-scene:0; --z-screen:3; --z-hud:4; --z-card:6; --z-modal:20; --z-toast:30;
-  /* 深色玻璃（V0.9，2026-11-29 先生要求；整页、弹层、提示条、章节卡用） */
-  --glass-bg:linear-gradient(180deg,rgba(26,32,48,.56),rgba(12,16,27,.66));
-  --glass-blur:blur(1.1em) saturate(1.25);
-  --glass-line:rgba(255,255,255,.09);   /* 1 px 描边 */
-  --glass-hi:rgba(255,255,255,.15);     /* 上沿高光 */
-  --glass-shadow:0 1.4em 3.4em rgba(0,0,0,.38);
-  --r-glass:.9em; --r-ctl:.5em;
+  /* 系统面板（2026-11-30 先生选 P15 的 L3，替换 V0.9 的蓝色毛玻璃）：暖炭灰 55% + 很轻的 2px 虚化 + 细颗粒；不是磨砂玻璃，虚化只为让字更稳。
+     整页、弹层、提示条都用这一套；变量名沿用 --glass-* 以免到处改名 */
+  --glass-bg:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.2px) 0 0/4px 4px,rgba(31,26,23,.55);
+  --glass-solid:rgba(28,23,20,.9);       /* 低演出模式（不虚化）时的底色 */
+  --glass-blur:blur(2px);
+  --glass-line:rgba(255,235,210,.12);   /* 1 px 描边 */
+  --glass-hi:rgba(255,235,210,.06);     /* 上沿高光（很淡） */
+  --glass-shadow:0 .8em 2em rgba(0,0,0,.25);
+  --r-glass:.35em; --r-ctl:.3em;
+  --c-ui:#e0a35c;           /* 系统界面的强调色（暖琥珀）：滑条、选中项、数值；系统页不再用海蓝 */
   /* 焦点 */
   --focus:2px solid var(--c-sea);
 }
