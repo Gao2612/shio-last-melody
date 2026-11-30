@@ -1083,3 +1083,14 @@ html:not(:lang(en)) .menu{gap:.28em}
 .ch-actions .btn:not(.primary){--bloom:0}
 /* 审查 R11：排行榜两组筛选之间加一条竖分隔，看得出是两个维度 */
 .rank-tools #rankMode{padding-left:1.6em;box-shadow:inset 1px 0 0 var(--c-line)}
+/* 计划 S14：提示条三种语义——普通（本章色光点）、完成（海色）、出了问题（橙红，停留更久）；只有光点颜色不同，不靠大面积颜色 */
+.toast[data-kind="ok"]::before{background:var(--c-sea);box-shadow:0 0 .6em var(--c-sea)}
+.toast[data-kind="warn"]::before{background:var(--c-danger);box-shadow:0 0 .6em var(--c-danger)}
+.toast[data-kind="warn"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-danger) 40%,transparent),inset 0 1px 0 var(--glass-hi),var(--glass-shadow)}
+/* 计划 S3：对白栏宽度上限 = 16:9 时的宽度（68% × 16:9 区域），超宽屏上不再拉成一行 1700 px；名字、分隔线、正文同一条左边线 */
+.dialog{--dlg-x:max(16%,calc(50% - var(--u) * 32.7))}
+.dialog::after,.dlg-head{left:var(--dlg-x)}
+.dialog::after{right:var(--dlg-x)}
+.dlg-text{left:var(--dlg-x);right:var(--dlg-x)}
+.dlg-next{right:var(--dlg-x)}
+.stage.seq-skip .play-seq *,.stage.seq-skip .play-seq *::after{animation:none!important}   /* 计划 S9：按键跳过结算演出 */

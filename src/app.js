@@ -20,7 +20,7 @@ const hear = key => { if (key && !heard.has(key)){ heard.add(key); S.saveHeard(h
 const I18N = window.ShioI18n, t = I18N.t;
 I18N.use(I18N.pick(settings.lang));   // 之后定义的常量与渲染都使用这个语言；切换语言时重新载入页面
 let storageWarned = false;
-function save(){ if (!S.saveRun(run, fastLog, rank) && !storageWarned){ storageWarned = true; toast('无法写入存档：浏览器禁止了本地存储，进度不会被保存'); } checkAchievements(); }
+function save(){ if (!S.saveRun(run, fastLog, rank) && !storageWarned){ storageWarned = true; toast('无法写入存档：浏览器禁止了本地存储，进度不会被保存', 'warn'); } checkAchievements(); }
 // ---------- 成就（由存档状态推导；只读，不影响周目与结局） ----------
 // 成就横幅：右下角滑入，一次一个（多个时排队）
 const achvQueue = []; let achvBusy = false;
@@ -29,6 +29,8 @@ function popAchievements(list){ achvQueue.push(...list); if (!achvBusy) nextAchi
 function nextAchievement(){
   // 结局页的 CG 与片尾滚动期间先不弹：横幅会压在结局 CG 上、打断片尾；滚完（或跳过）再依次弹出
   const st = $('stage'); if (achvQueue.length && st.dataset.screen === 'ending' && !st.classList.contains('roll-done')){ achvBusy = true; setTimeout(nextAchievement, 800); return; }
+  // 演奏中先不弹（计划 S14）：横幅会分散对音符的注意，等这一首结束再弹
+  if (achvQueue.length && st.dataset.screen === 'play'){ achvBusy = true; setTimeout(nextAchievement, 800); return; }
   const a = achvQueue.shift(), el = $('achvPop');
   if (!a){ achvBusy = false; return; }
   achvBusy = true;
@@ -73,7 +75,8 @@ const known = (i) => i <= Math.min(progress.maxStage, stages.length - 1);       
 const freePlayable = (i) => known(i);
 const chartOf = (i, diff) => D.chartFor(i, diff);   // 官方谱面来自 assets/charts.js（谱面编辑器 → tools/build-charts.cjs）
 let toastTimer = 0;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+/** 提示条（计划 S14）：kind = 'info'（默认，本章色光点）/ 'ok'（完成，海色）/ 'warn'（出了问题，橙红 + 稍长停留） */
+function toast(msg, kind = 'info'){ const t = $('toast'); t.textContent = msg; t.dataset.kind = kind; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), kind === 'warn' ? 4200 : 2600); }
 function applySettings(){ stageEl.classList.toggle('reduce-fx', !!settings.reduceEffects); stageEl.style.setProperty('--text-scale', settings.textScale || 1);
   // 低演出模式：静态立绘
   if (window.ShioMotion && window.ShioMotion.enabled !== !settings.reduceEffects){ window.ShioMotion.enabled = !settings.reduceEffects; if (fx.spec) A.renderSprite($('sprite'), fx.spec); }
@@ -691,7 +694,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   else if (run.completed) primary = mk('继续', 'primary', showEnding);
   else { primary = mk('继续故事', 'primary', () => startStory(run.currentStage)); mk('回到标题', 'text', renderTitle); }
   // 顺序演出：评级 → 分数滚动 → 判定 → 统计 → 进度 → 操作
-  root.classList.remove('play-seq'); void root.offsetWidth; root.classList.add('play-seq');
+  root.classList.remove('play-seq'); $('stage').classList.remove('seq-skip'); void root.offsetWidth; root.classList.add('play-seq');
   show('result');
   const scoreEl = $('resScore');
   if (skipped) scoreEl.textContent = '—';
@@ -702,14 +705,25 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
     rollNum($('resCombo'), result.maxCombo || 0, 1300, 500, String);
   }
   if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 500);
-  setTimeout(() => primary.focus(), low ? 60 : 1900);
+  resSeq = { done:false, primary }; resSeq.timer = setTimeout(() => finishResultSeq(false), low ? 60 : 1900);
 }
+// 计划 S9：结算的顺序演出可以跳过——演出中第一次按 Enter / 空格 / 点击，所有数字直接到位、按钮出现并获得焦点（第二次才执行按钮）
+let resSeq = { done:true };
+function finishResultSeq(skip = true){
+  if (resSeq.done) return; resSeq.done = true; clearTimeout(resSeq.timer);
+  if (!skip){ if (screen === 'result') resSeq.primary?.focus(); return; }   // 自然播完：只给焦点
+  $('stage').classList.add('seq-skip'); rollSkip = true;
+  requestAnimationFrame(() => { rollSkip = false; if (screen === 'result') resSeq.primary?.focus(); });
+}
+document.addEventListener('keydown', e => { if (screen === 'result' && !resSeq.done && ['Enter', ' ', 'Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); finishResultSeq(); } }, true);
+$('stage').addEventListener('pointerdown', e => { if (screen === 'result' && !resSeq.done){ e.preventDefault(); finishResultSeq(); } }, true);
+let rollSkip = false;
 
 /** 数字从 0 滚到目标值（先快后慢），结束时可以回调；离开结算画面后停止 */
 function rollNum(el, to, delayMs, durMs, fmt, onLand){
   const t0 = performance.now() + delayMs; el.textContent = fmt(0);
   (function step(){
-    const k = Math.max(0, Math.min(1, (performance.now() - t0) / durMs));
+    const k = rollSkip ? 1 : Math.max(0, Math.min(1, (performance.now() - t0) / durMs));
     el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
     if (k < 1 && screen === 'result') requestAnimationFrame(step); else { el.textContent = fmt(to); if (k >= 1) onLand?.(); }
   })();
@@ -926,7 +940,7 @@ function playRoom(key){
   if (roomNow === key){ roomNow = null; Au.room(null); Au.bgm(null); }   // 再点一下：停止
   else {
     roomNow = key; Au.preview(null);
-    if (m.kind === 'bgm'){ Au.room(null); Au.bgm(m.id); } else { Au.bgm(null); if (!Au.room(m.id)) toast('这首插曲的正式乐曲还没有收录'); }
+    if (m.kind === 'bgm'){ Au.room(null); Au.bgm(m.id); } else { Au.bgm(null); if (!Au.room(m.id)) toast('这首插曲的正式乐曲还没有收录', 'warn'); }
   }
   const sec = document.querySelector('.music-room'); if (sec) sec.innerHTML = `<h3>${esc(t('音乐'))} <small>${MUSIC.filter(x => heard.has(x.key)).length} / ${MUSIC.length}</small></h3>${musicRows()}`;
   document.querySelector('.side-nav [data-arc="music"]')?.classList.toggle('playing', !!roomNow);   // 计划 S12：切到别的分类时也看得出正在试听
@@ -973,14 +987,14 @@ function renderKeybinds(){
     row.innerHTML = `<span>${label}</span>`; row.append(b); box.append(row);
   }
   const r = document.createElement('button'); r.type = 'button'; r.className = 'btn text kb-reset'; r.textContent = '恢复默认按键';
-  r.onclick = () => { settings.keys = null; keyWait = null; S.saveSettings(settings); renderKeybinds(); toast('已恢复默认按键'); }; box.append(r);
+  r.onclick = () => { settings.keys = null; keyWait = null; S.saveSettings(settings); renderKeybinds(); toast('已恢复默认按键', 'ok'); }; box.append(r);
 }
 window.addEventListener('keydown', e => {
   if (!keyWait || screen !== 'settings') return;
   e.preventDefault(); e.stopImmediatePropagation();
   const k = e.key.toLowerCase();
   if (k === 'escape'){ keyWait = null; renderKeybinds(); return; }
-  if (RESERVED_KEYS.includes(k)){ toast(`${window.RhythmEngine.keyName(k)} 是保留键`); return; }
+  if (RESERVED_KEYS.includes(k)){ toast(`${window.RhythmEngine.keyName(k)} 是保留键`, 'warn'); return; }
   const K = curKeys(), old = keyOf(K, keyWait), other = KEY_ACTIONS.map(a => a[0]).find(a => a !== keyWait && keyOf(K, a) === k);
   setKeyOf(K, keyWait, k); if (other) setKeyOf(K, other, old);   // 冲突时互换
   settings.keys = K; S.saveSettings(settings); Au.sfx('ok'); keyWait = null; renderKeybinds();
@@ -1016,7 +1030,7 @@ $('settingsForm').addEventListener('input', e => {
 
 /** 延迟校准：跟着节拍按空格，取平均偏差写入「判定偏移」。 */
 function calibrate(){
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ toast('这个浏览器不支持音频校准'); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC){ toast('这个浏览器不支持音频校准', 'warn'); return; }
   const ctx = new AC(), beat = .6, N = 12, lat = ctx.outputLatency || ctx.baseLatency || 0, taps = [];
   const body = document.createElement('div'); body.innerHTML = '<p>听到节拍后，跟着每一下按 <kbd>空格</kbd>（或任意演奏键）。前四下用来适应，不计入结果。</p><p class="calib" id="calibState">准备……</p>';
   let t0 = 0, done = false;
@@ -1031,7 +1045,7 @@ function calibrate(){
       if (done) return; finish();
       if (taps.length < 4){ modal({ title:'延迟校准', body:'<p>按键次数太少，没有得到结果。</p>', actions:[{ text:'关闭', kind:'primary', action:closeModal }] }); return; }
       const mean = taps.reduce((a, b) => a + b, 0) / taps.length, ms = Math.max(-150, Math.min(150, Math.round(mean * 1000 / 5) * 5));
-      modal({ title:'延迟校准', body:`<p>${t(ms >= 0 ? '你的按键平均比节拍晚 <strong>{ms} ms</strong>。' : '你的按键平均比节拍早 <strong>{ms} ms</strong>。', { ms:Math.abs(ms) })}</p><p>${t('要把「判定偏移」设为 {ms} ms 吗？', { ms:`${ms > 0 ? '+' : ''}${ms}` })}</p>`, actions:[{ text:'不用了', action:closeModal }, { text:'应用', kind:'primary', action:() => { settings.offsetMs = ms; S.saveSettings(settings); renderSettings(); closeModal(); toast('判定偏移已更新'); } }] });
+      modal({ title:'延迟校准', body:`<p>${t(ms >= 0 ? '你的按键平均比节拍晚 <strong>{ms} ms</strong>。' : '你的按键平均比节拍早 <strong>{ms} ms</strong>。', { ms:Math.abs(ms) })}</p><p>${t('要把「判定偏移」设为 {ms} ms 吗？', { ms:`${ms > 0 ? '+' : ''}${ms}` })}</p>`, actions:[{ text:'不用了', action:closeModal }, { text:'应用', kind:'primary', action:() => { settings.offsetMs = ms; S.saveSettings(settings); renderSettings(); closeModal(); toast('判定偏移已更新', 'ok'); } }] });
     }, (.8 + N * beat + .4) * 1000);
   });
 }
@@ -1064,7 +1078,7 @@ $('btnEditor').hidden = (!!DESK && !DESK.openEditor) || ANDROID;   // 发行版�
 if (DESK){
   $('optFullscreen').closest('label').hidden = false;
   $('optFullscreen').onchange = e => { DESK.setFullscreen(e.target.checked); };
-  DESK.onChartsUpdated?.(() => toast('谱面已更新：之后开始的演奏会使用新谱面（时间轴改动需重启游戏）'));
+  DESK.onChartsUpdated?.(() => toast('谱面已更新：之后开始的演奏会使用新谱面（时间轴改动需重启游戏）', 'ok'));
 }
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
 $('rankKind').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v){ rankState.kind = v; renderRank(); } };
@@ -1119,7 +1133,7 @@ if (ANDROID) window.shioBack = () => {
 };
 
 // ---------- 启动 ----------
-window.addEventListener('error', e => { console.error(e.error || e.message); DESK?.log?.('error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}\n${e.error && e.error.stack || ''}`); toast('发生了一个错误。进度已自动保存，可以回到标题后继续。'); });
+window.addEventListener('error', e => { console.error(e.error || e.message); DESK?.log?.('error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}\n${e.error && e.error.stack || ''}`); toast('发生了一个错误。进度已自动保存，可以回到标题后继续。', 'warn'); });
 window.addEventListener('unhandledrejection', e => { console.error(e.reason); DESK?.log?.('rejection', String(e.reason && e.reason.stack || e.reason)); });
 window.addEventListener('beforeunload', () => { if (screen === 'play' && engine.active && play?.mode === 'story'){ R.addAttemptTime(run, engine.abort()); save(); } });
 applySettings(); bumpProgress(); save(); checkAchievements(true);
