@@ -38,9 +38,9 @@
 
 ![明星长裙 · 颁奖礼后台](07-star-gown-cg.webp)
 
-## 机车汐
+## 机车汐 · 海崖观景台
 
-![机车汐](08-motorcycle-cg.webp)
+![机车汐 · 海崖观景台](08-motorcycle-cg.webp)
 
 ## 电竞汐
 
@@ -58,14 +58,26 @@
 
 ![写作业汐](12-homework-cg.webp)
 
-## 上课汐
+## 上课汐 · 校服
 
-![上课汐](13-class-cg.webp)
+![上课汐 · 校服](13-class-cg.webp)
 
 ## 睡觉汐
 
 ![睡觉汐](14-sleep-cg.webp)
 
-## 课桌睡觉汐
+## 课桌睡觉汐 · 校服
 
-![课桌睡觉汐](15-desk-nap-cg.webp)
+![课桌睡觉汐 · 校服](15-desk-nap-cg.webp)
+
+## 骑行汐 · 正面
+
+![骑行汐 · 正面](16-motorcycle-front-cg.webp)
+
+## 骑行汐 · 侧面
+
+![骑行汐 · 侧面](17-motorcycle-side-cg.webp)
+
+## 骑行汐 · 背影
+
+![骑行汐 · 背影](18-motorcycle-rear-cg.webp)
