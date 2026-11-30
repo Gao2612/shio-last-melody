@@ -654,7 +654,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   $('resMode').innerHTML = skipped ? '<span class="accel">加速，跳过了演奏</span>' : accel ? `${dBadge}<span class="accel">加速，不设成绩要求</span>` : fail ? `${dBadge}<span>未通关</span>` : `${dBadge}<span>完整演奏</span>`;
   // 评级与得分（跳过演奏时整块隐藏）
   $('resMain').hidden = skipped; $('resJudges').hidden = skipped; $('resStats').hidden = skipped || fail; $('resSkip').hidden = !skipped;
-  const g = $('resGrade'); g.textContent = grade; g.dataset.g = grade;
+  const g = $('resGrade'), gShown = fail ? 'F' : grade; g.textContent = gShown; g.dataset.g = gShown;   // 失败显示灰蓝色的 F（先生 11-30），跳过不显示评级
   $('resNew').hidden = !newBest; $('resNew').textContent = newBest === 'first' ? '首次记录' : '新纪录';
   $('resAcc').textContent = '';   // P19-V2：命中率改成页面的主角（resAccBig），这里不再重复
   const acc10 = Math.round((result.accuracy || 0) * 1000);   // 命中率（千分之一，显示一位小数）

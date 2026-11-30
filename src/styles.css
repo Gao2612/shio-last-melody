@@ -1407,3 +1407,7 @@ html:lang(en) .res .lbl{letter-spacing:.12em}   /* 英文标签和数字的视�
 .screen[data-screen="result"] .res-voice::before{inset:-2.6em -3em;filter:saturate(.9);opacity:1;background:radial-gradient(closest-side,rgba(18,13,11,.7) 0%,rgba(18,13,11,.5) 50%,rgba(18,13,11,0) 100%)}
 .screen[data-screen="result"] .res-voice b{font-size:1.05em}
 .screen[data-screen="result"][data-mood="fail"] .res-foot{margin-top:2.2em}
+/* 失败的评级「F」（先生 11-30）：低饱和灰蓝，与失败分数同色调；没有外发光，不盖章，只淡入（淡入规则见上方 data-mood="fail"） */
+.grade[data-g="F"]{--g:#9aa8b6;text-shadow:none}
+.screen[data-screen="result"] .grade[data-g="F"]::before{box-shadow:none;opacity:.5}
+.screen[data-screen="result"] .grade[data-g="F"]::after{opacity:.2}
