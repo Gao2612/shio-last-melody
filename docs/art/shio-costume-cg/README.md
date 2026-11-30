@@ -37,3 +37,35 @@
 ## 明星长裙 · 颁奖礼后台
 
 ![明星长裙 · 颁奖礼后台](07-star-gown-cg.webp)
+
+## 机车汐
+
+![机车汐](08-motorcycle-cg.webp)
+
+## 电竞汐
+
+![电竞汐](09-esports-cg.webp)
+
+## 羽毛球汐
+
+![羽毛球汐](10-badminton-cg.webp)
+
+## 贪吃汐
+
+![贪吃汐](11-snack-cg.webp)
+
+## 写作业汐
+
+![写作业汐](12-homework-cg.webp)
+
+## 上课汐
+
+![上课汐](13-class-cg.webp)
+
+## 睡觉汐
+
+![睡觉汐](14-sleep-cg.webp)
+
+## 课桌睡觉汐
+
+![课桌睡觉汐](15-desk-nap-cg.webp)
