@@ -218,3 +218,13 @@
 - **F2 中等字重、两位小数、上方小标签**（近 Phigros）：「ACCURACY」小标签 + `96.80%`。
 - **F3 无衬线 + 暖金渐变**（近 DJMAX）：字形同 F1，颜色从暖白到琥珀的竖向渐变，加很淡的外发光。
 选定后，结算页其它数字（判定图例、统计、个人最佳）和演奏中的分数一起换成同一套，保证全页统一。
+
+## P22 数字字体（待先生选，2026-11-30）
+
+先生：横带方向对了，但自绘数字还是难看，去 GitHub 和成品游戏里找好的方案。
+- 成品游戏：Arcaea 结算分数用 Geo Sans Light（细几何无衬线，wikiwiki.jp 的 Arcaea 小资料页），Project Sekai 的分数字体在字体识别论坛上被认出是 Artico（商用字体）。这两款都不能直接用（授权不明 / 商用），所以从 GitHub 上的开源字体里找同类：Google Fonts / Fontsource（github.com/fontsource）上的 OFL-1.1 字体，可以免费内嵌进商用游戏，只需在 `assets/LICENSES.md` 登记并附许可证（和现在的 Noto 字体一样）。
+- 六款候选的字样对照 `proposals-2026-11-30/number_font_specimen.jpg`（Exo 2、Saira、Rajdhani、Quicksand、Josefin Sans、Jost，各两三种字重）；挑出三款放进横带结算 `proposals-2026-11-30/number_font_options.jpg`：
+  - **A Exo 2 细（300）**：几何、微微有科技感，最接近 Arcaea 的细大字。
+  - **B Saira 细（300）**：字面更宽、更方正，干净利落。
+  - **C Quicksand 中（500）**：圆头圆角，柔和亲切，和故事的气质最近。
+- 选定后：只内嵌拉丁字符子集（约 20–40 KB），用于结算页、演奏 HUD、选曲最高分等所有大号数字；自绘 SVG 字形撤掉。

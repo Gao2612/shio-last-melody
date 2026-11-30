@@ -1343,3 +1343,13 @@ html:not(:lang(en)) .menu{top:42%}
 .screen[data-screen="result"] .res-judges{background:linear-gradient(90deg,rgba(20,15,13,0),rgba(20,15,13,.5) 18%,rgba(20,15,13,.5) 82%,rgba(20,15,13,0))}
 .screen[data-screen="result"] .res-need{top:67%}
 .screen[data-screen="result"] .res-need{top:65%;width:44em}
+/* P21 细化：带子上下沿各一条本章色细线（两端淡出）；评级菱形入场时从斜着转正、轻轻放大；判定之间一条细竖线 */
+.screen[data-screen="result"] .res-main::before,.screen[data-screen="result"] .res-main::after{content:"";position:absolute;left:0;right:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tint) 85%,transparent) 18%,color-mix(in srgb,var(--tint) 85%,transparent) 64%,transparent)}
+.screen[data-screen="result"] .res-main::before{top:-1px}.screen[data-screen="result"] .res-main::after{bottom:-1px;opacity:.55}
+.play-seq .screen[data-screen="result"] .grade::before,.screen[data-screen="result"].play-seq .grade::before{animation:grade-spin .6s var(--spring) both .45s}
+.play-seq .grade::before{animation:grade-spin .6s var(--spring) both .45s}
+@keyframes grade-spin{from{transform:rotate(-45deg) scale(.6);opacity:0}to{transform:rotate(45deg) scale(1);opacity:.75}}
+.res-judges .jrow li+li{position:relative}
+.res-judges .jrow li+li::before{content:"";position:absolute;left:-2.2em;top:.2em;bottom:.2em;width:1px;background:rgba(255,235,210,.14)}
+.stage.reduce-fx .grade::before{animation:none}
