@@ -121,3 +121,15 @@
 ## 室内瑜伽汐 · 后上方视角
 
 ![室内瑜伽汐 · 后上方视角](28-yoga-rear-stretch-cg.webp)
+
+## 瑜伽汐 · 斜后方近景
+
+![瑜伽汐 · 斜后方近景](29-yoga-close-cg.webp)
+
+## 瑜伽汐 · 正后方近景
+
+![瑜伽汐 · 正后方近景](30-yoga-rear-close-cg.webp)
+
+## 足球汐
+
+![足球汐](31-soccer-cg.webp)
