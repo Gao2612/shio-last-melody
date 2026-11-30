@@ -895,7 +895,18 @@ function renderArchive(){
   const achDate = ms => `<time data-no-i18n>${esc(new Date(ms).toLocaleDateString(I18N.lang, { year:'numeric', month:'short', day:'numeric' }))}</time>`;
   const achRows = ACH.LIST.map(a => { const on = achv.includes(a.id); return `<li class="${on ? 'on' : ''}"><b>${on || !a.hidden ? esc(a.name) : '？？？'}</b><span>${on || !a.hidden ? esc(a.desc) : '隐藏成就'}</span>${on && achvAt[a.id] ? achDate(achvAt[a.id]) : ''}</li>`; }).join('');
   const achPct = Math.round(100 * achv.filter(id => ACH.IDS.includes(id)).length / ACH.LIST.length);
-  const replays = stages.map((s, i) => i < Math.max(progress.maxStage, run.currentStage + (run.completed ? 1 : 0)) || (i === 0 && read.size) ? `<button class="btn text" data-replay="${i}">${esc(s.chapter)}　${esc(s.title)}</button>` : '').join('');
+  // 回想（P16-R1，先生 2026-11-30 选定）：5 张章节卡竖排，用章节卡的专用背景和连笔标题；还没走到的章节是不剧透的占位卡
+  const reached = i => i < Math.max(progress.maxStage, run.currentStage + (run.completed ? 1 : 0)) || (i === 0 && read.size);
+  const anyReplay = stages.some((s, i) => reached(i));
+  const replays = !anyReplay ? '' : stages.map((s, i) => {
+    const cc = `--cc:${s.color}`;
+    if (!reached(i)) return `<div class="rc lock" style="${cc}" aria-hidden="true"><span class="rc-q">?</span><span class="rc-m"><i></i><b>${esc(s.chapter)}</b><small>未抵达</small></span></div>`;
+    const bg = A.has(`assets/chapter/card_${s.id}.webp`) ? `background-image:url('assets/chapter/card_${s.id}.webp');` : '';
+    const lang = I18N.lang, art = lang === 'zh-CN' ? `assets/chapter/title_${s.id}.png` : lang === 'zh-TW' ? `assets/chapter/title_${s.id}.zh-TW.png` : '';
+    const title = art && A.has(art) ? `<img class="rc-art" src="${art}" alt="">` : `<span class="rc-title${/^(zh|ja)/.test(lang) ? ' v' : ''}">${esc(s.title)}</span>`;
+    const place = esc(t(s.place || '').split('·')[0].trim());
+    return `<button type="button" class="rc" data-replay="${i}" style="${cc};${bg}">${title}${title.startsWith('<img') ? `<span class="rc-sr">${esc(s.title)}</span>` : ''}<span class="rc-m"><i></i><b>${esc(s.chapter)}</b><small><span>第 ${s.day} 天</span> · <span data-no-i18n>${place}</span></small></span></button>`;
+  }).join('');
   // CG：列出全部格子；看过的显示缩略图与所在章节，没看过的是不剧透的占位格
   const cgSeenN = CG_ALL.filter(id => cgSeen.has(id)).length;
   const cgs = CG_ALL.map(id => { if (!cgSeen.has(id)) return '<figure class="cg-thumb locked"><div class="cg-lock" aria-hidden="true"></div><figcaption>？？？</figcaption></figure>';

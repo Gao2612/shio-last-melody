@@ -1204,3 +1204,31 @@ html:not(:lang(en)) .menu{gap:.28em}
 .rank-tools select{background-color:rgba(18,14,12,.55)}
 .stage.reduce-fx .rank-table-wrap th{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-solid)}
 .pause-modal .pz-vol output{color:var(--c-ui)}
+
+/* ======================================================================
+   2026-11-30 P16 = R1（先生选定）：档案「回想」改成 5 张章节卡竖排
+   背景用章节卡的专用背景，标题用连笔美术字（没有对应语言的美术字时用字体：中日竖排、英文横排）；
+   还没走到的章节是斜纹占位卡。悬停 / 焦点时卡片浮起、描边亮起本章色。
+   ====================================================================== */
+.arc-sec[data-arc="replay"] .replays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1em;align-items:stretch}
+.rc{position:relative;aspect-ratio:3/4.3;border:0;padding:0;border-radius:var(--r-glass);overflow:hidden;cursor:pointer;background:#1a1512 center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,235,210,.12),0 .6em 1.4em rgba(0,0,0,.3);transition:transform .25s var(--ease),box-shadow .25s var(--ease);font:inherit;color:var(--c-fg);text-align:left}
+.rc::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,11,9,.15),rgba(15,11,9,.08) 45%,rgba(15,11,9,.88))}
+.rc-art{position:absolute;left:50%;top:7%;height:62%;max-width:86%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 0 .6em rgba(0,0,0,.5));pointer-events:none}
+.rc-title{position:absolute;left:.9em;right:.9em;top:12%;font-family:var(--f-display);font-weight:600;font-size:1.15em;letter-spacing:.12em;line-height:1.4;color:#f4efe8;text-shadow:0 0 .6em rgba(0,0,0,.6)}
+.rc-title.v{left:50%;right:auto;top:8%;max-height:58%;transform:translateX(-50%);writing-mode:vertical-rl;font-size:1.5em;letter-spacing:.2em}
+.rc-m{position:absolute;left:.9em;right:.9em;bottom:.8em;display:grid;gap:.2em}
+.rc-m b{font-family:var(--f-display);font-weight:600;letter-spacing:.12em;font-size:.95em}
+.rc-m small{font-size:var(--fs-note);color:#d6cdc2;letter-spacing:.04em;line-height:1.35}
+.rc-m i{position:absolute;left:0;top:-.7em;width:2em;height:2px;background:var(--cc)}
+.rc:hover,.stage:not([data-input="mouse"]) .rc:focus-visible{transform:translateY(-.4em);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 75%,transparent),0 1em 2em rgba(0,0,0,.4);outline:none}
+.rc:active{transform:translateY(-.2em) scale(.98)}
+.rc.lock{cursor:default;background:rgba(18,14,12,.5)}
+.rc.lock::before{background:repeating-linear-gradient(135deg,rgba(255,235,210,.035) 0 .5em,transparent .5em 1em)}
+.rc-q{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-num);font-size:2.4em;color:var(--c-fg-3)}
+.stage.reduce-fx .rc{transition:none}.stage.reduce-fx .rc:hover,.stage.reduce-fx .rc:focus-visible{transform:none}
+.rc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 2026-11-30 复查（f548287「标题」）：中文、日文菜单项间距更大，16:9 下菜单底和倒计时只差 0.15em（实测 1920×1080），整组上移，留出约 2em */
+html:not(:lang(en)) .menu{top:42%}
+/* 2026-11-30 复查（f548287「结局」）：Happy End 滚动台词经过深色外套时偏弱，中间那列晕染从 50% 提到 60% */
+.ending-happy .end-roll::before{background:linear-gradient(90deg,rgba(250,247,246,0),rgba(250,247,246,.6) 26%,rgba(250,247,246,.6) 74%,rgba(250,247,246,0))}
