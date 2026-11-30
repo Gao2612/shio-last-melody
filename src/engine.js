@@ -241,6 +241,17 @@ class RhythmEngine{
   P(x, y, z){ const s = 1 / Math.max(.4, 1 + z * .42); return [this.width / 2 + x * this.unitW * .15 * s, this.height * .3 + (CAM_H - y) * (this.height * .56 / CAM_H) * s, s]; }
   poly(pts, fill, stroke, lw){ const c = this.ctx; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } if (stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } }
   line(a, b, stroke, lw){ const c = this.ctx; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
+  staticBg(W, H, th, hy){
+    const dpr = Math.min(root.devicePixelRatio || 1, 2), key = `${W}x${H}@${dpr}|${th.join(',')}`;
+    if (this._bg && this._bg.key === key) return this._bg.cv;
+    const make = (w, h) => typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : (root.document && root.document.createElement ? Object.assign(root.document.createElement('canvas'), { width:w, height:h }) : null);
+    const cv = make(Math.round(W * dpr), Math.round(H * dpr)), g = cv && cv.getContext && cv.getContext('2d'); if (!g || !g.createLinearGradient) return null;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const lin = (x0, y0, x1, y1, st) => { const gr = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
+    g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
+    g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
+    this._bg = { key, cv }; return cv;
+  }
   lin(x0, y0, x1, y1, stops){ const g = this.ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
 
   draw(){
@@ -254,8 +265,13 @@ class RhythmEngine{
 
     // 背景：夜空 → 地平线的光 → 海面
     c.clearRect(0, 0, W, H);
-    c.fillStyle = this.lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); c.fillRect(0, 0, W, hy);
-    c.fillStyle = this.lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); c.fillRect(0, hy, W, H - hy);
+    // 计划第 5 节：天空与海面的两层渐变每帧都一样，画进按尺寸 / 主题缓存的离屏画布，只在尺寸或章节变化时重画（没有离屏画布时照旧直接画）
+    const bg = this.staticBg(W, H, th, hy);
+    if (bg) c.drawImage(bg, 0, 0, W, H);
+    else {
+      c.fillStyle = this.lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); c.fillRect(0, 0, W, hy);
+      c.fillStyle = this.lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); c.fillRect(0, hy, W, H - hy);
+    }
     if (!low){
       for (const [sx, sy, r, ph] of this.stars){ c.fillStyle = `rgba(255,255,255,${(.35 + .45 * Math.sin(t * 1.7 + ph)).toFixed(2)})`; c.fillRect(sx * W, sy * H, r, r); }
       c.fillStyle = this.lin(0, hy - H * .1, 0, hy, [[0, rgba(th[3], 0)], [1, rgba(th[3], .06 + E * .2 + pulse * .1)]]); c.fillRect(0, hy - H * .1, W, H * .1);
