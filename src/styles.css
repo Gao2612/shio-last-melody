@@ -1411,3 +1411,10 @@ html:lang(en) .res .lbl{letter-spacing:.12em}   /* 英文标签和数字的视�
 .grade[data-g="F"]{--g:#9aa8b6;text-shadow:none}
 .screen[data-screen="result"] .grade[data-g="F"]::before{box-shadow:none;opacity:.5}
 .screen[data-screen="result"] .grade[data-g="F"]::after{opacity:.2}
+
+/* 2026-11-30 夜间迭代：数字字体全作统一（结算页 P23 之后，选曲最高分、插曲结果、排行榜 / 档案表格里的分数还是旧的衬线数字）
+   原则：同一款数字字体 + 等宽数字贯穿所有读数，数字滚动不跳、跨画面一眼是同一套系统 */
+.sel-best b,.il-score b,td.num,.diff i,#selMeta dd,.res-best b{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:.01em}
+.il-score b{font-size:2.6em}
+td.num{font-weight:400}
+#selMeta dd{font-weight:400}
