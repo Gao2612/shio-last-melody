@@ -121,6 +121,8 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await menu('Ranking'); await sleep(900); await shot('g4_ranking'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Archive'); await sleep(900); await shot('g5_archive');
     for (const t of ['cg', 'achv', 'music']){ await p.evaluate(t => document.querySelector(`.side-nav [data-arc="${t}"]`).click(), t); await sleep(500); await shot(`g5_archive_${t}`); }
+    await p.evaluate(() => document.querySelector('.side-nav [data-arc="cg"]').click()); await sleep(300);
+    if (await p.evaluate(() => { const c = document.querySelector('[data-cg]'); if (c) c.click(); return !!c; })){ await sleep(700); await shot('g5b_cg_viewer'); await p.keyboard.press('Escape'); await sleep(400); }
     await p.evaluate(() => document.querySelector('.side-nav [data-arc="replay"]').click()); await p.keyboard.press('Escape'); await sleep(600);
     await p.evaluate(() => { const r = window.__dev.run; r.currentStage = 2; r.results = [0, 1].map(i => ({ stageIndex:i, mode:'FULL', score:900000, durationMs:60000 })); window.__dev.renderTitle(); }); await sleep(900);
     await menu('New Game'); await sleep(700); await shot('g6_modal_newrun'); await p.keyboard.press('Escape'); await sleep(600);

@@ -1094,3 +1094,18 @@ html:not(:lang(en)) .menu{gap:.28em}
 .dlg-text{left:var(--dlg-x);right:var(--dlg-x)}
 .dlg-next{right:var(--dlg-x)}
 .stage.seq-skip .play-seq *,.stage.seq-skip .play-seq *::after{animation:none!important}   /* 计划 S9：按键跳过结算演出 */
+/* 档案：CG 大图查看（计划 S12）。整张 CG 不裁切，下方一条玻璃工具栏 */
+.cg-view{position:absolute;inset:0;z-index:var(--z-modal);overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:1.2em;padding:3.5% 5% 3%;background:rgba(5,7,12,.88);animation:fadein .2s ease-out}
+.cg-view[hidden]{display:none}
+.cg-view img{min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r-ctl);box-shadow:0 1.6em 4em rgba(0,0,0,.6);cursor:zoom-out}
+.cg-view img.in{animation:cgv-in .3s var(--ease)}
+@keyframes cgv-in{from{opacity:0;transform:scale(.985)}}
+.cgv-bar{display:flex;align-items:center;gap:1.2em;padding:.5em 1em .5em .6em;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:2em;box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi)}
+.cgv-cap{font-family:var(--f-display);letter-spacing:.12em;min-width:8em}
+.cgv-n{font-size:var(--fs-small);color:var(--c-fg-3);font-variant-numeric:tabular-nums}
+.cgv-nav{width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font-size:1.2em;line-height:1;color:var(--c-fg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .2s var(--ease),transform .3s var(--spring)}
+.cgv-nav:hover,.cgv-nav:focus-visible{background:rgba(255,255,255,.08);outline:none;box-shadow:inset 0 0 0 1px var(--c-sea)}
+.cgv-nav:active{transform:scale(.94)}
+.cg-thumb[data-cg]{cursor:zoom-in}
+.cg-thumb[data-cg]:focus-visible{outline:none}.cg-thumb[data-cg]:focus-visible img{box-shadow:0 0 0 2px var(--c-sea)}
+.stage.reduce-fx .cg-view,.stage.reduce-fx .cg-view img.in{animation:none}

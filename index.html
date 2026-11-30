@@ -258,6 +258,11 @@
   </section>
 
   <!-- 通用弹层 -->
+  <!-- 档案：CG 大图查看（← → 切换，Esc 关闭） -->
+  <div class="cg-view" id="cgView" hidden role="dialog" aria-modal="true" aria-label="CG">
+    <img id="cgViewImg" alt="" />
+    <div class="cgv-bar"><button type="button" class="cgv-nav" id="cgPrev" aria-label="上一张">‹</button><span class="cgv-cap" id="cgViewCap" data-no-i18n></span><span class="cgv-n num" id="cgViewN" data-no-i18n></span><button type="button" class="cgv-nav" id="cgNext" aria-label="下一张">›</button><button type="button" class="btn text" id="cgClose">关闭</button></div>
+  </div>
   <div class="modal-layer" id="modalLayer" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <h2 id="modalTitle"></h2>

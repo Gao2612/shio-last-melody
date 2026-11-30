@@ -172,6 +172,8 @@ S = [
 ('选曲', 'Song select', '選曲'),
 ('不影响周目与结局', 'Does not affect your playthrough or ending', '周回とエンディングには影響しません'),
 ('上一首', 'Previous song', '前の曲'),
+('上一张', 'Previous image', '前の画像'),
+('下一张', 'Next image', '次の画像'),
 ('下一首', 'Next song', '次の曲'),
 ('尚未抵达的曲目', 'A song you have not reached yet', 'まだたどり着いていない曲'),
 ('长度', 'Length', '長さ'),

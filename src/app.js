@@ -894,7 +894,7 @@ function renderArchive(){
   // CG：列出全部格子；看过的显示缩略图与所在章节，没看过的是不剧透的占位格
   const cgSeenN = CG_ALL.filter(id => cgSeen.has(id)).length;
   const cgs = CG_ALL.map(id => { if (!cgSeen.has(id)) return '<figure class="cg-thumb locked"><div class="cg-lock" aria-hidden="true"></div><figcaption>？？？</figcaption></figure>';
-    const src = A.cgPath(id); return `<figure class="cg-thumb">${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(cgCaption(id))}</figcaption></figure>`; }).join('');
+    const src = A.cgPath(id); return `<figure class="cg-thumb"${src ? ` data-cg="${id}" tabindex="0" role="button" aria-label="${esc(cgCaption(id))}"` : ''}>${src ? `<img src="${src}" alt="" loading="lazy" />` : '<div class="cg-missing">CG 素材未收录</div>'}<figcaption>${esc(cgCaption(id))}</figcaption></figure>`; }).join('');
   // 侧边栏分类（V0.9，REDESIGN A1 / A5）：一次只显示一类，不再三栏 × 两排挤在一页里
   const sec = {
     replay:['回想', '', `<div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>`],
@@ -923,7 +923,30 @@ $('archiveBody').addEventListener('click', e => {
   const tab = e.target.closest('.side-nav [data-arc]'); if (tab){ if (tab.dataset.arc !== arcTab){ setArcTab(tab.dataset.arc); Au.sfx('page'); } return; }
   const b = e.target.closest('[data-replay]'); if (b){ Au.room(null); roomNow = null; replayStory(Number(b.dataset.replay)); return; }
   const m = e.target.closest('[data-track]'); if (m) playRoom(m.dataset.track);
+  const c = e.target.closest('[data-cg]'); if (c) openCg(c.dataset.cg, c);
 });
+$('archiveBody').addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-cg]'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openCg(c.dataset.cg, c); } });
+// ---------- 档案：CG 大图查看（计划 S12）：只列看过、且有图的 CG；← → 切换，Esc / B / 点空白处关闭，关闭后焦点回到原来的格子 ----------
+let cgList = [], cgAt = 0, cgFrom = null;
+function openCg(id, from){
+  cgList = CG_ALL.filter(x => cgSeen.has(x) && A.cgPath(x)); cgAt = Math.max(0, cgList.indexOf(id)); if (!cgList.length) return;
+  cgFrom = from || document.activeElement; $('cgView').hidden = false; showCg(0); Au.sfx('ok'); setTimeout(() => $('cgClose').focus(), 30);
+}
+function showCg(step){
+  cgAt = (cgAt + step + cgList.length) % cgList.length; const id = cgList[cgAt], img = $('cgViewImg');
+  img.classList.remove('in'); img.src = A.cgPath(id); void img.offsetWidth; img.classList.add('in');
+  $('cgViewCap').textContent = t(cgCaption(id)); $('cgViewN').textContent = `${cgAt + 1} / ${cgList.length}`;
+  $('cgPrev').hidden = $('cgNext').hidden = cgList.length < 2;
+}
+function closeCg(){ $('cgView').hidden = true; Au.sfx('back'); try { cgFrom?.focus(); } catch {} }
+$('cgPrev').onclick = () => { showCg(-1); Au.sfx('move'); }; $('cgNext').onclick = () => { showCg(1); Au.sfx('move'); }; $('cgClose').onclick = closeCg;
+$('cgView').addEventListener('click', e => { if (e.target === $('cgView') || e.target === $('cgViewImg')) closeCg(); });
+document.addEventListener('keydown', e => {
+  if ($('cgView').hidden) return;
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeCg(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); showCg(e.key === 'ArrowLeft' ? -1 : 1); Au.sfx('move'); }
+  else if (e.key === 'Tab'){ const f = [...$('cgView').querySelectorAll('button:not([hidden])')], at = f.indexOf(document.activeElement); e.preventDefault(); f[(at + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+}, true);
 // ---------- 档案「音乐」栏：重听剧情里听过的 BGM 与插曲（没听过的显示「？？？」，不剧透） ----------
 const BGM_NAMES = { morning:'清晨', daily:'日常', rain:'雨', dusk:'黄昏', night:'夜', spring:'春天', silence:'静默' };
 const MUSIC = [...Object.entries(BGM_NAMES).map(([id, name]) => ({ key:`bgm:${id}`, kind:'bgm', id, name, group:'剧情 BGM' })),
