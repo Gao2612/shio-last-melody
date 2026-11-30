@@ -1109,3 +1109,30 @@ html:not(:lang(en)) .menu{gap:.28em}
 .cg-thumb[data-cg]{cursor:zoom-in}
 .cg-thumb[data-cg]:focus-visible{outline:none}.cg-thumb[data-cg]:focus-visible img{box-shadow:0 0 0 2px var(--c-sea)}
 .stage.reduce-fx .cg-view,.stage.reduce-fx .cg-view img.in{animation:none}
+
+/* ======================================================================
+   2026-11-30 先生选定：P12 选 B、P13 选 A、P14 第一批（结算页保留晕染）
+   ====================================================================== */
+/* P12-B：选项移到画面下部、对白带上方，宽度收窄，压暗从下往上渐淡，汐的脸露出来 */
+.choices{top:auto;bottom:36%;transform:translateX(-50%);width:min(34em,60%);gap:.5em}
+.choices button{padding-top:.7em;padding-bottom:.7em}
+.choices::before{background:linear-gradient(0deg,rgba(6,9,14,.75),rgba(6,9,14,.2) 45%,rgba(6,9,14,0) 70%)}
+/* P13-A：「加速」移到「演奏」下面一行，字号降一级（仍只用玫红，规则与确认弹层不变） */
+.sel-actions{flex-wrap:wrap;row-gap:.9em}
+.sel-actions .link.accel{flex-basis:100%;order:2;font-size:.86em;opacity:.85}
+/* P14 第一批：章节页详情、排行榜表格进入玻璃面板（和设置、档案一致） */
+.ch-detail,.rank-table-wrap{border:0;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:var(--r-glass);box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi),var(--glass-shadow)}
+.ch-detail{padding:1.4em 1.8em 1.6em;margin-top:1.6em}
+.rank-table-wrap{padding:.6em 1.4em}
+.stage.reduce-fx .ch-detail,.stage.reduce-fx .rank-table-wrap{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,18,29,.9)}
+/* 玻璃面板上的主按钮统一成淡填充胶囊（结算页不在玻璃上，保留晕染 + 潮线） */
+.ch-actions .btn.primary{--bloom:0!important;padding:.6em 1.8em;border-radius:2em;background:color-mix(in srgb,var(--tint) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 65%,transparent);transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .3s var(--spring)}
+.ch-actions .btn.primary::before{display:none}.ch-actions .btn.primary::after{opacity:0!important}
+.ch-actions .btn.primary:hover,.stage:not([data-input="mouse"]) .ch-actions .btn.primary:focus-visible{background:color-mix(in srgb,var(--tint) 32%,transparent);box-shadow:inset 0 0 0 1px var(--tint),0 0 0 3px color-mix(in srgb,var(--tint) 18%,transparent)}
+.ch-actions .btn.primary:active{transform:scale(.97)}
+/* 玻璃面板上的次按钮统一成小号黑体文字按钮 */
+.ch-actions .btn:not(.primary),.modal:not(.pause-modal) .modal-actions .btn.text{font-family:var(--f-ui);font-weight:400;letter-spacing:.12em;font-size:var(--fs-small);color:var(--c-fg-2)}
+.ch-actions .btn:not(.primary):hover,.modal:not(.pause-modal) .modal-actions .btn.text:hover{color:var(--c-fg)}
+/* 说明类小字统一到 --fs-small；侧栏 / 筛选字距统一 0.1em */
+.fineprint,.sp-cap{font-size:var(--fs-small)}
+.side-nav [role=tab],.seg button,.set-tabs button{letter-spacing:.1em}
