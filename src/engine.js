@@ -23,7 +23,8 @@ const ARC_KEY_SPEED = 3.2;        // 键盘移动音弧光标的速度（arc 单
 const ARC_W = 1.5;                // arc 坐标 → 世界坐标
 const WIN = { pure:.075, far:.145, good:.24 };
 const ZF = 10, CAM_H = 1.55, SKY = 1.0, LEAD = 1.6;
-const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];   // 天顶 / 地平线光 / 轨道边线 / 强调
+const THEME = ['#0a0d2a', '#3a1d6e', '#a04dff', '#35e0ff'];
+const NOTE_IVORY = '#f3ece2';   // 地面音符 / 长按 / 判定线光晕 / 按下的轨道（P17-N3）   // 天顶 / 地平线光 / 轨道边线 / 强调
 /** 默认按键（可在设置中改键；值为 KeyboardEvent.key 的小写） */
 const DEFAULT_KEYS = Object.freeze({ lanes:['d', 'f', 'j', 'k'], sky:' ', arc:'a', arcLeft:'arrowleft', arcRight:'arrowright' });
 const KEY_NAMES = { ' ':'空格', arrowleft:'←', arrowright:'→', arrowup:'↑', arrowdown:'↓', shift:'Shift', control:'Ctrl', alt:'Alt', enter:'Enter', backspace:'Backspace', tab:'Tab' };
@@ -102,7 +103,9 @@ class RhythmEngine{
   async start(stage, chart, accelerated, onUpdate, onComplete, opts = {}){
     if (this.active) this.stop();
     this.stage = stage; this.accelerated = accelerated; this.onUpdate = onUpdate; this.onComplete = onComplete;
-    this.theme = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
+    // P17 = N3（先生 2026-11-30）：音符、长按、判定线光晕不再用霓虹青，统一象牙白；本章色移到轨道两条边线（主题第 3 项）
+    const th0 = Array.isArray(stage.theme) && stage.theme.length === 4 ? stage.theme : THEME;
+    this.theme = [th0[0], th0[1], /^#[0-9a-f]{6}$/i.test(stage.color || '') ? stage.color : th0[2], NOTE_IVORY];
     // 专用演奏远景（docs/art-briefs/PLAY_BACKGROUNDS.md）：有图就画图，图没到 / 读不出来时照旧用程序画的夜空与城市剪影
     this.bgImg = null; this._bg = null;
     if (opts.bg && typeof root.Image === 'function'){ const im = new root.Image(); im.onload = () => { if (this.stage === stage){ this.bgImg = im; this._bg = null; } }; im.src = opts.bg; }
@@ -331,14 +334,14 @@ class RhythmEngine{
       const z = zOf(timeOf(n));
       if (n.type === 'tap'){
         const x = n.lane - 1.5, a = this.P(x - .44, 0, z + .55), b = this.P(x + .44, 0, z + .55), d = this.P(x + .44, 0, z), e = this.P(x - .44, 0, z);
-        c.save(); glow(th[3], 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], .75)], [1, '#f2ffff']])); c.restore();
+        c.save(); glow(th[3], 12); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], .75)], [1, '#fffaf2']])); c.restore();
         this.line(e, d, '#ffffff', 1.5 + e[2] * 2);
       } else if (n.type === 'hold'){
         const x = n.lane - 1.5, z0 = n.started ? Math.max(0, z) : z, z1 = Math.min(ZF, zOf(endOf(n)));
         if (z1 > z0){ const a = this.P(x - .36, 0, z1), b = this.P(x + .36, 0, z1), d = this.P(x + .36, 0, z0), e = this.P(x - .36, 0, z0), on = n.started && (n.auto || this.laneHeld(n.lane));
           c.save(); if (on) glow(th[3], 18); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], on ? .5 : .28)], [1, rgba(th[3], on ? .85 : .5)]]), rgba('#ffffff', on ? .9 : .5), 1.2); c.restore();
           this.line(this.P(x, 0, z1), this.P(x, 0, z0), 'rgba(255,255,255,.6)', 1);
-          const h0 = this.P(x - .44, 0, z0 + .5), h1 = this.P(x + .44, 0, z0 + .5), h2 = this.P(x + .44, 0, z0), h3 = this.P(x - .44, 0, z0); this.poly([h0, h1, h2, h3], '#f2ffff'); }
+          const h0 = this.P(x - .44, 0, z0 + .5), h1 = this.P(x + .44, 0, z0 + .5), h2 = this.P(x + .44, 0, z0), h3 = this.P(x - .44, 0, z0); this.poly([h0, h1, h2, h3], '#fffaf2'); }
       } else if (n.type === 'sky'){
         const x = (n.x || 0) * 1.4, w = .7;
         this.poly([this.P(x - w, 0, z + .55), this.P(x + w, 0, z + .55), this.P(x + w, 0, z), this.P(x - w, 0, z)], 'rgba(0,0,0,.3)');
@@ -360,7 +363,7 @@ class RhythmEngine{
 
     // 判定线
     const j0 = this.P(-2, 0, 0), j1 = this.P(2, 0, 0), s0 = this.P(-2, SKY, 0), s1 = this.P(2, SKY, 0);
-    c.save(); glow(th[3], 16 + pulse * 10); this.line(j0, j1, '#f4ffff', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.skyHeld || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
+    c.save(); glow(th[3], 16 + pulse * 10); this.line(j0, j1, '#fff8ee', 4); glow('#ff7ac8', 12); this.line(s0, s1, this.skyHeld || this.arcHeld ? '#ffffff' : 'rgba(255,170,220,.9)', 2.5); c.restore();
     this.line(j0, s0, rgba(th[2], .5), 1.5); this.line(j1, s1, rgba(th[2], .5), 1.5);   // 判定门：把地面线与天空线连成一个框
     for (let l = 0; l < 4; l++){ const a = this.P(l - 2 + .08, 0, .3), b = this.P(l - 1 - .08, 0, .3), d = this.P(l - 1 - .08, 0, -.3), e = this.P(l - 2 + .08, 0, -.3); this.poly([a, b, d, e], this.laneHeld(l) ? rgba(th[3], .5) : null, 'rgba(255,255,255,.4)', 1); }
 

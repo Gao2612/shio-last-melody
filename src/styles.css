@@ -1232,3 +1232,16 @@ html:not(:lang(en)) .menu{gap:.28em}
 html:not(:lang(en)) .menu{top:42%}
 /* 2026-11-30 复查（f548287「结局」）：Happy End 滚动台词经过深色外套时偏弱，中间那列晕染从 50% 提到 60% */
 .ending-happy .end-roll::before{background:linear-gradient(90deg,rgba(250,247,246,0),rgba(250,247,246,.6) 26%,rgba(250,247,246,.6) 74%,rgba(250,247,246,0))}
+
+/* ======================================================================
+   2026-11-30 演奏 HUD：P17-N3 配套 + 分数可读性（先生：第三章烟花背景上分数看不清，数字样式要改）
+   分数原来是细衬线、无底，压在亮的远景（烟花、晚霞）上对比不够。改成：上沿一条很淡的暗色渐变垫底（只在演奏画面），
+   数字加粗一档、字距收紧、带一层暗色描影；连击与判定字去掉霓虹青。
+   ====================================================================== */
+.stage[data-screen="play"] .screen[data-screen="play"]::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;pointer-events:none;z-index:var(--z-hud);
+  background:linear-gradient(180deg,rgba(6,6,14,.55),rgba(6,6,14,.28) 55%,rgba(6,6,14,0))}
+.ph-score{font-weight:600;letter-spacing:.06em;color:#fbf6ef;text-shadow:0 .04em .08em rgba(0,0,0,.55),0 0 .45em rgba(0,0,0,.5)}
+.ph-right small,.ph-song small{text-shadow:0 0 .4em rgba(0,0,0,.6)}
+.ph-song b{text-shadow:0 0 .4em rgba(0,0,0,.55)}
+.ph-combo b{text-shadow:0 0 .35em rgba(0,0,0,.5)}
+.ph-combo span{color:#eadfce}
