@@ -223,9 +223,9 @@ for (const [k, name] of Object.entries(ENDINGS)){
   const KEY = { S:'S', A:'A', B:'B', C:'C', '失败':'fail', '加速跳过':'skip' };
   parts.forEach((p, k) => {
     const id = CHAPTERS[k].id, r = {};
-    for (const m of p.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/gm)){ const key = KEY[m[1].replace(/〔.*?〕/g, '').trim()]; if (key) r[key] = m[2].trim(); }
+    for (const m of p.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/gm)){ const key = KEY[m[1].replace(/〔.*?〕/g, '').trim()]; if (key) (r[key] = r[key] || []).push(m[2].trim()); }   // 同一条件可以有多条（〔变体〕），结算时随机换
     if (Object.keys(r).length !== 6) errors.push(`extras-reactions.md：${id} 的结算台词不是 6 条`);
-    for (const v of Object.values(r)) if (v.length > 30) errors.push(`extras-reactions.md：结算台词超过 30 字：${v}`);
+    for (const v of Object.values(r).flat()) if (v.length > 30) errors.push(`extras-reactions.md：结算台词超过 30 字：${v}`);
     out.reactions[id] = r;
     const b = p.match(/^选曲页简介：(.+)$/m); if (b) out.blurbs[id] = b[1].trim();
   });
@@ -248,7 +248,7 @@ if (errors.length){ console.error(`剧本转换失败（${errors.length} 处）�
 const texts = new Set();
 const collect = (list) => { for (const e of list){ if (e.text) texts.add(e.text); if (e.options) for (const o of e.options) texts.add(o.text); } };
 Object.values(out.stages).forEach(collect); Object.values(out.endings).forEach(collect);
-Object.values(out.reactions).forEach(r => Object.values(r).forEach(v => texts.add(v))); Object.values(out.blurbs).forEach(v => texts.add(v));
+Object.values(out.reactions).forEach(r => Object.values(r).flat().forEach(v => texts.add(v))); Object.values(out.blurbs).forEach(v => texts.add(v));
 Object.values(out.scenes).forEach(s => { if (s.place) texts.add(s.place); if (s.title) texts.add(s.title); });
 
 const count = (list, route) => list.filter(e => (e.t === 'say' || e.t === 'narr') && (!e.route || e.route === route)).reduce((a, e) => a + e.text.length, 0);

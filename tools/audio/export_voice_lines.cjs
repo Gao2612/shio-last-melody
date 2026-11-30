@@ -35,8 +35,8 @@ for (const [id, ev] of Object.entries(S.stages)) walk(ev, id);
 for (const [id, ev] of Object.entries(S.endings)) walk(Array.isArray(ev) ? ev : ev.events || [], id);
 // 结算画面汐的一句话（src/data.js 的 reaction）
 const KEYS = { S:'评级 S', A:'评级 A', B:'评级 B', C:'评级 C', fail:'失败', skip:'加速跳过' };
-for (const [stage, set] of Object.entries(S.reactions || {})) for (const [k, text] of Object.entries(set))
-  rows.push([`res_${stage}_${k}`, `结算 ${stage}`, `结算画面（${KEYS[k] || k}）`, '共用', '结算', '', text, '']);
+for (const [stage, set] of Object.entries(S.reactions || {})) for (const [k, list] of Object.entries(set))
+  [].concat(list).forEach((text, n) => rows.push([`res_${stage}_${k}${n ? `_${n + 1}` : ''}`, `结算 ${stage}`, `结算画面（${KEYS[k] || k}${n ? `，变体 ${n + 1}` : ''}）`, '共用', '结算', '', text, '']));   // 变体：res_{曲目}_{条件}_2、_3
 if (process.argv.includes('--check')){
   const dir = path.join(ROOT, 'assets/voice'), files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.(ogg|m4a|mp3|wav)$/.test(f)).map(f => f.replace(/\.(ogg|m4a|mp3|wav)$/, '')) : [];
   const want = new Set(rows.map(r => r[0])), have = new Set(files);

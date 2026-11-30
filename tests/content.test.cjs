@@ -202,3 +202,16 @@ test('玫红只给加速：删除存档等不可撤销操作用 --c-danger（色
   const app = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
   assert.match(app, /zone\.querySelector\('\.primary'\) \|\| zone\.querySelector\('button:not\(\.danger\)'\)/);
 });
+
+test('结算台词：每个条件至少三条，连续两次不重复（先生 2026-11-30）', () => {
+  const D = globalThis.ShioData, S = globalThis.ShioScript;
+  for (const [id, set] of Object.entries(S.reactions)) for (const [k, list] of Object.entries(set)){
+    if (id === 'finale' && k === 'skip') continue;   // 终章不能加速，占位只有一条
+    assert.ok(Array.isArray(list) && list.length >= 3, `${id} ${k} 只有 ${[].concat(list).length} 条`);
+    for (const v of list) assert.ok(v.length <= 30, `超过 30 字：${v}`);
+  }
+  for (let i = 0; i < D.stages.length; i++) for (const k of ['S', 'A', 'B', 'C', 'fail']){
+    let prev = null;
+    for (let n = 0; n < 40; n++){ const r = D.reaction(i, k); assert.notEqual(r.text, prev, `${i} ${k} 连续重复`); assert.ok(r.voice.startsWith(`res_${D.stages[i].id}_${k}`)); prev = r.text; }
+  }
+});

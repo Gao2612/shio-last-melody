@@ -98,6 +98,7 @@
 "听到节拍后，跟着每一下按": "When you hear the beat, press",
 "周目": "Run",
 "命中 {p}%，通关需要 50%": "Hit rate {p}%, 50% needed to clear",
+"命中率": "Hit rate",
 "命中率 {p}": "Hit rate {p}",
 "唱片店 · 午后": "Record shop · Afternoon",
 "唱片店、便利店，以及比想象中更长的散步。": "A record shop, a convenience store, and walks that last longer than expected.",

@@ -142,10 +142,15 @@
   if (endingStory) for (const k of Object.keys(endings)) if (endingStory[k]) endings[k].lines = endings[k].lines.filter(l => typeof l !== 'string');
 
   /** 结算时汐的一句话：正式剧本按章节写了各自的台词（表情沿用上面的默认值） */
-  function reaction(stageIndex, key){
+  // 同一条件有几条台词（〔变体〕）时随机换一条，不和上一次重复（先生 11-30：每一次打关卡都要不一样）
+  const lastPick = new Map();
+  function reaction(stageIndex, key, rnd = Math.random){
     const base = reactions[key] || reactions.B, per = SCRIPT && SCRIPT.reactions && stages[stageIndex] && SCRIPT.reactions[stages[stageIndex].id];
-    const voice = stages[stageIndex] ? `res_${stages[stageIndex].id}_${key}` : null;   // 结算语音：assets/voice/res_{曲目}_{S|A|B|C|fail|skip}.ogg（docs/audio/AUDIO_SPEC.md）
-    return per && per[key] ? { expr:base.expr, text:per[key], voice } : { ...base, voice };
+    const list = per && per[key] ? [].concat(per[key]) : [base.text], slot = `${stageIndex}:${key}`, prev = lastPick.get(slot);
+    let n = Math.floor(rnd() * list.length); if (list.length > 1 && n === prev) n = (n + 1 + Math.floor(rnd() * (list.length - 1))) % list.length;
+    lastPick.set(slot, n);
+    const voice = stages[stageIndex] ? `res_${stages[stageIndex].id}_${key}${n ? `_${n + 1}` : ''}` : null;   // 结算语音：assets/voice/res_{曲目}_{S|A|B|C|fail|skip}[_2|_3].ogg（docs/audio/AUDIO_SPEC.md）
+    return { expr:base.expr, text:list[n], voice };
   }
 
   const DIFFICULTIES = [ { id:'easy', label:'Easy', zh:'轻松', plus:0 }, { id:'normal', label:'Normal', zh:'标准', plus:2 }, { id:'hard', label:'Hard', zh:'挑战', plus:5 } ];

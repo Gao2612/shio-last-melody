@@ -1246,19 +1246,50 @@ html:not(:lang(en)) .menu{top:42%}
 .ph-combo b{text-shadow:0 0 .35em rgba(0,0,0,.5)}
 .ph-combo span{color:#eadfce}
 /* 结算页的演奏得分（先生 2026-11-30：和演奏中的分数一起改）：细衬线 → 加粗一档、字距收紧、带暗色描影，和演奏 HUD 一致 */
-#resScore{font-weight:600;letter-spacing:.03em;color:#fbf6ef;text-shadow:0 .03em .06em rgba(0,0,0,.45),0 0 .3em rgba(0,0,0,.35)}
 /* 分数字样（先生 11-30：加粗的直立衬线太僵硬）：改成衬线斜体（和评级 S、连击、判定字同一家族），常规字重，字距略收；
    不再补前导 0，千位分组。微交互：演奏中每次加分数字轻轻上跳 0.16 秒；结算页滚动结束落定时，一道暖光从左扫到右。低演出模式都关闭 */
 .ph-score{font-style:italic;font-weight:500;letter-spacing:.02em;font-size:2.6em;padding-right:.1em}
 .ph-score.bump{animation:score-bump .16s var(--ease)}
 @keyframes score-bump{40%{transform:translateY(-.06em);color:#fff}}
 .ph-score{transform-origin:right 70%}
-#resScore{font-style:italic;font-weight:500;letter-spacing:.01em;padding-right:.14em;margin-right:-.14em;
-  background:linear-gradient(100deg,#fbf6ef 0 40%,#ffe3b8 50%,#fbf6ef 60% 100%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 .03em .05em rgba(0,0,0,.45))}
-#resScore{text-shadow:none}
-#resScore.land{animation:land .32s var(--spring),score-shine .9s var(--ease) .1s}
-@keyframes score-shine{from{background-position:100% 0}to{background-position:0 0}}   /* 尺寸 250%：位置 100% 时高光在左侧画外、0 时在右侧画外，整段都铺满文字 */
-.stage.reduce-fx .ph-score.bump,.stage.reduce-fx #resScore.land{animation:none}
+.stage.reduce-fx .ph-score.bump{animation:none}
 /* 结算页的汐（先生 11-30：右侧展示得太高）：整体下移并略缩小，头顶落在画面约 1/5 处 */
 .stage[data-screen="result"] .sprite{bottom:-20%;height:100%}
+
+/* ======================================================================
+   2026-11-30 P19 = V2（先生选定）：结算页以命中率为主角，数字精简
+   命中率：整数部分用标题衬线（直立、半粗），小数与百分号小一号、颜色淡一点——比斜体更稳、更像「读数」；
+   落定时一道暖光扫过。演奏得分降成一行；判定是一条按比例分色的横条 + 一行图例；连击 / 用时 / 偏移合成一行小字。
+   ====================================================================== */
+.res-accbig{display:flex;align-items:baseline;line-height:.95;color:#fbf6ef;font-family:var(--f-display);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 .04em .08em rgba(0,0,0,.45)}
+.res-accbig b{font-weight:600;font-size:calc(var(--fs-score) * 1.12);letter-spacing:-.01em}
+.res-accbig span{font-weight:600;font-size:calc(var(--fs-score) * .5);margin-left:.02em;color:#efe4d4}
+.res-accbig i{font-style:normal;font-family:var(--f-num);font-size:calc(var(--fs-score) * .34);margin-left:.12em;color:var(--c-fg-2)}
+.res-accbig b{color:#fbf6ef}
+/* 落定：轻轻一弹 + 一次暖色辉光（不用渐变裁字：这款衬线粗体在 background-clip 下会发灰） */
+.res-accbig.land{animation:land .32s var(--spring)}
+.res-accbig.land b,.res-accbig.land span{animation:acc-glow 1s var(--ease)}
+@keyframes acc-glow{30%{text-shadow:0 0 .35em rgba(255,214,160,.75);color:#fff4e2}}
+.res-scoreline{display:flex;align-items:baseline;gap:.7em;margin:.5em 0 .1em}
+.res-scoreline small{display:inline;font-size:var(--fs-small);color:var(--c-fg-3);letter-spacing:.14em}
+#resScore{display:inline;font-family:var(--f-num);font-style:italic;font-weight:400;font-size:1.55em;letter-spacing:.02em;color:var(--c-fg);transform:none}
+.res-acc:empty{display:none}
+/* 判定：比例条 + 图例 */
+.res-judges{display:block;margin:1.6em 0 0;width:min(30em,100%)}
+.res-judges .jbar{display:flex;height:.42em;border-radius:1em;overflow:hidden;background:rgba(255,255,255,.08)}
+.res-judges .jbar i{display:block;height:100%;width:var(--w);background:var(--j);transform-origin:left}
+.play-seq .res-judges .jbar{animation:bar-grow .6s var(--ease) both 1.15s;transform-origin:left}
+.res-judges .jlegend{list-style:none;margin:.7em 0 0;padding:0;display:flex;gap:1.6em;flex-wrap:wrap}
+.res-judges .jlegend li{display:flex;align-items:baseline;gap:.45em;padding:0}
+.res-judges .jlegend li::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--j);align-self:center}
+.res-judges .jlegend span{font-family:var(--f-num);font-style:italic;font-size:1em;color:var(--c-fg-2)}
+.res-judges .jlegend b{font-family:var(--f-num);font-weight:400;font-size:1.15em;color:var(--c-fg)}
+.j-pure{--j:#f3ece2}   /* Pure 不再用淡蓝：象牙白 */
+/* 统计：一行小字 */
+.res-stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em 1.6em;margin-top:1.1em;font-size:var(--fs-small);color:var(--c-fg-3)}
+.res-stats>div{display:flex;align-items:baseline;gap:.5em}
+.res-stats>div[hidden]{display:none}
+.res-stats small{display:inline;font-size:1em;letter-spacing:.08em}
+.res-stats b{font-size:1.15em;color:var(--c-fg-2)}
+.res-offset .fl{display:none}
+.stage.reduce-fx .res-accbig.land,.stage.reduce-fx .res-accbig.land b,.stage.reduce-fx .res-accbig.land span{animation:none}

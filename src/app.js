@@ -656,18 +656,21 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   $('resMain').hidden = skipped; $('resJudges').hidden = skipped; $('resStats').hidden = skipped; $('resSkip').hidden = !skipped;
   const g = $('resGrade'); g.textContent = grade; g.dataset.g = grade;
   $('resNew').hidden = !newBest; $('resNew').textContent = newBest === 'first' ? '首次记录' : '新纪录';
-  $('resAcc').textContent = `命中率 ${((result.accuracy || 0) * 100).toFixed(1)}%`;
+  $('resAcc').textContent = '';   // P19-V2：命中率改成页面的主角（resAccBig），这里不再重复
+  const acc10 = Math.round((result.accuracy || 0) * 1000);   // 命中率（千分之一，显示一位小数）
   // 与之前的个人最佳比较（首次记录、失败、跳过时不显示）
   const pbEl = $('resBest'), showPb = !skipped && !fail && newBest !== undefined && prevBest != null;
   pbEl.hidden = !showPb;
   if (showPb){ const d = sc - prevBest; pbEl.innerHTML = `<span>${esc(t('个人最佳'))}</span><b>${score7(Math.max(sc, prevBest))}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}</em>`; }
   const fc = $('resFC'); fc.hidden = fail || !result.fullCombo; fc.textContent = sc >= 1000000 ? 'ALL PURE' : 'FULL COMBO'; fc.classList.toggle('ap', sc >= 1000000);
   const c = result.counts || { pure:0, far:0, good:0, lost:0 }, total = Math.max(1, result.total || 1);
-  $('resJudges').innerHTML = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]]
-    .map(([k, n, v]) => `<li class="j-${k}"><i style="--w:${Math.round(v / total * 100)}%"></i><span>${n}</span><b data-to="${v}">${v}</b></li>`).join('');
+  // P19-V2（先生 11-30）：判定不再是四个大数字，改成一条按比例分色的横条 + 一行图例
+  const J = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]];
+  $('resJudges').innerHTML = `<div class="jbar" aria-hidden="true">${J.map(([k, , v]) => v ? `<i class="j-${k}" style="--w:${(v / total * 100).toFixed(2)}%"></i>` : '').join('')}</div>`
+    + `<ul class="jlegend">${J.map(([k, n, v]) => `<li class="j-${k}"><span>${n}</span><b>${v}</b></li>`).join('')}</ul>`;
   $('resCombo').textContent = result.maxCombo || 0;
   $('resTime').textContent = fmt(free ? result.durationMs : fail ? run.pendingAttemptMs : entry.durationMs);
-  $('resRetry').textContent = free ? '—' : fail ? retryCount : entry.retryCount;
+  const rt = free ? 0 : fail ? retryCount : entry.retryCount; $('resRetry').textContent = rt; $('resRetry').parentElement.hidden = !rt;   // 重试为 0 时不占位
   const tm = result.timing; $('resOffset').textContent = !tm ? '—' : `${tm.meanMs > 0 ? '+' : ''}${tm.meanMs} ms`;
   $('resFL').innerHTML = tm ? `<span class="fast">FAST ${tm.early}</span><span class="late">LATE ${tm.late}</span>` : '';
   $('resOffset').title = tm ? `偏早 ${tm.early}　偏晚 ${tm.late}　时钟：${tm.clock === 'audio' ? '音频' : '系统'}` : '';
@@ -703,11 +706,12 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   root.classList.remove('play-seq'); $('stage').classList.remove('seq-skip'); void root.offsetWidth; root.classList.add('play-seq');
   show('result');
   const scoreEl = $('resScore');
-  if (skipped) scoreEl.textContent = '—';
-  else if (low) scoreEl.textContent = score7(sc);
+  const accEl = $('resAccBig');
+  if (skipped){ scoreEl.textContent = '—'; accEl.innerHTML = ''; }
+  else if (low){ scoreEl.textContent = score7(sc); accEl.innerHTML = fmtAcc(acc10); }
   else {
-    rollNum(scoreEl, sc, 700, 900, score7, () => { scoreEl.classList.remove('land'); void scoreEl.offsetWidth; scoreEl.classList.add('land'); });
-    $('resJudges').querySelectorAll('b[data-to]').forEach((b, k) => rollNum(b, Number(b.dataset.to), 1150 + k * 50, 500, String));
+    rollNum(accEl, acc10, 700, 900, fmtAcc, () => { accEl.classList.remove('land'); void accEl.offsetWidth; accEl.classList.add('land'); });
+    rollNum(scoreEl, sc, 800, 900, score7);
     rollNum($('resCombo'), result.maxCombo || 0, 1300, 500, String);
   }
   if (grade && !low) setTimeout(() => { if (screen === 'result') Au.sfx('rank'); }, 500);
@@ -727,13 +731,16 @@ let rollSkip = false;
 
 /** 数字从 0 滚到目标值（先快后慢），结束时可以回调；离开结算画面后停止 */
 function rollNum(el, to, delayMs, durMs, fmt, onLand){
-  const t0 = performance.now() + delayMs; el.textContent = fmt(0);
+  const t0 = performance.now() + delayMs, put = v => { el[fmt.html ? 'innerHTML' : 'textContent'] = fmt(v); }; put(0);
   (function step(){
     const k = rollSkip ? 1 : Math.max(0, Math.min(1, (performance.now() - t0) / durMs));
-    el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
-    if (k < 1 && screen === 'result') requestAnimationFrame(step); else { el.textContent = fmt(to); if (k >= 1) onLand?.(); }
+    put(Math.round(to * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && screen === 'result') requestAnimationFrame(step); else { put(to); if (k >= 1) onLand?.(); }
   })();
 }
+/** 结算页的命中率：整数部分大、小数和百分号小（P19-V2） */
+function fmtAcc(v){ return `<b>${Math.floor(v / 10)}</b><span>.${v % 10}</span><i>%</i>`; }
+fmtAcc.html = true;
 
 // =====================================================================
 // 结局
