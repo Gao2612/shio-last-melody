@@ -258,7 +258,14 @@ class RhythmEngine{
       // 远景图按「铺满」画（地平线在图的 30% 高度，和轨道的消失点对齐）；地平线以下逐渐压暗，保证音符和判定线清楚
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
       g.drawImage(im, (W - w) / 2, hy - h * .3, w, h);
-      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.22)'], [hy / H * .8, 'rgba(6,6,14,.1)'], [hy / H, 'rgba(5,5,12,.3)'], [hy / H + .12, 'rgba(5,5,12,.64)'], [hy / H + .32, 'rgba(4,4,10,.85)'], [1, 'rgba(4,4,10,.94)']]); g.fillRect(0, 0, W, H);
+      // 远景图下半部分本来就画得很暗（原图下 1/4 平均亮度只有 26–41），黑的地方太多（先生 11-30）：地平线以下叠一层提亮的同一张图，从地平线往下渐渐变强
+      const lift = make(Math.round(W * dpr), Math.round(H * dpr)), lg = lift && lift.getContext && lift.getContext('2d');
+      if (lg && lg.createLinearGradient){
+        lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.filter = 'brightness(1.9) saturate(1.1)'; lg.drawImage(im, (W - w) / 2, hy - h * .3, w, h); lg.filter = 'none';
+        lg.globalCompositeOperation = 'destination-in'; const m = lg.createLinearGradient(0, hy, 0, H); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.35, 'rgba(0,0,0,.75)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+        lg.fillStyle = m; lg.fillRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lift, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.18)'], [hy / H * .8, 'rgba(6,6,14,.06)'], [hy / H, 'rgba(5,5,12,.16)'], [hy / H + .15, 'rgba(5,5,12,.36)'], [hy / H + .4, 'rgba(4,4,10,.52)'], [1, 'rgba(4,4,10,.66)']]); g.fillRect(0, 0, W, H);
     } else {
       g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
       g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
@@ -316,7 +323,7 @@ class RhythmEngine{
 
     // 轨道
     const f0 = this.P(-2, 0, ZF), f1 = this.P(2, 0, ZF), n0 = this.P(-2, 0, -.5), n1 = this.P(2, 0, -.5);
-    this.poly([f0, f1, n1, n0], this.lin(0, f0[1], 0, n0[1], [[0, rgba(th[1], .25)], [.5, 'rgba(14,14,46,.82)'], [1, 'rgba(8,9,28,.94)']]));
+    this.poly([f0, f1, n1, n0], this.lin(0, f0[1], 0, n0[1], this.bgImg ? [[0, rgba(th[1], .18)], [.5, 'rgba(12,11,26,.56)'], [1, 'rgba(8,8,20,.74)']] : [[0, rgba(th[1], .25)], [.5, 'rgba(14,14,46,.82)'], [1, 'rgba(8,9,28,.94)']]));   // 有远景图时轨道半透明，让地面 / 水面透出来（先生 11-30：黑的地方太多）
     for (let b = Math.ceil(tb); b <= tbEnd; b++){ const z = zOf(tm.timeOf(b)); if (z < 0 || z > ZF) continue; this.line(this.P(-2, 0, z), this.P(2, 0, z), b % 4 === 0 ? rgba(th[3], .34) : 'rgba(255,255,255,.08)', b % 4 === 0 ? 1.6 : 1); }
     for (const x of [-1, 0, 1]) this.line(this.P(x, 0, ZF), this.P(x, 0, -.5), 'rgba(255,255,255,.13)', 1);
     for (let l = 0; l < 4; l++){ if (!this.laneHeld(l)) continue; const a = this.P(l - 2, 0, ZF * .7), b = this.P(l - 1, 0, ZF * .7), d = this.P(l - 1, 0, 0), e = this.P(l - 2, 0, 0); this.poly([a, b, d, e], this.lin(0, a[1], 0, d[1], [[0, rgba(th[3], 0)], [1, rgba(th[3], .32)]])); }

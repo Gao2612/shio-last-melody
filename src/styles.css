@@ -1245,3 +1245,5 @@ html:not(:lang(en)) .menu{top:42%}
 .ph-song b{text-shadow:0 0 .4em rgba(0,0,0,.55)}
 .ph-combo b{text-shadow:0 0 .35em rgba(0,0,0,.5)}
 .ph-combo span{color:#eadfce}
+/* 结算页的演奏得分（先生 2026-11-30：和演奏中的分数一起改）：细衬线 → 加粗一档、字距收紧、带暗色描影，和演奏 HUD 一致 */
+.res-score b{font-weight:600;letter-spacing:.03em;color:#fbf6ef;text-shadow:0 .03em .06em rgba(0,0,0,.45),0 0 .3em rgba(0,0,0,.35)}
