@@ -1158,3 +1158,11 @@ html:not(:lang(en)) .menu{gap:.28em}
 /* 系统页的背景透出来以后，注释灰和删除存档的橙红在亮背景上不够（实测 2–3:1），这四页里提亮到 4.5:1 以上 */
 .stage[data-screen="chapter"],.stage[data-screen="rank"],.stage[data-screen="archive"],.stage[data-screen="settings"]{--c-fg-3:#a9b3c0}
 .stage[data-screen="settings"] .danger-text{--fg:#f6a27e!important;color:#f6a27e!important}
+/* 标题菜单的局部保护（ALL_SCREENS_CURRENT_PLAN 的「标题」）：只在左侧菜单后面加一层柔和渐变，不加全屏雾。
+   深色背景（黄昏、夜）用深色渐变，浅色背景（清晨、雨）用浅色渐变；实测黄昏原来 3.8:1 */
+.screen[data-screen="title"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 75% at 12% 62%,rgba(9,13,22,.6),rgba(9,13,22,0) 70%)}
+.stage[data-tone="light"] .screen[data-screen="title"]::before{background:radial-gradient(60% 75% at 12% 62%,rgba(250,247,246,.42),rgba(250,247,246,0) 70%)}
+.screen[data-screen="title"]{isolation:isolate}
+/* 不可用的菜单项（例如没有存档时的「继续」）：仍看得出是一项，但明显是灰的 */
+.menu button:disabled{opacity:.42}
+.menu button{opacity:.84}   /* 菜单项常态从 .74 提到 .84：黄昏背景上实测 4.1:1 → 达到 4.5:1 以上 */
