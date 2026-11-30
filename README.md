@@ -17,8 +17,8 @@
 | ![选曲](docs/screenshots/readme/4_select.jpg) | ![演奏](docs/screenshots/readme/5_play.jpg) |
 | **结算** | **档案** |
 | ![结算](docs/screenshots/readme/6_result.jpg) | ![档案](docs/screenshots/readme/7_archive.jpg) |
-| **结局** | |
-| ![结局](docs/screenshots/readme/8_ending.jpg) | |
+| **Happy End** | **Bad End** |
+| ![Happy End](docs/screenshots/readme/8_ending.jpg) | ![Bad End](docs/screenshots/readme/9_ending_bad.jpg) |
 
 <sub>测试包实机截图（章节过场为预览工具截图），1920×1080，2026-11-30。部分乐曲、全部谱面仍是临时素材。</sub>
 
