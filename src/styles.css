@@ -1556,10 +1556,17 @@ td.num{font-weight:400}
 .hc-card{--th:1em}
 .hc-front{transform:translateZ(calc(var(--th) / 2))}
 .hc-back{transform:rotateY(180deg) translateZ(calc(var(--th) / 2))}
-.hc-slice{position:absolute;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / 18));
-  background:var(--hc-img) center/cover;filter:brightness(var(--lit,1)) saturate(.9)}   /* 侧边是画面的延续（先生 12-01）：每层用同一张卡面图，越靠近正反面越暗，像图印到了磨圆的卡边上 */
+.hc-slice{position:absolute;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / 3));
+  background:linear-gradient(rgba(14,10,8,var(--d)),rgba(14,10,8,var(--d))),var(--hc-img) center/cover}
+/* 性能（先生 12-01：移动闪卡很卡）：侧边从 18 层降到 7 层、改用缩略图、去掉 filter（压暗改成叠一层半透明底色）；
+   卡片单独成层，跟着鼠标动时只做合成，不重绘图片 */
+.hc-card{will-change:transform}
+.hc-front img{will-change:transform}   /* 侧边是画面的延续（先生 12-01）：每层用同一张卡面图，越靠近正反面越暗，像图印到了磨圆的卡边上 */
 .hc-card.is-back .hc-slice{background:#1a1411}
 /* 先生 12-01：侧边是画面的过渡——去掉卡面外圈的米色描边，正面画面直接过渡到印着同一张图的圆边上；只留一道很细的内高光 */
 .hc-face{box-shadow:0 2em 4em rgba(0,0,0,.55)}
 .hc-front::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .hc-back{box-shadow:0 2em 4em rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,240,224,.25)}
+/* 卡册查看器打开时，下面的档案页和背景不再绘制（被查看器完全盖住），每帧只合成卡片本身；查看器底色改成不透明 */
+.stage.hc-open .bg,.stage.hc-open .scene,.stage.hc-open .screen,.stage.hc-open .sprite,.stage.hc-open .cg{visibility:hidden}
+.hc-view{background:radial-gradient(120% 90% at 50% 42%,#2a221d,#0a0807 70%)}

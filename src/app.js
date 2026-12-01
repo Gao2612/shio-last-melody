@@ -972,15 +972,15 @@ const HC = (window.ShioCards || []).filter(c => A.has(`assets/cards/${c.id}.webp
 let hcAt = 0, hcFrom = null, hcRaf = 0, hcRX = 0, hcRY = 0, hcTX = 0, hcTY = 0, hcBase = 0, hcDrag = null, hcMove = 0, hcLast = 0;
 // 角度：hcBase 是当前停靠的面（0 正面 / 180 背面，可以累积转很多圈），hcTX / hcTY 是在这个面上的倾斜。
 // 鼠标悬停：±35° / ±25°；拖动：左右可以一直转（看得到卡的厚度和背面），上下 ±55°；松手后停到最近的一面。
-function openHc(i, from){ if (!HC.length) return; hcFrom = from || document.activeElement; $('hcView').hidden = false; showHc(i); Au.sfx('ok'); setTimeout(() => $('hcClose').focus(), 30); if (!hcRaf){ hcLast = performance.now(); hcRaf = requestAnimationFrame(hcFrame); } }
+function openHc(i, from){ if (!HC.length) return; hcFrom = from || document.activeElement; $('hcView').hidden = false; stageEl.classList.add('hc-open'); showHc(i); Au.sfx('ok'); setTimeout(() => $('hcClose').focus(), 30); if (!hcRaf){ hcLast = performance.now(); hcRaf = requestAnimationFrame(hcFrame); } }
 function showHc(i){
   hcAt = (i + HC.length) % HC.length; const c = HC[hcAt], img = $('hcImg');
   img.src = `assets/cards/${c.id}.webp`; $('hcTitle').textContent = t(c.title);
-  $('hcCard').style.setProperty('--hc-img', `url('assets/cards/${c.id}.webp')`);
+  $('hcCard').style.setProperty('--hc-img', `url('assets/cards/th/${c.id}.jpg')`);   // 侧边很窄，用缩略图就够
   const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(hcAt + 1).padStart(2, '0')} / ${HC.length}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
   hcBase = Math.round(hcBase / 360) * 360; $('hcCard').classList.remove('in'); void $('hcCard').offsetWidth; $('hcCard').classList.add('in');
 }
-function closeHc(){ $('hcView').hidden = true; cancelAnimationFrame(hcRaf); hcRaf = 0; Au.sfx('back'); try { hcFrom?.focus(); } catch {} }
+function closeHc(){ $('hcView').hidden = true; stageEl.classList.remove('hc-open'); cancelAnimationFrame(hcRaf); hcRaf = 0; Au.sfx('back'); try { hcFrom?.focus(); } catch {} }
 function hcFrame(now){
   hcRaf = requestAnimationFrame(hcFrame);
   const dt = Math.min((now - hcLast) / 1000, .06); hcLast = now; const low = settings.reduceEffects;

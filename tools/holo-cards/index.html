@@ -86,7 +86,7 @@ function rimSlices(n, url){
   let h = '';
   for (let k = 0; k < n; k++){
     const t = (k + .5) / n, c = 2 * t - 1, inset = (1 - Math.sqrt(1 - c * c)) * 4.5, lit = Math.round(150 + 80 * Math.sqrt(1 - c * c) - 25 * c);
-    h += `<i class="sl" style="--i:${k};--n:${n};inset:${inset.toFixed(2)}px;border-radius:${(14 - inset).toFixed(2)}px;background:url(${url}) center/cover;filter:brightness(${(.62 + .38 * Math.sqrt(1 - c * c)).toFixed(3)}) saturate(.9)"></i>`;   // 侧边是画面的延续
+    h += `<i class="sl" style="--i:${k};--n:${n};inset:${inset.toFixed(2)}px;border-radius:${(14 - inset).toFixed(2)}px;background:linear-gradient(rgba(14,10,8,${(.38 - .38 * Math.sqrt(1 - c * c)).toFixed(3)}),rgba(14,10,8,${(.38 - .38 * Math.sqrt(1 - c * c)).toFixed(3)})),url(${url}) center/cover"></i>`;   // 侧边是画面的延续
   }
   return h;
 }
@@ -97,7 +97,7 @@ function renderGrid(kind){
   shown.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.id = 'card-' + c.id;
     b.setAttribute('aria-label', `${c.title}，第 ${c.no} 张`);
-    b.innerHTML = rimSlices(16, c.th) + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
+    b.innerHTML = rimSlices(4, c.th) + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
     b.addEventListener('pointermove', e => { if (reduce) return; const r = b.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       b.style.setProperty('--ry', `${(u - .5) * 50}deg`); b.style.setProperty('--rx', `${(.5 - v) * 36}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
       b.style.setProperty('--k', Math.min(1, Math.hypot(u - .5, v - .5) * 2.2).toFixed(2)); });
