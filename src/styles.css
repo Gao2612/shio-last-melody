@@ -1553,10 +1553,8 @@ td.num{font-weight:400}
 .stage.reduce-fx .hc-card.in{animation:none}
 .hc-thumb .hc-cap b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 /* 卡册闪卡的厚度（先生 12-01：转动时要像一张卡，加点厚度）：14 层圆角切片叠出约 .9em 厚的珠光侧边；正面在前 .45em，背面在后 .45em */
-.hc-card{--th:.9em}
+.hc-card{--th:1em}
 .hc-front{transform:translateZ(calc(var(--th) / 2))}
 .hc-back{transform:rotateY(180deg) translateZ(calc(var(--th) / 2))}
-.hc-slice{position:absolute;inset:0;border-radius:1.6em;pointer-events:none;
-  transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / 14));
-  background:linear-gradient(135deg,#efe2d2,#cdbfb0 45%,#e8dccd 70%,#bfb2a4);box-shadow:inset 0 0 0 1px rgba(90,70,55,.25)}
-.hc-slice:nth-child(1),.hc-slice:nth-child(14){background:#d9cbbb}
+/* 侧边是圆滑的：18 层切片按半圆轮廓内收、亮度随法线朝向变化（index.html 里逐层写好 inset 与颜色） */
+.hc-slice{position:absolute;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / 18))}

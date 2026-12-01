@@ -25,8 +25,7 @@ h1{margin:0;font:700 26px/1.2 var(--display);letter-spacing:.22em;text-wrap:bala
   transition:transform .25s ease;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .card .face{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:var(--bg2) center/cover;transform:translateZ(calc(var(--th) / 2));
   box-shadow:0 0 0 2px rgba(245,230,216,.8)}
-.card .sl{position:absolute;inset:0;border-radius:14px;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / 10));
-  background:linear-gradient(135deg,#d9c8b4,#9c8b7b 45%,#c9b9a6 70%,#8d7e70);box-shadow:inset 0 0 0 1px rgba(60,45,35,.35)}
+.card .sl{position:absolute;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / var(--n)))}
 .card .sl:last-of-type{box-shadow:0 14px 26px rgba(0,0,0,.5)}
 .card .face::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:calc(var(--k,0) * .45);pointer-events:none;
   background:repeating-linear-gradient(115deg,#ff5f8f 0%,#ffb35c 5%,#fff36a 10%,#6dff9c 15%,#5fd8ff 20%,#8a7dff 25%,#ff5fd2 30%,#ff5f8f 35%) calc(var(--mx,50%) * 2) 0/300% 300%}
@@ -82,6 +81,15 @@ const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cards = [], shown = [], cur = 0;
 
+/* 圆滑的侧边：n 层切片，按半圆轮廓内收（越靠近正反面越往里收），亮度按该处法线朝向变化（中间亮、两侧暗），像磨圆的卡边 */
+function rimSlices(n){
+  let h = '';
+  for (let k = 0; k < n; k++){
+    const t = (k + .5) / n, c = 2 * t - 1, inset = (1 - Math.sqrt(1 - c * c)) * 4.5, lit = Math.round(150 + 80 * Math.sqrt(1 - c * c) - 25 * c);
+    h += `<i class="sl" style="--i:${k};--n:${n};inset:${inset.toFixed(2)}px;border-radius:${(14 - inset).toFixed(2)}px;background:rgb(${lit + 18},${lit + 6},${lit - 10})"></i>`;
+  }
+  return h;
+}
 /* ---------- 网格（缩略图，CSS 倾斜 + 彩箔，只在悬停倾斜时出彩） ---------- */
 function renderGrid(kind){
   shown = cards.filter(c => kind === 'all' || c.kind === kind);
@@ -89,7 +97,7 @@ function renderGrid(kind){
   shown.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.id = 'card-' + c.id;
     b.setAttribute('aria-label', `${c.title}，第 ${c.no} 张`);
-    b.innerHTML = Array.from({ length:10 }, (_, k) => `<i class="sl" style="--i:${k}"></i>`).join('') + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
+    b.innerHTML = rimSlices(16) + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
     b.addEventListener('pointermove', e => { if (reduce) return; const r = b.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       b.style.setProperty('--ry', `${(u - .5) * 50}deg`); b.style.setProperty('--rx', `${(.5 - v) * 36}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
       b.style.setProperty('--k', Math.min(1, Math.hypot(u - .5, v - .5) * 2.2).toFixed(2)); });
@@ -145,12 +153,12 @@ function initGL(){
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 100); camera.position.set(0, 0, 10.5);
   card = new THREE.Group(); scene.add(card);
   const shape = roundedShape(CW, CH, R);
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth:DEPTH, bevelEnabled:true, bevelThickness:.015, bevelSize:.015, bevelSegments:2, curveSegments:10 }), new THREE.MeshStandardMaterial({ color:0xf1e4d6, metalness:.55, roughness:.35 }));
-  body.position.z = -DEPTH / 2; card.add(body);
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedShape(CW - .2, CH - .2, R - .1), { depth:.02, bevelEnabled:true, bevelThickness:DEPTH / 2, bevelSize:.1, bevelSegments:8, curveSegments:16 }), new THREE.MeshStandardMaterial({ color:0xeadbc9, metalness:.35, roughness:.38 }));
+  body.position.z = -.01; card.add(body);
   const mk = () => new THREE.ShaderMaterial({ vertexShader:VERT, fragmentShader:FRAG, uniforms:{ map:{ value:null }, uFoil:{ value:0 }, uTime:{ value:0 }, uGlare:{ value:new THREE.Vector2(.5, .4) }, uTilt:{ value:new THREE.Vector2() }, uBack:{ value:0 } } });
   frontMat = mk(); backMat = mk();
-  front = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), frontMat); front.position.z = DEPTH / 2 + .017; card.add(front);
-  back = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), backMat); back.position.z = -DEPTH / 2 - .017; back.rotation.y = Math.PI; card.add(back);
+  front = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), frontMat); front.position.z = DEPTH / 2 + .012; card.add(front);
+  back = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), backMat); back.position.z = -DEPTH / 2 - .012; back.rotation.y = Math.PI; card.add(back);
   scene.add(new THREE.AmbientLight(0xffffff, .7)); const dl = new THREE.DirectionalLight(0xfff2e0, .9); dl.position.set(3, 4, 8); scene.add(dl);
   const cv = renderer.domElement;
   cv.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); lastMove = performance.now(); base += tY; tY = 0; });
