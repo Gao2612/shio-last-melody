@@ -1431,3 +1431,39 @@ td.num{font-weight:400}
 .deck .card.on.tilting{perspective:none}
 .deck:has(.card.on.tilting){perspective:60em}
 .stage.reduce-fx .card.on::before{display:none}
+
+/* ======================================================================
+   2026-12-01 选曲卡面（先生：四个角棱角分明不好看）+ P25-A 全息卡
+   卡面：圆角 1.3em（约卡宽 5%），封面内侧一圈 1px 淡亮边 + 上沿高光，选中时外圈是柔和的圆角描边而不是硬白框。
+   全息卡（只给拿到 ALL PURE 的歌）：珠光箔 + 细闪，颜色限制在暖白—淡粉—淡青—淡金的珠光范围并带一点本章色；
+   箔片和高光的位置跟着卡片倾斜移动（--mx / --my 由 cardTilt 写入），边框一圈缓慢流动的珠光。低演出模式只留静态的淡珠光边。
+   ====================================================================== */
+.card{border-radius:1.3em}
+.card .jk{position:relative;border-radius:inherit;overflow:hidden;isolation:isolate}
+.card .jk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.32)}
+.card .card-state{border-radius:0 .7em 0 1.3em}
+.card.on{box-shadow:0 1.6em 4em rgba(0,0,0,.6),0 0 0 2px rgba(255,244,230,.55),0 0 3em -.5em var(--acc,var(--c-sea))}
+.card.on.tilting{box-shadow:var(--sx,0) calc(var(--sy,1em) + .6em) 2.6em rgba(0,0,0,.55),0 0 0 2px rgba(255,244,230,.55),0 0 3em -.5em var(--acc,var(--c-sea))}
+.card.on::before{border-radius:inherit}
+/* 全息箔：两层——斜向珠光带（颜色减淡）+ 细闪点阵（跟着高光位置显现） */
+.card.holo .jk::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;opacity:.9;
+  -webkit-mask:radial-gradient(130% 110% at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 85%);mask:radial-gradient(130% 110% at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 85%);
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.35),transparent 34%),
+    repeating-linear-gradient(118deg,
+      rgba(255,206,214,.0) 0%,rgba(255,196,210,.8) 6%,rgba(255,236,196,.8) 12%,rgba(190,240,232,.8) 18%,rgba(206,204,255,.8) 24%,rgba(255,206,214,.0) 30%);
+  background-size:100% 100%,260% 260%;background-position:center,calc(var(--mx,50%) * 1.6) calc(var(--my,40%) * 1.2);transition:opacity .4s}
+.card.holo .jk::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),inset 0 1px 0 rgba(255,255,255,.5);
+  background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.9) 0 .06em,transparent .07em) 0 0/1.1em 1.1em,
+             radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,248,230,.75) 0 .05em,transparent .06em) .55em .5em/1.4em 1.4em;
+  -webkit-mask:radial-gradient(circle at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.5) 22%,transparent 46%);mask:radial-gradient(circle at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.5) 22%,transparent 46%);mix-blend-mode:screen}
+.card.holo:not(.on) .jk::before{opacity:.3}
+/* 边框：一圈缓慢转动的珠光（conic），只在全息卡上 */
+@property --holo-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card.holo::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:calc(1.3em + 3px);pointer-events:none;
+  background:conic-gradient(from var(--holo-a),#f6d6dc,#f7ecd0,#d4efe9,#dcd8fb,color-mix(in srgb,var(--acc,#f6d6dc) 60%,#fff),#f6d6dc);animation:holo-spin 6s linear infinite;opacity:.85}
+.card.holo.on::after{left:-3px;right:-3px;bottom:-3px;height:auto;filter:none}   /* 覆盖选中卡原来的地面光晕 */
+@keyframes holo-spin{to{--holo-a:360deg}}
+.card.holo .card-state{z-index:2}
+.stage.reduce-fx .card.holo::after{animation:none}
+.stage.reduce-fx .card.holo .jk::before{opacity:.12}
