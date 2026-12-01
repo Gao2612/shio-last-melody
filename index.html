@@ -19,6 +19,7 @@
   <script src="src/achievements.js" defer></script>
   <script src="assets/charts.js" defer></script>
   <script src="assets/stage/loops.js" defer></script>
+  <script src="src/cards-data.js" defer></script>
   <script src="src/script.js" defer></script>
   <script src="src/read-legacy.js" defer></script>
   <script src="src/data.js" defer></script>
@@ -273,6 +274,11 @@
   <div class="cg-view" id="cgView" hidden role="dialog" aria-modal="true" aria-label="CG">
     <img id="cgViewImg" alt="" />
     <div class="cgv-bar"><button type="button" class="cgv-nav" id="cgPrev" aria-label="上一张">‹</button><span class="cgv-cap" id="cgViewCap" data-no-i18n></span><span class="cgv-n num" id="cgViewN" data-no-i18n></span><button type="button" class="cgv-nav" id="cgNext" aria-label="下一张">›</button><button type="button" class="btn text" id="cgClose">关闭</button></div>
+  </div>
+  <!-- 档案「卡册」：单张闪卡查看（跟随鼠标 / 拖动倾斜，倾斜时出现全息光泽，可翻面；← → 换卡，Esc 关闭） -->
+  <div class="hc-view" id="hcView" hidden role="dialog" aria-modal="true" aria-label="卡册">
+    <div class="hc-stage" id="hcStage"><div class="hc-card" id="hcCard"><div class="hc-face hc-front"><img id="hcImg" alt="" draggable="false" /><span class="hc-cap"><b id="hcTitle" data-no-i18n></b><span class="num" id="hcNo"></span></span></div><div class="hc-face hc-back"><b data-no-i18n>汐 声</b><small>SHIO · LAST MELODY</small><span class="num" id="hcBackNo"></span></div></div></div>
+    <div class="cgv-bar"><button type="button" class="cgv-nav" id="hcPrev" aria-label="上一张卡">‹</button><button type="button" class="btn res-btn is-secondary" id="hcFlip">翻面</button><span class="hc-hint">拖动或移动鼠标倾斜卡片，倾斜时会出现全息光泽</span><button type="button" class="cgv-nav" id="hcNext" aria-label="下一张卡">›</button><button type="button" class="cgv-nav" id="hcClose" aria-label="关闭">×</button></div>
   </div>
   <div class="modal-layer" id="modalLayer" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

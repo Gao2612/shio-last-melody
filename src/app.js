@@ -938,6 +938,7 @@ function renderArchive(){
   const sec = {
     replay:['回想', '', `<div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>`],
     cg:['CG', `${cgSeenN} / ${CG_ALL.length}`, `<div class="cg-grid">${cgs}</div>`],
+    cards:['卡册', `${HC.length}`, `<div class="hc-grid">${HC.map((c, i) => `<button type="button" class="hc-thumb" data-hc="${i}" style="background-image:url('assets/cards/th/${c.id}.jpg')" aria-label="${esc(t(c.title))}"><span class="hc-cap"><b>${esc(t(c.title))}</b><span class="num">No.${String(i + 1).padStart(2, '0')}</span></span></button>`).join('')}</div>`],
     achv:['成就', `${achv.length} / ${ACH.LIST.length}`, `<div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul>`],
     ends:['抵达过的结局', `${ends.length} / 2`, ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'],
     songs:['曲目记录', '', songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'],
@@ -965,6 +966,49 @@ $('archiveBody').addEventListener('click', e => {
   const c = e.target.closest('[data-cg]'); if (c) openCg(c.dataset.cg, c);
 });
 $('archiveBody').addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-cg]'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openCg(c.dataset.cg, c); } });
+// ---------- 档案「卡册」（2026-12-01 先生）：30 张场景 + 29 张汐的服装 CG 做成的闪卡，参考 RuiC-card-skill / holo-card-studio 的交互原则。
+// 平时是珠光卡，倾斜时才出现全息光泽（和选曲页的全息卡同一规则）；鼠标跟随 ±24°，拖动 ±40°，阻尼追随；停手后轻摆；可翻面。低演出模式：不轻摆、光泽减弱。
+const HC = window.ShioCards || [];
+let hcAt = 0, hcFrom = null, hcRaf = 0, hcRX = 0, hcRY = 0, hcTX = 0, hcTY = 0, hcFlip = 0, hcFlipT = 0, hcDrag = null, hcMove = 0, hcLast = 0;
+function openHc(i, from){ if (!HC.length) return; hcFrom = from || document.activeElement; $('hcView').hidden = false; showHc(i); Au.sfx('ok'); setTimeout(() => $('hcClose').focus(), 30); if (!hcRaf){ hcLast = performance.now(); hcRaf = requestAnimationFrame(hcFrame); } }
+function showHc(i){
+  hcAt = (i + HC.length) % HC.length; const c = HC[hcAt], img = $('hcImg');
+  img.src = `assets/cards/${c.id}.webp`; $('hcTitle').textContent = t(c.title);
+  const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(hcAt + 1).padStart(2, '0')} / ${HC.length}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
+  hcFlipT = 0; $('hcCard').classList.remove('in'); void $('hcCard').offsetWidth; $('hcCard').classList.add('in');
+}
+function closeHc(){ $('hcView').hidden = true; cancelAnimationFrame(hcRaf); hcRaf = 0; Au.sfx('back'); try { hcFrom?.focus(); } catch {} }
+function hcFrame(now){
+  hcRaf = requestAnimationFrame(hcFrame);
+  const dt = Math.min((now - hcLast) / 1000, .06); hcLast = now; const low = settings.reduceEffects;
+  if (!hcDrag && now - hcMove > 1500 && !low){ const tt = now / 1000; hcTY = Math.sin(tt * .42) * 4; hcTX = Math.sin(tt * .53) * 2.6; }
+  const k = 1 - Math.exp(-dt * 8); hcRX += (hcTX - hcRX) * k; hcRY += (hcTY - hcRY) * k; hcFlip += (hcFlipT - hcFlip) * (1 - Math.exp(-dt * 7));
+  const el = $('hcCard'), tilt = Math.max(0, Math.min(1, (Math.hypot(hcRX, hcRY) - 6) / 30));
+  el.style.setProperty('--rx', `${hcRX.toFixed(2)}deg`); el.style.setProperty('--ry', `${(hcRY + hcFlip * 180).toFixed(2)}deg`);
+  el.style.setProperty('--tilt', (low ? tilt * .4 : tilt).toFixed(3)); el.style.setProperty('--mx', `${(50 + hcRY * 1.6).toFixed(1)}%`); el.style.setProperty('--my', `${(45 - hcRX * 1.6).toFixed(1)}%`);
+}
+$('hcStage').addEventListener('pointerdown', e => { hcDrag = [e.clientX, e.clientY]; $('hcStage').setPointerCapture(e.pointerId); hcMove = performance.now(); });
+$('hcStage').addEventListener('pointermove', e => {
+  const r = $('hcStage').getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+  if (hcDrag){ hcTY = Math.max(-40, Math.min(40, hcTY + (e.clientX - hcDrag[0]) * .35)); hcTX = Math.max(-30, Math.min(30, hcTX - (e.clientY - hcDrag[1]) * .35)); hcDrag = [e.clientX, e.clientY]; }
+  else { hcTY = (u - .5) * 48; hcTX = -(v - .5) * 36; }
+  hcMove = performance.now();
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('hcStage').addEventListener(ev, () => { hcDrag = null; }));
+$('hcStage').addEventListener('pointerleave', () => { hcMove = 0; });
+$('hcStage').addEventListener('dblclick', () => { hcFlipT = hcFlipT ? 0 : 1; });
+$('hcPrev').onclick = () => { showHc(hcAt - 1); Au.sfx('move'); }; $('hcNext').onclick = () => { showHc(hcAt + 1); Au.sfx('move'); };
+$('hcFlip').onclick = () => { hcFlipT = hcFlipT ? 0 : 1; Au.sfx('move'); }; $('hcClose').onclick = closeHc;
+$('hcView').addEventListener('click', e => { if (e.target === $('hcView')) closeHc(); });
+document.addEventListener('keydown', e => {
+  if ($('hcView').hidden) return;
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeHc(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); showHc(hcAt + (e.key === 'ArrowLeft' ? -1 : 1)); Au.sfx('move'); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); hcTX += e.key === 'ArrowUp' ? 8 : -8; hcMove = performance.now(); }   // 键盘 / 手柄：↑↓ 倾斜，F 翻面
+  else if (e.key === 'f' || e.key === 'F'){ e.preventDefault(); hcFlipT = hcFlipT ? 0 : 1; }
+  else if (e.key === 'Tab'){ const f = [...$('hcView').querySelectorAll('button:not([hidden])')], at = f.indexOf(document.activeElement); e.preventDefault(); f[(at + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+}, true);
+$('archiveBody').addEventListener('click', e => { const b = e.target.closest('[data-hc]'); if (b) openHc(Number(b.dataset.hc), b); });
 // ---------- 档案：CG 大图查看（计划 S12）：只列看过、且有图的 CG；← → 切换，Esc / B / 点空白处关闭，关闭后焦点回到原来的格子 ----------
 let cgList = [], cgAt = 0, cgFrom = null;
 function openCg(id, from){

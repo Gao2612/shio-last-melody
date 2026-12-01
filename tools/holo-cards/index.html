@@ -22,7 +22,7 @@ h1{margin:0;font:700 26px/1.2 var(--display);letter-spacing:.22em;text-wrap:bala
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
 .card{position:relative;display:block;width:100%;aspect-ratio:7/5;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--bg2) center/cover;
   box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 2px rgba(245,230,216,.75);transition:transform .25s ease,box-shadow .25s ease;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-.card::before{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:calc(var(--k,0) * .55);pointer-events:none;
+.card::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:calc(var(--k,0) * .45);pointer-events:none;
   background:repeating-linear-gradient(115deg,#ff5f8f 0%,#ffb35c 5%,#fff36a 10%,#6dff9c 15%,#5fd8ff 20%,#8a7dff 25%,#ff5fd2 30%,#ff5f8f 35%) calc(var(--mx,50%) * 2) 0/300% 300%}
 .card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,calc(.08 + var(--k,0) * .3)),transparent 45%)}
 .card .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:8px;padding:22px 12px 9px;text-align:left;
@@ -85,7 +85,7 @@ function renderGrid(kind){
     b.style.backgroundImage = `url(${c.th})`; b.setAttribute('aria-label', `${c.title}，第 ${c.no} 张`);
     b.innerHTML = `<span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span>`;
     b.addEventListener('pointermove', e => { if (reduce) return; const r = b.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
-      b.style.setProperty('--ry', `${(u - .5) * 16}deg`); b.style.setProperty('--rx', `${(.5 - v) * 12}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
+      b.style.setProperty('--ry', `${(u - .5) * 40}deg`); b.style.setProperty('--rx', `${(.5 - v) * 30}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
       b.style.setProperty('--k', Math.min(1, Math.hypot(u - .5, v - .5) * 2.2).toFixed(2)); });
     b.addEventListener('pointerleave', () => { ['--rx', '--ry', '--k'].forEach(p => b.style.removeProperty(p)); });
     b.addEventListener('click', () => open(i));
@@ -124,12 +124,12 @@ void main(){
   float grating = .55 + .45 * sin((vUv.x * 1.4 + vUv.y) * 260.);            // 细密的全息光栅纹
   float k = uFoil * (.35 + .65 * smoothstep(.15, .85, lum)) * grating;        // 亮处箔更明显
   vec3 pearl = mix(vec3(1.), vec3(1., .96, .93), .5);
-  vec3 col = 1. - (1. - base) * (1. - iri * k * .75);                         // screen 叠加彩箔
+  vec3 col = 1. - (1. - base) * (1. - iri * k * .38);                         // screen 叠加彩箔
   col = mix(col, col * pearl + .03, .25 * (1. - uFoil));                      // 静止时的淡珠光
   float g = exp(-dot(vUv - uGlare, vUv - uGlare) * 9.);                        // 跟着指针的高光
-  col += g * (.10 + .22 * uFoil);
+  col += g * (.08 + .12 * uFoil);
   vec2 cell = floor(vUv * vec2(140., 100.)); float sp = step(.985, hash(cell)) * (.5 + .5 * sin(uTime * 5. + hash(cell + 3.) * 30.));
-  col += sp * g * (.25 + uFoil * 1.1) * vec3(1., .97, .9);                     // 细闪，靠近高光处
+  col += sp * g * (.2 + uFoil * .5) * vec3(1., .97, .9);                     // 细闪，靠近高光处
   gl_FragColor = vec4(col, 1.);
 }`;
 
@@ -150,8 +150,8 @@ function initGL(){
   cv.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); lastMove = performance.now(); });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect(); pointerUV.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
-    if (dragging){ tY = Math.max(-.75, Math.min(.75, tY + (e.clientX - last[0]) * .006)); tX = Math.max(-.6, Math.min(.6, tX + (e.clientY - last[1]) * .006)); last = [e.clientX, e.clientY]; }
-    else { tY = (pointerUV.x - .5) * .5; tX = -(pointerUV.y - .5) * .4; }
+    if (dragging){ tY = Math.max(-1.25, Math.min(1.25, tY + (e.clientX - last[0]) * .008)); tX = Math.max(-.9, Math.min(.9, tX + (e.clientY - last[1]) * .008)); last = [e.clientX, e.clientY]; }
+    else { tY = (pointerUV.x - .5) * 1.4; tX = -(pointerUV.y - .5) * 1.0; }
     lastMove = performance.now();
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, () => { dragging = false; }));
@@ -211,7 +211,7 @@ function loop(now){
   const k = reduce ? 1 : 1 - Math.exp(-dt * 8);
   rotX += (tX - rotX) * k; rotY += (tY - rotY) * k; flip += (flipT - flip) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
   card.rotation.set(rotX, rotY + flip * Math.PI, 0);
-  const tilt = Math.max(0, Math.min(1, (Math.hypot(rotX, rotY) - .07) / .28));                 // 待机轻摆不出彩，真正倾斜才出彩
+  const tilt = Math.max(0, Math.min(1, (Math.hypot(rotX, rotY) - .1) / .6));                 // 待机轻摆不出彩，真正倾斜才出彩
   for (const m of [frontMat, backMat]){ m.uniforms.uFoil.value = tilt; m.uniforms.uTime.value = now / 1000; m.uniforms.uTilt.value.set(rotX, rotY); m.uniforms.uGlare.value.set(.5 + rotY * .9, .55 - rotX * .9); }
   backMat.uniforms.uFoil.value = tilt * .5;
   renderer.render(scene, camera);

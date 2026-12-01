@@ -1509,3 +1509,45 @@ td.num{font-weight:400}
 .card.holo .jk{box-shadow:0 0 0 2px rgba(245,230,216,.85)}
 .card.holo:not(.on) .jk::before,.card.holo:not(.on)::after{opacity:0}
 .stage.reduce-fx .card.holo .jk::before,.stage.reduce-fx .card.holo::after{opacity:0}
+
+/* ======================================================================
+   2026-12-01 档案「卡册」：缩略图网格 + 单张闪卡查看
+   卡片 7:5 圆角，珠光细边；全息光泽（彩色带 + 柔光 + 细闪）只随倾斜出现（--tilt 0–1，由 app.js 按倾斜角写入），强度克制。
+   ====================================================================== */
+.hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:1.1em;padding:.2em .2em 1em}
+.hc-thumb{position:relative;aspect-ratio:7/5;border:0;padding:0;border-radius:.9em;overflow:hidden;cursor:pointer;background:#1f1a17 center/cover;
+  box-shadow:0 .5em 1.2em rgba(0,0,0,.4),0 0 0 2px rgba(245,230,216,.7);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.hc-thumb:hover,.stage:not([data-input="mouse"]) .hc-thumb:focus-visible{transform:translateY(-.25em);box-shadow:0 .8em 1.6em rgba(0,0,0,.5),0 0 0 2px rgba(255,244,230,.95);outline:none}
+.hc-cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:baseline;gap:.6em;padding:1.6em .8em .55em;
+  background:linear-gradient(transparent,rgba(12,9,8,.82));color:#f3ece2;text-align:left}
+.hc-cap b{font:600 .82em var(--f-display);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-cap .num{flex:none;font-size:.75em;color:#c7bdb2}
+/* 查看器 */
+.hc-view{position:absolute;inset:0;z-index:var(--z-modal);display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:1em;padding:3% 5% 3%;
+  background:radial-gradient(120% 90% at 50% 42%,rgba(42,34,29,.94),rgba(10,8,7,.97) 70%)}
+.hc-view[hidden]{display:none}
+.hc-stage{width:100%;height:100%;display:grid;place-items:center;perspective:70em;touch-action:none;cursor:grab}
+.hc-stage:active{cursor:grabbing}
+.hc-card{position:relative;height:min(40em,100%);width:auto;aspect-ratio:7/5;max-width:100%;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));--tilt:0}
+.hc-card.in{animation:hc-in .45s var(--spring)}
+@keyframes hc-in{from{opacity:0;transform:scale(.92) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}}
+.hc-face{position:absolute;inset:0;border-radius:1.6em;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 2em 4em rgba(0,0,0,.55),0 0 0 3px rgba(245,230,216,.85)}
+.hc-front img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+.hc-front .hc-cap{padding:3em 1.6em 1.1em}.hc-front .hc-cap b{font-size:1.5em}.hc-front .hc-cap .num{font-size:1em}
+/* 全息：彩色带（soft-light，倾斜才出现）+ 跟着角度走的柔光 + 细闪 */
+.hc-front::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:overlay;opacity:calc(var(--tilt) * .22);
+  -webkit-mask:radial-gradient(70% 70% at var(--mx,50%) var(--my,45%),#000,rgba(0,0,0,.25) 80%);mask:radial-gradient(70% 70% at var(--mx,50%) var(--my,45%),#000,rgba(0,0,0,.25) 80%);
+  background:repeating-linear-gradient(115deg,#ff6f9a 0%,#ffbe6e 5%,#fff07a 10%,#7ff0a8 15%,#6fd4ff 20%,#9c8cff 25%,#ff6fd8 30%,#ff6f9a 35%) calc(var(--mx,50%) * 2.2) calc(var(--my,45%) * 1.4)/320% 320%}
+.hc-front::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,45%),rgba(255,250,240,calc(.12 + var(--tilt) * .18)),transparent 42%),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 .06em,transparent .08em) 0 0/1.1em 1.1em;
+  -webkit-mask:radial-gradient(circle at var(--mx,50%) var(--my,45%),#000 0,rgba(0,0,0,calc(.35 + var(--tilt) * .4)) 30%,transparent 60%);mask:radial-gradient(circle at var(--mx,50%) var(--my,45%),#000 0,rgba(0,0,0,calc(.35 + var(--tilt) * .4)) 30%,transparent 60%)}
+.hc-back{transform:rotateY(180deg);display:grid;place-content:center;justify-items:center;gap:.6em;color:#f3ece2;
+  background:radial-gradient(90% 80% at 50% 40%,#2b2420,#120e0c 75%)}
+.hc-back b{font:700 3.2em var(--f-display);letter-spacing:.3em}
+.hc-back small{font:500 1em var(--f-score);letter-spacing:.24em;color:#c7bdb2}
+.hc-back .num{margin-top:2.2em;font-size:1em;color:var(--c-ui,#e0a35c);letter-spacing:.06em}
+.hc-hint{font-size:var(--fs-small);color:#a99e93;letter-spacing:.04em}
+.stage.reduce-fx .hc-card.in{animation:none}

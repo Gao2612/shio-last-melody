@@ -415,3 +415,4 @@ THE SOFTWARE.
 | assets/stage/loop_rain.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
 | assets/stage/loop_summer.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
 | assets/stage/loop_finale.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
+| assets/cards/*.webp、assets/cards/th/*.jpg | 本项目（Codex 交付：docs/art/coastal-backgrounds 30 张、docs/art/shio-costume-cg 29 张，不含废弃稿） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 档案「卡册」的闪卡原图与缩略图，由 tools/holo-cards/build.py 生成 |
