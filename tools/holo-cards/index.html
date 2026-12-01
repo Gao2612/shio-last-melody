@@ -98,9 +98,9 @@ document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click
 }));
 
 /* ---------- 3D 查看器 ---------- */
-const CW = 7, CH = 5, R = .32, DEPTH = .06;   // 卡片 7:5，圆角
+const CW = 7, CH = 5, R = .32, DEPTH = .2;   // 卡片 7:5，圆角
 let renderer, scene, camera, card, front, back, frontMat, backMat, raf = 0;
-let rotX = 0, rotY = 0, tX = 0, tY = 0, flip = 0, flipT = 0, dragging = false, last = null, lastMove = 0, pointerUV = new THREE.Vector2(.5, .4);
+let rotX = 0, rotY = 0, tX = 0, tY = 0, base = 0, flip = 0, flipT = 0, dragging = false, last = null, lastMove = 0, pointerUV = new THREE.Vector2(.5, .4);
 
 function roundedShape(w, h, r){
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -147,16 +147,16 @@ function initGL(){
   back = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), backMat); back.position.z = -DEPTH / 2 - .017; back.rotation.y = Math.PI; card.add(back);
   scene.add(new THREE.AmbientLight(0xffffff, .7)); const dl = new THREE.DirectionalLight(0xfff2e0, .9); dl.position.set(3, 4, 8); scene.add(dl);
   const cv = renderer.domElement;
-  cv.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); lastMove = performance.now(); });
+  cv.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); lastMove = performance.now(); base += tY; tY = 0; });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect(); pointerUV.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
-    if (dragging){ tY = Math.max(-1.25, Math.min(1.25, tY + (e.clientX - last[0]) * .008)); tX = Math.max(-.9, Math.min(.9, tX + (e.clientY - last[1]) * .008)); last = [e.clientX, e.clientY]; }
-    else { tY = (pointerUV.x - .5) * 1.4; tX = -(pointerUV.y - .5) * 1.0; }
+    if (dragging){ base += (e.clientX - last[0]) * .008; tX = Math.max(-.95, Math.min(.95, tX + (e.clientY - last[1]) * .007)); last = [e.clientX, e.clientY]; }
+    else { tY = (pointerUV.x - .5) * 1.2; tX = -(pointerUV.y - .5) * .9; }
     lastMove = performance.now();
   });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, () => { dragging = false; }));
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, () => { if (!dragging) return; dragging = false; base = Math.round(base / Math.PI) * Math.PI; tX *= .4; }));   // 松手停到最近的一面
   cv.addEventListener('pointerleave', () => { lastMove = 0; });
-  cv.addEventListener('dblclick', () => { flipT = flipT ? 0 : 1; });
+  cv.addEventListener('dblclick', () => { base += Math.PI; });
   addEventListener('resize', size);
 }
 function size(){ const r = $('vStage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.position.z = camera.aspect < 1.2 ? 10.5 / Math.max(.45, camera.aspect / 1.2) : 10.5; camera.updateProjectionMatrix(); }
@@ -192,7 +192,7 @@ function loadImg(src){ if (!imgCache.has(src)) imgCache.set(src, new Promise((re
 async function show(i){
   cur = (i + shown.length) % shown.length; const c = shown[cur];
   $('vTitle').textContent = c.title; $('vMeta').textContent = `${c.kind === 'scene' ? '场景' : '汐'} · 第 ${c.no} / ${cards.length} 张`;
-  flipT = 0;
+  base = Math.round(base / (2 * Math.PI)) * 2 * Math.PI;
   const img = await loadImg(c.img); if (shown[cur] !== c) return;
   frontMat.uniforms.map.value?.dispose(); backMat.uniforms.map.value?.dispose();
   frontMat.uniforms.map.value = faceTexture(c, img); backMat.uniforms.map.value = backTexture(c);
@@ -209,16 +209,17 @@ function loop(now){
   const dt = Math.min((now - lt) / 1000, .06); lt = now;
   if (!dragging && now - lastMove > 1500 && !reduce){ const t = now / 1000; tY = Math.sin(t * .42) * .07; tX = Math.sin(t * .53) * .045; }   // 待机轻摆
   const k = reduce ? 1 : 1 - Math.exp(-dt * 8);
-  rotX += (tX - rotX) * k; rotY += (tY - rotY) * k; flip += (flipT - flip) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
-  card.rotation.set(rotX, rotY + flip * Math.PI, 0);
-  const tilt = Math.max(0, Math.min(1, (Math.hypot(rotX, rotY) - .1) / .6));                 // 待机轻摆不出彩，真正倾斜才出彩
-  for (const m of [frontMat, backMat]){ m.uniforms.uFoil.value = tilt; m.uniforms.uTime.value = now / 1000; m.uniforms.uTilt.value.set(rotX, rotY); m.uniforms.uGlare.value.set(.5 + rotY * .9, .55 - rotX * .9); }
+  rotX += (tX - rotX) * k; rotY += (base + tY - rotY) * (dragging ? 1 - Math.exp(-dt * 14) : k);
+  card.rotation.set(rotX, rotY, 0);
+  const off = ((rotY % Math.PI) + Math.PI * 1.5) % Math.PI - Math.PI / 2;
+  const tilt = Math.max(0, Math.min(1, (Math.hypot(rotX, off) - .12) / .55));                 // 待机轻摆不出彩，真正倾斜才出彩
+  for (const m of [frontMat, backMat]){ m.uniforms.uFoil.value = tilt; m.uniforms.uTime.value = now / 1000; m.uniforms.uTilt.value.set(rotX, off); m.uniforms.uGlare.value.set(.5 + off * .9, .55 - rotX * .9); }
   backMat.uniforms.uFoil.value = tilt * .5;
   renderer.render(scene, camera);
 }
-$('vClose').onclick = close; $('vPrev').onclick = () => show(cur - 1); $('vNext').onclick = () => show(cur + 1); $('vFlip').onclick = () => { flipT = flipT ? 0 : 1; };
+$('vClose').onclick = close; $('vPrev').onclick = () => show(cur - 1); $('vNext').onclick = () => show(cur + 1); $('vFlip').onclick = () => { base += Math.PI; };
 addEventListener('keydown', e => { if ($('viewer').hidden) return;
-  if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'f' || e.key === 'F') flipT = flipT ? 0 : 1; });
+  if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'f' || e.key === 'F') base += Math.PI; });
 
 fetch('cards.json').then(r => r.json()).then(list => {
   cards = list; let k = 'all'; try { k = localStorage.getItem('holoTab') || 'all'; } catch {}
