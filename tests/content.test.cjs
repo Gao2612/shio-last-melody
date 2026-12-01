@@ -215,3 +215,16 @@ test('结算台词：每个条件至少三条，连续两次不重复（先生 2
     for (let n = 0; n < 40; n++){ const r = D.reaction(i, k); assert.notEqual(r.text, prev, `${i} ${k} 连续重复`); assert.ok(r.voice.startsWith(`res_${D.stages[i].id}_${k}`)); prev = r.text; }
   }
 });
+
+test('插曲曲名都有英文、日文翻译（界面里会显示曲名）', () => {
+  const D = globalThis.ShioData, src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/i18n/strings.py'), 'utf8');
+  for (const d of Object.values(D.interludes)) assert.ok(src.includes(`('${d.title}', `), `插曲「${d.title}」没有翻译`);
+});
+
+test('卡册的每张卡都有原图和缩略图', () => {
+  require('../src/cards-data.js'); require('../assets/manifest.js');
+  const fs = require('node:fs'), path = require('node:path');
+  for (const c of globalThis.ShioCards){
+    for (const f of [`assets/cards/${c.id}.webp`, `assets/cards/th/${c.id}.jpg`]) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), `缺少 ${f}`);
+  }
+});

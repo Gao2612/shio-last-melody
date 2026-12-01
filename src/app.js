@@ -968,7 +968,7 @@ $('archiveBody').addEventListener('click', e => {
 $('archiveBody').addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-cg]'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openCg(c.dataset.cg, c); } });
 // ---------- 档案「卡册」（2026-12-01 先生）：30 张场景 + 29 张汐的服装 CG 做成的闪卡，参考 RuiC-card-skill / holo-card-studio 的交互原则。
 // 平时是珠光卡，倾斜时才出现全息光泽（和选曲页的全息卡同一规则）；鼠标跟随 ±24°，拖动 ±40°，阻尼追随；停手后轻摆；可翻面。低演出模式：不轻摆、光泽减弱。
-const HC = window.ShioCards || [];
+const HC = (window.ShioCards || []).filter(c => A.has(`assets/cards/${c.id}.webp`));   // 只列图片真的在的卡（素材缺失时不出现空卡）
 let hcAt = 0, hcFrom = null, hcRaf = 0, hcRX = 0, hcRY = 0, hcTX = 0, hcTY = 0, hcBase = 0, hcDrag = null, hcMove = 0, hcLast = 0;
 // 角度：hcBase 是当前停靠的面（0 正面 / 180 背面，可以累积转很多圈），hcTX / hcTY 是在这个面上的倾斜。
 // 鼠标悬停：±35° / ±25°；拖动：左右可以一直转（看得到卡的厚度和背面），上下 ±55°；松手后停到最近的一面。
