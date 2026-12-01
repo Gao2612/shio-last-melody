@@ -976,6 +976,7 @@ function openHc(i, from){ if (!HC.length) return; hcFrom = from || document.acti
 function showHc(i){
   hcAt = (i + HC.length) % HC.length; const c = HC[hcAt], img = $('hcImg');
   img.src = `assets/cards/${c.id}.webp`; $('hcTitle').textContent = t(c.title);
+  $('hcCard').style.setProperty('--hc-img', `url('assets/cards/${c.id}.webp')`);
   const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(hcAt + 1).padStart(2, '0')} / ${HC.length}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
   hcBase = Math.round(hcBase / 360) * 360; $('hcCard').classList.remove('in'); void $('hcCard').offsetWidth; $('hcCard').classList.add('in');
 }

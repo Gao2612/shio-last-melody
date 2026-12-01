@@ -24,7 +24,7 @@ h1{margin:0;font:700 26px/1.2 var(--display);letter-spacing:.22em;text-wrap:bala
 .card{position:relative;display:block;width:100%;aspect-ratio:7/5;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;--th:18px;
   transition:transform .25s ease;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .card .face{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:var(--bg2) center/cover;transform:translateZ(calc(var(--th) / 2));
-  box-shadow:0 0 0 2px rgba(245,230,216,.8)}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .card .sl{position:absolute;pointer-events:none;transform:translateZ(calc(var(--th) / 2 - var(--th) * (var(--i) + .5) / var(--n)))}
 .card .sl:last-of-type{box-shadow:0 14px 26px rgba(0,0,0,.5)}
 .card .face::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:calc(var(--k,0) * .45);pointer-events:none;
@@ -82,11 +82,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cards = [], shown = [], cur = 0;
 
 /* 圆滑的侧边：n 层切片，按半圆轮廓内收（越靠近正反面越往里收），亮度按该处法线朝向变化（中间亮、两侧暗），像磨圆的卡边 */
-function rimSlices(n){
+function rimSlices(n, url){
   let h = '';
   for (let k = 0; k < n; k++){
     const t = (k + .5) / n, c = 2 * t - 1, inset = (1 - Math.sqrt(1 - c * c)) * 4.5, lit = Math.round(150 + 80 * Math.sqrt(1 - c * c) - 25 * c);
-    h += `<i class="sl" style="--i:${k};--n:${n};inset:${inset.toFixed(2)}px;border-radius:${(14 - inset).toFixed(2)}px;background:rgb(${lit + 18},${lit + 6},${lit - 10})"></i>`;
+    h += `<i class="sl" style="--i:${k};--n:${n};inset:${inset.toFixed(2)}px;border-radius:${(14 - inset).toFixed(2)}px;background:url(${url}) center/cover;filter:brightness(${(.62 + .38 * Math.sqrt(1 - c * c)).toFixed(3)}) saturate(.9)"></i>`;   // 侧边是画面的延续
   }
   return h;
 }
@@ -97,7 +97,7 @@ function renderGrid(kind){
   shown.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.id = 'card-' + c.id;
     b.setAttribute('aria-label', `${c.title}，第 ${c.no} 张`);
-    b.innerHTML = rimSlices(16) + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
+    b.innerHTML = rimSlices(16, c.th) + `<span class="face" style="background-image:url(${c.th})"><span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span></span>`;
     b.addEventListener('pointermove', e => { if (reduce) return; const r = b.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       b.style.setProperty('--ry', `${(u - .5) * 50}deg`); b.style.setProperty('--rx', `${(.5 - v) * 36}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
       b.style.setProperty('--k', Math.min(1, Math.hypot(u - .5, v - .5) * 2.2).toFixed(2)); });
@@ -113,7 +113,7 @@ document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click
 
 /* ---------- 3D 查看器 ---------- */
 const CW = 7, CH = 5, R = .32, DEPTH = .2;   // 卡片 7:5，圆角
-let renderer, scene, camera, card, front, back, frontMat, backMat, raf = 0;
+let bodyMat, renderer, scene, camera, card, front, back, frontMat, backMat, raf = 0;
 let rotX = 0, rotY = 0, tX = 0, tY = 0, base = 0, flip = 0, flipT = 0, dragging = false, last = null, lastMove = 0, pointerUV = new THREE.Vector2(.5, .4);
 
 function roundedShape(w, h, r){
@@ -153,7 +153,10 @@ function initGL(){
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 100); camera.position.set(0, 0, 10.5);
   card = new THREE.Group(); scene.add(card);
   const shape = roundedShape(CW, CH, R);
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedShape(CW - .2, CH - .2, R - .1), { depth:.02, bevelEnabled:true, bevelThickness:DEPTH / 2, bevelSize:.1, bevelSegments:8, curveSegments:16 }), new THREE.MeshStandardMaterial({ color:0xeadbc9, metalness:.35, roughness:.38 }));
+  // 侧边也贴卡面图：顶面 / 侧壁的 UV 都按 (x, y) 投影到卡面，看起来像图一直印到磨圆的边上
+  const PROJ = { generateTopUV:(g, v, a, b, c) => [a, b, c].map(i => new THREE.Vector2(v[i * 3] / CW + .5, v[i * 3 + 1] / CH + .5)),
+    generateSideWallUV:(g, v, a, b, c, d) => [a, b, c, d].map(i => new THREE.Vector2(v[i * 3] / CW + .5, v[i * 3 + 1] / CH + .5)) };
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedShape(CW - .2, CH - .2, R - .1), { depth:.02, bevelEnabled:true, bevelThickness:DEPTH / 2, bevelSize:.1, bevelSegments:8, curveSegments:16, UVGenerator:PROJ }), (bodyMat = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:.15, roughness:.5 })));
   body.position.z = -.01; card.add(body);
   const mk = () => new THREE.ShaderMaterial({ vertexShader:VERT, fragmentShader:FRAG, uniforms:{ map:{ value:null }, uFoil:{ value:0 }, uTime:{ value:0 }, uGlare:{ value:new THREE.Vector2(.5, .4) }, uTilt:{ value:new THREE.Vector2() }, uBack:{ value:0 } } });
   frontMat = mk(); backMat = mk();
@@ -180,7 +183,6 @@ function faceTexture(c, img){
   const W = 1400, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   const s = Math.max(W / img.width, H / img.height); g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
   const gr = g.createLinearGradient(0, H * .7, 0, H); gr.addColorStop(0, 'rgba(12,9,8,0)'); gr.addColorStop(1, 'rgba(12,9,8,.82)'); g.fillStyle = gr; g.fillRect(0, H * .7, W, H * .3);
-  g.strokeStyle = 'rgba(255,240,224,.55)'; g.lineWidth = 3; roundRect(g, 26, 26, W - 52, H - 52, 34); g.stroke();
   g.fillStyle = '#f6efe6'; g.font = '700 50px "Noto Serif SC", serif'; g.textBaseline = 'alphabetic'; g.fillText(c.title, 64, H - 70);
   g.font = '500 30px "IBM Plex Sans Condensed", sans-serif'; g.fillStyle = 'rgba(246,239,230,.8)'; g.textAlign = 'right';
   g.fillText(`${c.kind === 'scene' ? 'SCENE' : 'SHIO'} · No.${String(c.no).padStart(2, '0')} / ${cards.length}`, W - 64, H - 72);
@@ -210,6 +212,7 @@ async function show(i){
   const img = await loadImg(c.img); if (shown[cur] !== c) return;
   frontMat.uniforms.map.value?.dispose(); backMat.uniforms.map.value?.dispose();
   frontMat.uniforms.map.value = faceTexture(c, img); backMat.uniforms.map.value = backTexture(c);
+  bodyMat.map?.dispose(); bodyMat.map = new THREE.Texture(img); bodyMat.map.encoding = THREE.sRGBEncoding; bodyMat.map.needsUpdate = true; bodyMat.needsUpdate = true;
   loadImg(shown[(cur + 1) % shown.length].img); loadImg(shown[(cur - 1 + shown.length) % shown.length].img);   // 预载前后两张
 }
 function open(i){
