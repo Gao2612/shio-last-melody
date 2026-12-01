@@ -106,10 +106,6 @@
 
 ![课桌小睡汐 · 蓝白短袖校服](24-nap-summer-cg.webp)
 
-## 室内瑜伽汐 · 婴儿式
-
-![室内瑜伽汐 · 婴儿式](25-yoga-child-pose-cg.webp)
-
 ## 上课汐 · 短袖短裤校服
 
 ![上课汐 · 短袖短裤校服](26-class-summer-shorts-cg.webp)
@@ -118,29 +114,9 @@
 
 ![课桌小睡汐 · 短袖短裤校服](27-nap-summer-shorts-cg.webp)
 
-## 室内瑜伽汐 · 后上方视角
-
-![室内瑜伽汐 · 后上方视角](28-yoga-rear-stretch-cg.webp)
-
-## 瑜伽汐 · 斜后方近景
-
-![瑜伽汐 · 斜后方近景](29-yoga-close-cg.webp)
-
-## 瑜伽汐 · 正后方近景
-
-![瑜伽汐 · 正后方近景](30-yoga-rear-close-cg.webp)
-
 ## 足球汐
 
 ![足球汐](31-soccer-cg.webp)
-
-## 瑜伽汐 · 正后方特写
-
-![瑜伽汐 · 正后方特写](32-yoga-back-zoom-cg.webp)
-
-## 瑜伽汐 · 正后方完整近景
-
-![瑜伽汐 · 正后方完整近景](33-yoga-back-full-cg.webp)
 
 ## 汐 · 雾气浴室
 
@@ -151,3 +127,14 @@
 ![汐 · 站立淋浴](35-standing-shower-cg.webp)
 
 2026-11-30：先生要求把前景的磨砂玻璃挡板换成雾气；遮挡范围不变（原挡板区域完全被雾覆盖，上沿另外多出一段飘起的雾）。
+
+## 废弃稿件（2026-12-01 先生：跪在地上做瑜伽的几张不用）
+
+以下 6 张移到 `deprecated/`，只作存档，不做闪卡、不接入游戏。
+
+- 室内瑜伽汐 · 婴儿式：[`deprecated/25-yoga-child-pose-cg.webp`](deprecated/25-yoga-child-pose-cg.webp)
+- 室内瑜伽汐 · 后上方视角：[`deprecated/28-yoga-rear-stretch-cg.webp`](deprecated/28-yoga-rear-stretch-cg.webp)
+- 瑜伽汐 · 斜后方近景：[`deprecated/29-yoga-close-cg.webp`](deprecated/29-yoga-close-cg.webp)
+- 瑜伽汐 · 正后方近景：[`deprecated/30-yoga-rear-close-cg.webp`](deprecated/30-yoga-rear-close-cg.webp)
+- 瑜伽汐 · 正后方特写：[`deprecated/32-yoga-back-zoom-cg.webp`](deprecated/32-yoga-back-zoom-cg.webp)
+- 瑜伽汐 · 正后方完整近景：[`deprecated/33-yoga-back-full-cg.webp`](deprecated/33-yoga-back-full-cg.webp)
