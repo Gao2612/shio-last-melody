@@ -1223,7 +1223,7 @@ window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get 
 (function cardTilt(){
   const deck = $('deck'); if (!deck) return;
   let tx = 0, ty = 0, gx = 0, gy = 0, mx = 50, my = 50, lastMove = 0, last = performance.now(), raf = 0, cur = null, switchAt = 0;
-  const reset = (c) => { if (!c) return; c.classList.remove('tilting'); ['--tx', '--ty', '--mx', '--my', '--sx', '--sy'].forEach(k => c.style.removeProperty(k)); };
+  const reset = (c) => { if (!c) return; c.classList.remove('tilting'); ['--tx', '--ty', '--mx', '--my', '--sx', '--sy', '--tilt'].forEach(k => c.style.removeProperty(k)); };
   deck.addEventListener('pointermove', e => {
     const c = deck.querySelector('.card.on'); if (!c) return;
     const r = c.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
@@ -1247,6 +1247,7 @@ window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get 
       c.classList.add('tilting');
       c.style.setProperty('--tx', `${tx.toFixed(2)}deg`); c.style.setProperty('--ty', `${ty.toFixed(2)}deg`);
       c.style.setProperty('--mx', `${now - lastMove > 1500 ? 50 + ty * 4 : mx}%`); c.style.setProperty('--my', `${now - lastMove > 1500 ? 40 - tx * 4 : my}%`);
+      c.style.setProperty('--tilt', Math.max(0, Math.min(1, (Math.hypot(tx, ty) - 3.5) / 8)).toFixed(3));   // 倾斜程度 0–1：待机轻摆（≤3.5°）时为 0，全息卡只在真正倾斜时出彩
       c.style.setProperty('--sx', `${(-ty * .12).toFixed(2)}em`); c.style.setProperty('--sy', `${(1 + tx * .08).toFixed(2)}em`);
     } else last = now;
     raf = requestAnimationFrame(frame);

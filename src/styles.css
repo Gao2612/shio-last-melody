@@ -1499,3 +1499,13 @@ td.num{font-weight:400}
 .card.holo::after{inset:-3px;background:conic-gradient(from var(--holo-a),#ff7aa8,#ffc27a,#fff07a,#86ffb0,#7ad8ff,#a08cff,#ff7ae0,#ff7aa8);animation-duration:4s;filter:saturate(.9) brightness(1.05)}
 .stage.reduce-fx .card.holo .jk::after{animation:none}
 .stage.reduce-fx .card.holo .jk::before{opacity:.25}
+/* 2026-12-01 先生：全息卡平时保持珠光，只有倾斜时才出彩。--tilt（0–1）由 cardTilt 按倾斜角写入，待机轻摆不算倾斜 */
+.card.holo{--tilt:0}
+.card.holo .jk::before{opacity:calc(var(--tilt) * .62)}
+.card.holo .jk::after{opacity:calc(.15 + var(--tilt) * .85)}
+.card.holo::after{opacity:calc(var(--tilt) * .9)}
+.card.holo.on::before{opacity:calc(var(--tilt))}
+/* 珠光底：全息卡在没有倾斜时看起来和珠光卡一样（静态淡珠光边 + 淡箔），倾斜后彩色盖上来 */
+.card.holo .jk{box-shadow:0 0 0 2px rgba(245,230,216,.85)}
+.card.holo:not(.on) .jk::before,.card.holo:not(.on)::after{opacity:0}
+.stage.reduce-fx .card.holo .jk::before,.stage.reduce-fx .card.holo::after{opacity:0}
