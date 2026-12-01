@@ -38,6 +38,25 @@ function normKeys(k){
 }
 function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 
+const mkCanvas = (w, h) => typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : (root.document && root.document.createElement ? Object.assign(root.document.createElement('canvas'), { width:w, height:h }) : null);
+/** 演奏远景的统一处理：铺满（地平线在图的 30% 高度）→ 地平线以下叠一层提亮的同一张图（先生 11-30：黑的地方太多）→ 整体压暗。
+    draw(ctx, X, Y, s) 负责把源图画在 (X, Y)、缩放 s；循环帧只画自己那一块，所以提亮和压暗都只作用在已有像素上（source-atop），不会把空白处涂黑。 */
+function paintPlayBg(g, W, H, hy, dpr, iw, ih, draw, clip){
+  const s = Math.max(W / iw, H / ih), X = (W - iw * s) / 2, Y = hy - ih * s * .3;
+  draw(g, X, Y, s);
+  const [cx, cy, cw, ch] = clip || [0, 0, W, H];
+  const lift = mkCanvas(Math.max(1, Math.round(cw * dpr)), Math.max(1, Math.round(ch * dpr))), lg = lift && lift.getContext && lift.getContext('2d');
+  if (lg && lg.createLinearGradient){
+    lg.setTransform(dpr, 0, 0, dpr, -cx * dpr, -cy * dpr); lg.filter = 'brightness(1.9) saturate(1.1)'; draw(lg, X, Y, s); lg.filter = 'none';
+    lg.globalCompositeOperation = 'destination-in'; const m = lg.createLinearGradient(0, hy, 0, H); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.35, 'rgba(0,0,0,.75)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    lg.fillStyle = m; lg.fillRect(cx, cy, cw, ch);
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lift, 0, 0); g.restore();
+  }
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  [[0, 'rgba(6,6,14,.18)'], [hy / H * .8, 'rgba(6,6,14,.06)'], [hy / H, 'rgba(5,5,12,.16)'], [hy / H + .15, 'rgba(5,5,12,.36)'], [hy / H + .4, 'rgba(4,4,10,.52)'], [1, 'rgba(4,4,10,.66)']].forEach(([o, col]) => gr.addColorStop(Math.min(1, o), col));
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(cx, cy, cw, ch); g.restore();
+}
+
 class RhythmEngine{
   constructor(canvas){
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
@@ -109,7 +128,8 @@ class RhythmEngine{
     this.theme = [th0[0], th0[1], /^#[0-9a-f]{6}$/i.test(stage.color || '') ? stage.color : th0[2], NOTE_IVORY];
     this.accent = /^#[0-9a-f]{6}$/i.test(stage.color || '') ? stage.color : th0[3];   // 本章色：音块、命中光、判定线光晕的点缀
     // 专用演奏远景（docs/art-briefs/PLAY_BACKGROUNDS.md）：有图就画图，图没到 / 读不出来时照旧用程序画的夜空与城市剪影
-    this.bgImg = null; this._bg = null;
+    this.bgImg = null; this._bg = null; this.bgLoop = null; this._loopFrames = null;
+    if (opts.loop && opts.loop.src && typeof root.Image === 'function'){ const L = { ...opts.loop, img:new root.Image() }; L.img.onload = () => { if (this.stage === stage){ this.bgLoop = L; this._loopFrames = null; } }; L.img.src = opts.loop.src; }
     if (opts.bg && typeof root.Image === 'function'){ const im = new root.Image(); im.onload = () => { if (this.stage === stage){ this.bgImg = im; this._bg = null; } }; im.src = opts.bg; }
     const tm = this.tm = T.TimingMap.of(stage);
     this.beatSec = tm.spbAt(0); this.approach = clamp(this.settings.approach, 1.2, 3.2); this.endTime = tm.timeOf(stage.beats) + 1;
@@ -254,27 +274,32 @@ class RhythmEngine{
   staticBg(W, H, th, hy){
     const dpr = Math.min(root.devicePixelRatio || 1, 2), im = this.bgImg, key = `${W}x${H}@${dpr}|${th.join(',')}|${im ? im.src : ''}`;
     if (this._bg && this._bg.key === key) return this._bg.cv;
-    const make = (w, h) => typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : (root.document && root.document.createElement ? Object.assign(root.document.createElement('canvas'), { width:w, height:h }) : null);
-    const cv = make(Math.round(W * dpr), Math.round(H * dpr)), g = cv && cv.getContext && cv.getContext('2d'); if (!g || !g.createLinearGradient) return null;
+    const cv = mkCanvas(Math.round(W * dpr), Math.round(H * dpr)), g = cv && cv.getContext && cv.getContext('2d'); if (!g || !g.createLinearGradient) return null;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const lin = (x0, y0, x1, y1, st) => { const gr = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
-    if (im && im.naturalWidth){
-      // 远景图按「铺满」画（地平线在图的 30% 高度，和轨道的消失点对齐）；地平线以下逐渐压暗，保证音符和判定线清楚
-      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
-      g.drawImage(im, (W - w) / 2, hy - h * .3, w, h);
-      // 远景图下半部分本来就画得很暗（原图下 1/4 平均亮度只有 26–41），黑的地方太多（先生 11-30）：地平线以下叠一层提亮的同一张图，从地平线往下渐渐变强
-      const lift = make(Math.round(W * dpr), Math.round(H * dpr)), lg = lift && lift.getContext && lift.getContext('2d');
-      if (lg && lg.createLinearGradient){
-        lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.filter = 'brightness(1.9) saturate(1.1)'; lg.drawImage(im, (W - w) / 2, hy - h * .3, w, h); lg.filter = 'none';
-        lg.globalCompositeOperation = 'destination-in'; const m = lg.createLinearGradient(0, hy, 0, H); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.35, 'rgba(0,0,0,.75)'); m.addColorStop(1, 'rgba(0,0,0,1)');
-        lg.fillStyle = m; lg.fillRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lift, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      g.fillStyle = lin(0, 0, 0, H, [[0, 'rgba(6,6,14,.18)'], [hy / H * .8, 'rgba(6,6,14,.06)'], [hy / H, 'rgba(5,5,12,.16)'], [hy / H + .15, 'rgba(5,5,12,.36)'], [hy / H + .4, 'rgba(4,4,10,.52)'], [1, 'rgba(4,4,10,.66)']]); g.fillRect(0, 0, W, H);
-    } else {
+    if (im && im.naturalWidth) paintPlayBg(g, W, H, hy, dpr, im.naturalWidth, im.naturalHeight, (ctx, X, Y, s) => ctx.drawImage(im, X, Y, im.naturalWidth * s, im.naturalHeight * s));
+    else {
       g.fillStyle = lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); g.fillRect(0, 0, W, hy);
       g.fillStyle = lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); g.fillRect(0, hy, W, H - hy);
     }
-    this._bg = { key, cv }; return cv;
+    this._bg = { key, cv }; this._loopFrames = null; return cv;
+  }
+  /** 远景的循环区域（docs/art/play-background-loops 裁出的 10 帧）：按当前画面尺寸，把每一帧经过和静态背景完全相同的处理（铺满、提亮、压暗），缓存成小画布 */
+  loopFrames(W, H, hy){
+    const L = this.bgLoop, im = this.bgImg; if (!L || !L.img || !L.img.naturalWidth || !im || !im.naturalWidth) return null;
+    const dpr = Math.min(root.devicePixelRatio || 1, 2), key = `${W}x${H}@${dpr}|${L.img.src}`;
+    if (this._loopFrames && this._loopFrames.key === key) return this._loopFrames;
+    const sw = L.size ? L.size[0] : im.naturalWidth, k0 = im.naturalWidth / sw;   // 原图坐标 → 实际远景图坐标
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), X0 = (W - im.naturalWidth * s) / 2, Y0 = hy - im.naturalHeight * s * .3;
+    const rx = Math.floor(X0 + L.x * k0 * s), ry = Math.floor(Y0 + L.y * k0 * s), rw = Math.ceil(L.w * k0 * s) + 2, rh = Math.ceil(L.h * k0 * s) + 2;
+    const frames = [];
+    for (let f = 0; f < L.frames; f++){
+      const cv = mkCanvas(Math.max(1, Math.round(rw * dpr)), Math.max(1, Math.round(rh * dpr))), g = cv && cv.getContext && cv.getContext('2d'); if (!g) return null;
+      g.setTransform(dpr, 0, 0, dpr, -rx * dpr, -ry * dpr);
+      paintPlayBg(g, W, H, hy, dpr, im.naturalWidth, im.naturalHeight, (ctx, X, Y, sc) => ctx.drawImage(L.img, 0, f * L.h, L.w, L.h, X + L.x * k0 * sc, Y + L.y * k0 * sc, L.w * k0 * sc, L.h * k0 * sc), [rx, ry, rw, rh]);
+      frames.push(cv);
+    }
+    return (this._loopFrames = { key, frames, rx, ry, rw, rh, ms:L.ms || 200 });
   }
   lin(x0, y0, x1, y1, stops){ const g = this.ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
 
@@ -297,6 +322,12 @@ class RhythmEngine{
     // 计划第 5 节：天空与海面的两层渐变每帧都一样，画进按尺寸 / 主题缓存的离屏画布，只在尺寸或章节变化时重画（没有离屏画布时照旧直接画）
     const bg = this.staticBg(W, H, th, hy);
     if (bg) c.drawImage(bg, 0, 0, W, H);
+    // 远景循环：只叠会动的那一块，相邻两帧交叉淡入（低演出模式不播）
+    if (bg && !low && this.bgLoop){
+      const LF = this.loopFrames(W, H, hy);
+      if (LF){ const n = LF.frames.length, ph = (performance.now() / LF.ms) % n, i0 = Math.floor(ph), i1 = (i0 + 1) % n, a = ph - i0;
+        c.drawImage(LF.frames[i0], LF.rx, LF.ry, LF.rw, LF.rh); c.save(); c.globalAlpha = a; c.drawImage(LF.frames[i1], LF.rx, LF.ry, LF.rw, LF.rh); c.restore(); }
+    }
     else {
       c.fillStyle = this.lin(0, 0, 0, hy, [[0, th[0]], [.72, th[1]], [1, rgba(th[2], .85)]]); c.fillRect(0, 0, W, hy);
       c.fillStyle = this.lin(0, hy, 0, H, [[0, rgba(th[1], .9)], [.16, '#090b1f'], [1, '#04050d']]); c.fillRect(0, hy, W, H - hy);

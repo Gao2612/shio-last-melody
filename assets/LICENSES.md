@@ -410,3 +410,8 @@ THE SOFTWARE.
 | assets/stage/play_rain.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「第二章 · 雨夜海岸」，无人物文字；原图 `docs/art/play-background-previews/03-rain.webp`（1672×941） |
 | assets/stage/play_summer.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「第三章 · 夏夜烟花」，无人物文字；原图 `docs/art/play-background-previews/04-fireworks.webp`（1672×941） |
 | assets/stage/play_finale.webp | 本项目（Codex 交付，生成工具待先生确认） | 项目内使用，按项目既有 AI 素材记录 | 2026-11-30 | 演奏远景「终章 · 海边舞台」，无人物文字；原图 `docs/art/play-background-previews/05-finale.webp`（1672×941） |
+| assets/stage/loop_prologue.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
+| assets/stage/loop_daily.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
+| assets/stage/loop_rain.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
+| assets/stage/loop_summer.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
+| assets/stage/loop_finale.webp | 本项目（Codex 交付的 10 帧循环，Claude 裁出会动的区域） | 项目内使用，按项目既有 AI 素材记录 | 2026-12-01 | 由 docs/art/play-background-loops 的 10 帧裁切拼成竖排长条，坐标见 assets/stage/loops.js |
