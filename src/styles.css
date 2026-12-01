@@ -1570,3 +1570,6 @@ td.num{font-weight:400}
 /* 卡册查看器打开时，下面的档案页和背景不再绘制（被查看器完全盖住），每帧只合成卡片本身；查看器底色改成不透明 */
 .stage.hc-open .bg,.stage.hc-open .scene,.stage.hc-open .screen,.stage.hc-open .sprite,.stage.hc-open .cg{visibility:hidden}
 .hc-view{background:radial-gradient(120% 90% at 50% 42%,#2a221d,#0a0807 70%)}
+
+/* 2026-12-01 夜间：演奏 HUD 剩余时间与上方分数同一款等宽数字（Plex Condensed 400），每秒跳动时宽度不变 */
+.ph-right small{font-family:var(--f-score);font-style:normal;font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums}
