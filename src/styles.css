@@ -1551,3 +1551,4 @@ td.num{font-weight:400}
 .hc-back .num{margin-top:2.2em;font-size:1em;color:var(--c-ui,#e0a35c);letter-spacing:.06em}
 .hc-hint{font-size:var(--fs-small);color:#a99e93;letter-spacing:.04em}
 .stage.reduce-fx .hc-card.in{animation:none}
+.hc-thumb .hc-cap b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
