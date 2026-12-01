@@ -1,0 +1,228 @@
+<title>汐声闪卡册</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=IBM+Plex+Sans+Condensed:wght@400;500&display=swap">
+<style>
+/* 布局：上方一条安静的标题与分类切换，下面是卡片网格；点开一张进入全屏 3D 查看（拖动旋转、双击翻面、← → 换卡）。
+   色调沿用游戏的暖炭灰夜色，强调色是琥珀；单一深色主题（卡册像在夜里翻看）。 */
+:root{
+  --bg:#15110f; --bg2:#1f1a17; --line:rgba(255,235,210,.12); --fg:#f3ece2; --fg2:#c7bdb2; --fg3:#958b81; --amber:#e0a35c;
+  --display:"Noto Serif SC","Songti SC",serif; --num:"IBM Plex Sans Condensed","PingFang SC",system-ui,sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--num);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+main{max-width:1180px;margin:0 auto;display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{margin:0;font:700 26px/1.2 var(--display);letter-spacing:.22em;text-wrap:balance}
+.sub{margin:.35em 0 0;color:var(--fg2);font-size:14px;max-width:62ch}
+.tabs{display:flex;gap:6px}
+.tabs button{font:500 13px var(--num);letter-spacing:.14em;color:var(--fg2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{color:var(--bg);background:var(--amber);border-color:var(--amber)}
+.tabs button:focus-visible,.card:focus-visible,.vbtn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{position:relative;display:block;width:100%;aspect-ratio:7/5;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--bg2) center/cover;
+  box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 2px rgba(245,230,216,.75);transition:transform .25s ease,box-shadow .25s ease;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.card::before{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:calc(var(--k,0) * .55);pointer-events:none;
+  background:repeating-linear-gradient(115deg,#ff5f8f 0%,#ffb35c 5%,#fff36a 10%,#6dff9c 15%,#5fd8ff 20%,#8a7dff 25%,#ff5fd2 30%,#ff5f8f 35%) calc(var(--mx,50%) * 2) 0/300% 300%}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,calc(.08 + var(--k,0) * .3)),transparent 45%)}
+.card .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:8px;padding:22px 12px 9px;text-align:left;
+  background:linear-gradient(transparent,rgba(12,9,8,.82));color:var(--fg);font:500 13px var(--display);letter-spacing:.06em}
+.card .cap span:last-child{font:500 12px var(--num);color:var(--fg2);flex:none}
+.foot{color:var(--fg3);font-size:12.5px}
+.foot a{color:var(--fg2)}
+/* 查看器 */
+.viewer{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 90% at 50% 40%,#2a221d,#0d0a09 70%);display:grid;grid-template-rows:auto 1fr auto}
+.viewer[hidden]{display:none}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.vtop,.vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.vtop{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.vbar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.vtitle{font:700 18px var(--display);letter-spacing:.14em}
+.vmeta{color:var(--fg2);font-size:13px;letter-spacing:.08em}
+.vbtn{font:500 13px var(--num);letter-spacing:.12em;color:var(--fg);background:rgba(255,235,210,.06);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.vbtn:hover{background:rgba(255,235,210,.12)}
+.hint{color:var(--fg3);font-size:12.5px}
+.vstage{position:relative;min-height:0}
+@media (max-width:560px){ .hint{display:none} h1{font-size:22px} }
+@media (prefers-reduced-motion:reduce){ .card{transition:none} }
+</style>
+
+<main>
+  <header>
+    <div>
+      <h1>汐声 · 闪卡册</h1>
+      <p class="sub">30 张海滨小城的场景，和 29 张汐的服装 CG。平时是珠光卡，倾斜时才出现全息箔。点开一张卡可以拖动旋转、双击翻面。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="分类">
+      <button type="button" id="tab-all" data-k="all" aria-pressed="true">全部 59</button>
+      <button type="button" id="tab-scene" data-k="scene" aria-pressed="false">场景 30</button>
+      <button type="button" id="tab-shio" data-k="shio" aria-pressed="false">汐 29</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <p class="foot">交互原则参考 <a href="https://github.com/HRuiCcc/RuiC-card-skill" target="_blank" rel="noopener">RuiC-card-skill</a> 与 <a href="https://github.com/EverettFish/holo-card-studio" target="_blank" rel="noopener">holo-card-studio</a>（MIT）：视角驱动的全息箔、阻尼跟随的倾斜、待机轻摆、翻面。卡面插画均为《汐声》项目素材。</p>
+</main>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="vtop"><div><div class="vtitle" id="vTitle"></div><div class="vmeta" id="vMeta"></div></div><button type="button" class="vbtn" id="vClose">关闭 Esc</button></div>
+  <div class="vstage" id="vStage"></div>
+  <div class="vbar"><button type="button" class="vbtn" id="vPrev">← 上一张</button><span class="hint">拖动旋转 · 双击或 F 翻面 · 停手后会轻轻摆动</span><span style="display:flex;gap:8px"><button type="button" class="vbtn" id="vFlip">翻面</button><button type="button" class="vbtn" id="vNext">下一张 →</button></span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cards = [], shown = [], cur = 0;
+
+/* ---------- 网格（缩略图，CSS 倾斜 + 彩箔，只在悬停倾斜时出彩） ---------- */
+function renderGrid(kind){
+  shown = cards.filter(c => kind === 'all' || c.kind === kind);
+  const g = $('grid'); g.replaceChildren();
+  shown.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.id = 'card-' + c.id;
+    b.style.backgroundImage = `url(${c.th})`; b.setAttribute('aria-label', `${c.title}，第 ${c.no} 张`);
+    b.innerHTML = `<span class="cap"><span>${c.title}</span><span>No.${String(c.no).padStart(2, '0')}</span></span>`;
+    b.addEventListener('pointermove', e => { if (reduce) return; const r = b.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      b.style.setProperty('--ry', `${(u - .5) * 16}deg`); b.style.setProperty('--rx', `${(.5 - v) * 12}deg`); b.style.setProperty('--mx', `${u * 100}%`); b.style.setProperty('--my', `${v * 100}%`);
+      b.style.setProperty('--k', Math.min(1, Math.hypot(u - .5, v - .5) * 2.2).toFixed(2)); });
+    b.addEventListener('pointerleave', () => { ['--rx', '--ry', '--k'].forEach(p => b.style.removeProperty(p)); });
+    b.addEventListener('click', () => open(i));
+    g.append(b);
+  });
+}
+document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
+  renderGrid(t.dataset.k); try { localStorage.setItem('holoTab', t.dataset.k); } catch {}
+}));
+
+/* ---------- 3D 查看器 ---------- */
+const CW = 7, CH = 5, R = .32, DEPTH = .06;   // 卡片 7:5，圆角
+let renderer, scene, camera, card, front, back, frontMat, backMat, raf = 0;
+let rotX = 0, rotY = 0, tX = 0, tY = 0, flip = 0, flipT = 0, dragging = false, last = null, lastMove = 0, pointerUV = new THREE.Vector2(.5, .4);
+
+function roundedShape(w, h, r){
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function planeUV(geo, w, h){ const p = geo.attributes.position, uv = []; for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / w + .5, p.getY(i) / h + .5); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return geo; }
+
+const VERT = `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`;
+// 全息箔：颜色由视线方向 + 卡面位置决定（参考仓库里 uView 的做法），只在倾斜时出现（uFoil）；静止时只有很淡的珠光
+const FRAG = `uniform sampler2D map; uniform float uFoil; uniform float uTime; uniform vec2 uGlare; uniform vec2 uTilt; uniform float uBack;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 spectrum(float t){ return .5 + .5 * cos(6.2832 * (t + vec3(0., .33, .67))); }
+void main(){
+  vec3 base = texture2D(map, vUv).rgb;
+  float lum = dot(base, vec3(.299, .587, .114));
+  float ph = vUv.x * 1.1 + vUv.y * .6 + uTilt.y * 1.8 - uTilt.x * 1.3 + dot(vN, vV) * .4;
+  vec3 iri = spectrum(ph);
+  float grating = .55 + .45 * sin((vUv.x * 1.4 + vUv.y) * 260.);            // 细密的全息光栅纹
+  float k = uFoil * (.35 + .65 * smoothstep(.15, .85, lum)) * grating;        // 亮处箔更明显
+  vec3 pearl = mix(vec3(1.), vec3(1., .96, .93), .5);
+  vec3 col = 1. - (1. - base) * (1. - iri * k * .75);                         // screen 叠加彩箔
+  col = mix(col, col * pearl + .03, .25 * (1. - uFoil));                      // 静止时的淡珠光
+  float g = exp(-dot(vUv - uGlare, vUv - uGlare) * 9.);                        // 跟着指针的高光
+  col += g * (.10 + .22 * uFoil);
+  vec2 cell = floor(vUv * vec2(140., 100.)); float sp = step(.985, hash(cell)) * (.5 + .5 * sin(uTime * 5. + hash(cell + 3.) * 30.));
+  col += sp * g * (.25 + uFoil * 1.1) * vec3(1., .97, .9);                     // 细闪，靠近高光处
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+function initGL(){
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  $('vStage').append(renderer.domElement);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 100); camera.position.set(0, 0, 10.5);
+  card = new THREE.Group(); scene.add(card);
+  const shape = roundedShape(CW, CH, R);
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth:DEPTH, bevelEnabled:true, bevelThickness:.015, bevelSize:.015, bevelSegments:2, curveSegments:10 }), new THREE.MeshStandardMaterial({ color:0xf1e4d6, metalness:.55, roughness:.35 }));
+  body.position.z = -DEPTH / 2; card.add(body);
+  const mk = () => new THREE.ShaderMaterial({ vertexShader:VERT, fragmentShader:FRAG, uniforms:{ map:{ value:null }, uFoil:{ value:0 }, uTime:{ value:0 }, uGlare:{ value:new THREE.Vector2(.5, .4) }, uTilt:{ value:new THREE.Vector2() }, uBack:{ value:0 } } });
+  frontMat = mk(); backMat = mk();
+  front = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), frontMat); front.position.z = DEPTH / 2 + .017; card.add(front);
+  back = new THREE.Mesh(planeUV(new THREE.ShapeGeometry(roundedShape(CW - .12, CH - .12, R - .06), 12), CW - .12, CH - .12), backMat); back.position.z = -DEPTH / 2 - .017; back.rotation.y = Math.PI; card.add(back);
+  scene.add(new THREE.AmbientLight(0xffffff, .7)); const dl = new THREE.DirectionalLight(0xfff2e0, .9); dl.position.set(3, 4, 8); scene.add(dl);
+  const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); lastMove = performance.now(); });
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(); pointerUV.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+    if (dragging){ tY = Math.max(-.75, Math.min(.75, tY + (e.clientX - last[0]) * .006)); tX = Math.max(-.6, Math.min(.6, tX + (e.clientY - last[1]) * .006)); last = [e.clientX, e.clientY]; }
+    else { tY = (pointerUV.x - .5) * .5; tX = -(pointerUV.y - .5) * .4; }
+    lastMove = performance.now();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, () => { dragging = false; }));
+  cv.addEventListener('pointerleave', () => { lastMove = 0; });
+  cv.addEventListener('dblclick', () => { flipT = flipT ? 0 : 1; });
+  addEventListener('resize', size);
+}
+function size(){ const r = $('vStage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.position.z = camera.aspect < 1.2 ? 10.5 / Math.max(.45, camera.aspect / 1.2) : 10.5; camera.updateProjectionMatrix(); }
+
+/* 卡面贴图：插画铺满 + 细珠光边 + 底部标题条；背面：夜色底、潮线、卡册编号 */
+function faceTexture(c, img){
+  const W = 1400, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const s = Math.max(W / img.width, H / img.height); g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+  const gr = g.createLinearGradient(0, H * .7, 0, H); gr.addColorStop(0, 'rgba(12,9,8,0)'); gr.addColorStop(1, 'rgba(12,9,8,.82)'); g.fillStyle = gr; g.fillRect(0, H * .7, W, H * .3);
+  g.strokeStyle = 'rgba(255,240,224,.55)'; g.lineWidth = 3; roundRect(g, 26, 26, W - 52, H - 52, 34); g.stroke();
+  g.fillStyle = '#f6efe6'; g.font = '700 50px "Noto Serif SC", serif'; g.textBaseline = 'alphabetic'; g.fillText(c.title, 64, H - 70);
+  g.font = '500 30px "IBM Plex Sans Condensed", sans-serif'; g.fillStyle = 'rgba(246,239,230,.8)'; g.textAlign = 'right';
+  g.fillText(`${c.kind === 'scene' ? 'SCENE' : 'SHIO'} · No.${String(c.no).padStart(2, '0')} / ${cards.length}`, W - 64, H - 72);
+  return tex(cv);
+}
+function backTexture(c){
+  const W = 1400, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createRadialGradient(W / 2, H * .4, 50, W / 2, H / 2, W * .7); bg.addColorStop(0, '#2b2420'); bg.addColorStop(1, '#120e0c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(224,163,92,.35)'; g.lineWidth = 2;
+  for (let k = 0; k < 7; k++){ g.beginPath(); for (let x = 0; x <= W; x += 10){ const y = H * .62 + k * 26 + Math.sin(x / 70 + k) * 9; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  g.strokeStyle = 'rgba(255,240,224,.45)'; g.lineWidth = 3; roundRect(g, 26, 26, W - 52, H - 52, 34); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#f3ece2'; g.font = '700 120px "Noto Serif SC", serif'; g.fillText('汐 声', W / 2, H * .42);
+  g.font = '500 36px "IBM Plex Sans Condensed", sans-serif'; g.fillStyle = 'rgba(243,236,226,.75)'; g.fillText('SHIO · LAST MELODY', W / 2, H * .5);
+  g.font = '500 30px "IBM Plex Sans Condensed", sans-serif'; g.fillStyle = '#e0a35c'; g.fillText(`No.${String(c.no).padStart(2, '0')} / ${cards.length} · ${c.title}`, W / 2, H * .88);
+  return tex(cv);
+}
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function tex(cv){ const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; }
+
+const imgCache = new Map();
+function loadImg(src){ if (!imgCache.has(src)) imgCache.set(src, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; })); return imgCache.get(src); }
+
+async function show(i){
+  cur = (i + shown.length) % shown.length; const c = shown[cur];
+  $('vTitle').textContent = c.title; $('vMeta').textContent = `${c.kind === 'scene' ? '场景' : '汐'} · 第 ${c.no} / ${cards.length} 张`;
+  flipT = 0;
+  const img = await loadImg(c.img); if (shown[cur] !== c) return;
+  frontMat.uniforms.map.value?.dispose(); backMat.uniforms.map.value?.dispose();
+  frontMat.uniforms.map.value = faceTexture(c, img); backMat.uniforms.map.value = backTexture(c);
+  loadImg(shown[(cur + 1) % shown.length].img); loadImg(shown[(cur - 1 + shown.length) % shown.length].img);   // 预载前后两张
+}
+function open(i){
+  $('viewer').hidden = false; document.body.style.overflow = 'hidden';
+  if (!renderer) initGL(); size(); show(i); if (!raf) raf = requestAnimationFrame(loop); $('vClose').focus();
+}
+function close(){ $('viewer').hidden = true; document.body.style.overflow = ''; cancelAnimationFrame(raf); raf = 0; document.getElementById('card-' + shown[cur].id)?.focus(); }
+let lt = performance.now();
+function loop(now){
+  raf = requestAnimationFrame(loop);
+  const dt = Math.min((now - lt) / 1000, .06); lt = now;
+  if (!dragging && now - lastMove > 1500 && !reduce){ const t = now / 1000; tY = Math.sin(t * .42) * .07; tX = Math.sin(t * .53) * .045; }   // 待机轻摆
+  const k = reduce ? 1 : 1 - Math.exp(-dt * 8);
+  rotX += (tX - rotX) * k; rotY += (tY - rotY) * k; flip += (flipT - flip) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
+  card.rotation.set(rotX, rotY + flip * Math.PI, 0);
+  const tilt = Math.max(0, Math.min(1, (Math.hypot(rotX, rotY) - .07) / .28));                 // 待机轻摆不出彩，真正倾斜才出彩
+  for (const m of [frontMat, backMat]){ m.uniforms.uFoil.value = tilt; m.uniforms.uTime.value = now / 1000; m.uniforms.uTilt.value.set(rotX, rotY); m.uniforms.uGlare.value.set(.5 + rotY * .9, .55 - rotX * .9); }
+  backMat.uniforms.uFoil.value = tilt * .5;
+  renderer.render(scene, camera);
+}
+$('vClose').onclick = close; $('vPrev').onclick = () => show(cur - 1); $('vNext').onclick = () => show(cur + 1); $('vFlip').onclick = () => { flipT = flipT ? 0 : 1; };
+addEventListener('keydown', e => { if ($('viewer').hidden) return;
+  if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'f' || e.key === 'F') flipT = flipT ? 0 : 1; });
+
+fetch('cards.json').then(r => r.json()).then(list => {
+  cards = list; let k = 'all'; try { k = localStorage.getItem('holoTab') || 'all'; } catch {}
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === k)));
+  renderGrid(k);
+});
+</script>
