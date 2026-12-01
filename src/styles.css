@@ -1467,3 +1467,35 @@ td.num{font-weight:400}
 .card.holo .card-state{z-index:2}
 .stage.reduce-fx .card.holo::after{animation:none}
 .stage.reduce-fx .card.holo .jk::before{opacity:.12}
+
+/* ======================================================================
+   2026-12-01 P25 第二轮（先生：箔片更闪、更彩；触发条件分级）
+   珠光卡 .pearl（任一难度 FULL COMBO）：只有静态的淡珠光边 + 很淡的箔，不转动、不细闪。
+   全息卡 .holo（Normal / Hard 的 ALL PURE）：彩色箔片（完整色相，color-dodge）+ 两层细闪 + 一道跟着指针扫过的亮带 + 流动彩虹边框。
+   ====================================================================== */
+.card.pearl::after{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:calc(1.3em + 2px);pointer-events:none;background:linear-gradient(135deg,#f5e6d8,#e9edf5,#f3e3ea,#e6f1ec);opacity:.85}
+.card.pearl.on::after{left:-2px;right:-2px;bottom:-2px;height:auto;filter:none}
+.card.pearl .jk::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;opacity:.45;
+  background:linear-gradient(118deg,transparent calc(var(--mx,50%) - 30%),rgba(255,236,220,.7) var(--mx,50%),rgba(220,236,255,.6) calc(var(--mx,50%) + 12%),transparent calc(var(--mx,50%) + 30%))}
+/* 全息：完整色相的箔片，跟着倾斜移动；离高光远的地方也保留一层，整张卡都在「闪」 */
+.card.holo .jk::before{mix-blend-mode:color-dodge;opacity:.55;
+  -webkit-mask:radial-gradient(140% 120% at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.7) 40%,rgba(0,0,0,.35) 90%);mask:radial-gradient(140% 120% at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.7) 40%,rgba(0,0,0,.35) 90%);
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.5),transparent 30%),
+    repeating-linear-gradient(115deg,#ff5f8f 0%,#ffb35c 5%,#fff36a 10%,#6dff9c 15%,#5fd8ff 20%,#8a7dff 25%,#ff5fd2 30%,#ff5f8f 35%),
+    repeating-linear-gradient(25deg,rgba(0,0,0,.35) 0 2px,transparent 2px 7px);
+  background-size:100% 100%,320% 320%,100% 100%;background-position:center,calc(var(--mx,50%) * 2.2) calc(var(--my,40%) * 1.6),center;background-blend-mode:normal,normal,multiply}
+.card.holo:not(.on) .jk::before{opacity:.32}
+/* 细闪：两层错开的星点，靠近高光处最亮 */
+.card.holo .jk::after{background:
+    radial-gradient(circle,rgba(255,255,255,1) 0 .07em,transparent .09em) 0 0/1em 1em,
+    radial-gradient(circle,rgba(255,240,200,.95) 0 .06em,transparent .08em) .5em .45em/1.3em 1.3em,
+    radial-gradient(circle,rgba(200,240,255,.9) 0 .05em,transparent .07em) .25em .8em/.9em .9em;
+  -webkit-mask:radial-gradient(circle at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.6) 28%,transparent 55%);mask:radial-gradient(circle at var(--mx,50%) var(--my,40%),#000 0,rgba(0,0,0,.6) 28%,transparent 55%);animation:holo-twinkle 1.6s steps(2) infinite}
+@keyframes holo-twinkle{50%{background-position:.5em .5em,0 .1em,.6em .2em}}
+/* 选中的全息卡：一道亮带随指针扫过 */
+.card.holo.on::before{mix-blend-mode:screen;background:linear-gradient(110deg,transparent calc(var(--mx,50%) - 14%),rgba(255,255,255,.45) var(--mx,50%),transparent calc(var(--mx,50%) + 14%))}
+/* 边框：完整彩虹，转得比珠光快一点 */
+.card.holo::after{inset:-3px;background:conic-gradient(from var(--holo-a),#ff7aa8,#ffc27a,#fff07a,#86ffb0,#7ad8ff,#a08cff,#ff7ae0,#ff7aa8);animation-duration:4s;filter:saturate(.9) brightness(1.05)}
+.stage.reduce-fx .card.holo .jk::after{animation:none}
+.stage.reduce-fx .card.holo .jk::before{opacity:.25}

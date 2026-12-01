@@ -424,8 +424,13 @@ function openSelect(mode, index, from){
   const deck = $('deck'); deck.replaceChildren();
   stages.forEach((s, i) => {
     const c = document.createElement('button'); c.className = 'card'; c.setAttribute('role', 'option'); c.dataset.i = i;
-    // 全息卡（P25-A，先生 12-01）：这首歌任一难度拿到 ALL PURE（1000000）后，卡面换成跟着倾斜流动的珠光箔——「弹到完美」的证明
-    if (known(i) && D.DIFFICULTIES.some(d => (best[`${s.id}:${d.id}`]?.score || 0) >= 1000000)) c.classList.add('holo');
+    // 卡面奖励分两级（P25，先生 12-01）：任一难度 FULL COMBO → 珠光卡（淡珠光边与箔）；Normal 或 Hard 拿到 ALL PURE → 全息卡（彩色箔片 + 细闪 + 流动边框）。
+    // Easy 的 ALL PURE 只给珠光，不给全息：最高一级留给真正的挑战。
+    if (known(i)){
+      const recs = D.DIFFICULTIES.map(d => [d.id, best[`${s.id}:${d.id}`]]).filter(([, r]) => r);
+      if (recs.some(([id, r]) => id !== 'easy' && r.score >= 1000000)) c.classList.add('holo');
+      else if (recs.some(([, r]) => r.fullCombo || r.score >= 1000000)) c.classList.add('pearl');
+    }
     const state = cardState(i);
     c.innerHTML = `<span class="jk" data-no-i18n lang="zh-CN">${A.jacketMarkup(s, i, !known(i))}</span>${state ? `<span class="card-state ${state[0]}">${state[1]}</span>` : ''}`;
     c.setAttribute('aria-label', known(i) ? s.title : '尚未抵达的曲目');
