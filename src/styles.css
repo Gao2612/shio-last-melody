@@ -1418,3 +1418,16 @@ html:lang(en) .res .lbl{letter-spacing:.12em}   /* 英文标签和数字的视�
 .il-score b{font-size:2.6em}
 td.num{font-weight:400}
 #selMeta dd{font-weight:400}
+
+/* 选曲卡片立体手感（2026-12-01，参考 RuiC-card-skill / holo-card-studio 的交互原则）：倾斜、待机摆动、跟随指针的柔光、浮起的状态标签 */
+.deck .card{transform-style:preserve-3d}
+.card.on.tilting{transform:translateX(var(--x,0)) translateZ(var(--z,0)) rotateY(var(--r,0deg)) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));
+  transition:filter .5s,box-shadow .2s;box-shadow:var(--sx,0) calc(var(--sy,1em) + .6em) 2.6em rgba(0,0,0,.55),0 0 0 2px rgba(244,246,248,.9),0 0 3em -.5em var(--acc,var(--c-sea))}
+.card.on::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s var(--ease);mix-blend-mode:soft-light;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,250,240,.75),rgba(255,250,240,0) 50%),
+    linear-gradient(115deg,transparent calc(var(--mx,50%) - 22%),rgba(255,238,214,.38) var(--mx,50%),transparent calc(var(--mx,50%) + 22%))}
+.card.on.tilting::before{opacity:1}
+.card.on .card-state{transform:translateZ(1.6em)}
+.deck .card.on.tilting{perspective:none}
+.deck:has(.card.on.tilting){perspective:60em}
+.stage.reduce-fx .card.on::before{display:none}

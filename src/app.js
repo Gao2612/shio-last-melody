@@ -1206,4 +1206,46 @@ document.querySelector('input[name="playerName"]')?.addEventListener('focus', as
 if (DESK?.openLogFolder){ $('btnLogs').hidden = false; $('btnLogs').onclick = () => DESK.openLogFolder(); }
 if (window.ShioInput) window.ShioInput.isPlaying = () => screen === 'play' && engine.active && !engine.paused && !modalOpen();
 window.__shio = { get run(){ return run; }, get screen(){ return screen; }, get clock(){ return engine.clockSource; }, get engine(){ return engine; } };   // 只读调试句柄（E2E 测试用）
+// =====================================================================
+// 选曲卡片的立体手感（2026-12-01 先生：卡片转动优化；参考 RuiC-card-skill 与 holo-card-studio 的交互原则，MIT，未拷贝代码）：
+// 1) 当前卡跟着鼠标倾斜（±9° / ±7°），目标值用指数阻尼追随（1 - e^(-dt·8)），不是直接跳到位；
+// 2) 鼠标停下 1.5 秒后进入很轻的待机摆动（两条不同频率的正弦），用键盘 / 手柄时也有；
+// 3) 一层跟着鼠标位置走的柔光（--mx / --my），倾斜越大投影越往反方向偏；
+// 4) 状态标签浮在卡面之上（translateZ），倾斜时有一点前后层次。低演出模式全部关闭。
+// =====================================================================
+(function cardTilt(){
+  const deck = $('deck'); if (!deck) return;
+  let tx = 0, ty = 0, gx = 0, gy = 0, mx = 50, my = 50, lastMove = 0, last = performance.now(), raf = 0, cur = null, switchAt = 0;
+  const reset = (c) => { if (!c) return; c.classList.remove('tilting'); ['--tx', '--ty', '--mx', '--my', '--sx', '--sy'].forEach(k => c.style.removeProperty(k)); };
+  deck.addEventListener('pointermove', e => {
+    const c = deck.querySelector('.card.on'); if (!c) return;
+    const r = c.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+    const near = u > -.25 && u < 1.25 && v > -.25 && v < 1.25;   // 指针在当前卡附近才跟随
+    if (!near){ gx = gy = 0; return; }
+    gy = Math.max(-1, Math.min(1, (u - .5) * 2)) * 13; gx = -Math.max(-1, Math.min(1, (v - .5) * 2)) * 10;
+    mx = Math.round(Math.max(0, Math.min(1, u)) * 100); my = Math.round(Math.max(0, Math.min(1, v)) * 100); lastMove = performance.now();
+  });
+  deck.addEventListener('pointerleave', () => { gx = gy = 0; lastMove = 0; });
+  function frame(now){
+    raf = 0;
+    if (screen !== 'select' || settings.reduceEffects){ reset(cur); cur = null; tx = ty = 0; return; }
+    const c = deck.querySelector('.card.on');
+    if (c !== cur){ reset(cur); cur = c; tx = ty = 0; switchAt = now; }   // 换卡时从正面开始，不把上一张的角度带过去
+    if (c && now - switchAt < 520){ last = now; raf = requestAnimationFrame(frame); return; }   // 等滑动过渡（0.5 秒）走完再接管 transform，换卡不会一下子跳过去
+    if (c){
+      const dt = Math.min((now - last) / 1000, .06); last = now;
+      let ax = gx, ay = gy;
+      if (now - lastMove > 1500){ const t = now / 1000; ax = Math.sin(t * .53) * 2.2; ay = Math.sin(t * .42) * 3.4; }   // 待机摆动
+      const k = 1 - Math.exp(-dt * 8); tx += (ax - tx) * k; ty += (ay - ty) * k;
+      c.classList.add('tilting');
+      c.style.setProperty('--tx', `${tx.toFixed(2)}deg`); c.style.setProperty('--ty', `${ty.toFixed(2)}deg`);
+      c.style.setProperty('--mx', `${now - lastMove > 1500 ? 50 + ty * 4 : mx}%`); c.style.setProperty('--my', `${now - lastMove > 1500 ? 40 - tx * 4 : my}%`);
+      c.style.setProperty('--sx', `${(-ty * .12).toFixed(2)}em`); c.style.setProperty('--sy', `${(1 + tx * .08).toFixed(2)}em`);
+    } else last = now;
+    raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  new MutationObserver(() => { if (screen === 'select') kick(); }).observe(document.getElementById('stage') || document.body, { attributes:true, attributeFilter:['data-screen'] });
+  deck.addEventListener('pointerenter', kick); kick();
+})();
 })();
