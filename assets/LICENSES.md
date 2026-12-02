@@ -319,8 +319,8 @@ THE SOFTWARE.
 | assets/bgm/rain.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/rain.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
 | assets/bgm/dusk.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/dusk.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
 | assets/bgm/night.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/night.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-30 | 先生 11-30 确认替换第一版器乐 |
-| assets/bgm/spring.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/bgm/silence.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE） | 钢琴 CC BY 3.0；VSCO CC0 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/spring.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/spring.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-12-02 | 先生 12-02 确认替换第一版器乐 |
+| assets/bgm/silence.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/silence.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-12-02 | 先生 12-02 确认替换第一版器乐 |
 | assets/music/interlude-1.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/music/interlude-2.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
 | assets/music/interlude-3.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
