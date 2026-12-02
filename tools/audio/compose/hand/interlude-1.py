@@ -5,21 +5,8 @@ E 大调，128 BPM（src/data.js 不变），40 小节 + 余音（约 1:17）。
 门铃每两小节响一次、拍手进来，最后两小节转折）→ 21 B（转到下属方向，电钢琴唱旋律、闷音吉他八分音符、到全曲最高点 G♯6）→
 29 A''（八音盒 + 钢片琴下方和声、全部乐器）→ 39 尾声（门铃两下、E 大三和弦收住，干净结束）。"""
 import sys
-from _common import Song, chord, render, voicing, bass_note, put, scale_third_below
+from _common import Song, chord, render, voicing, bass_note, put, scale_third_below, harm_below
 
-
-def harm_below(mel, prog, scale):
-    """钢片琴下方和声：强拍与长音取旋律下方 3–9 个半音内最近的和弦音，其余用音阶三度。"""
-    out = []
-    for i, bar in enumerate(mel):
-        cs = prog[i % len(prog)]; row = []
-        for bt, p, d in bar:
-            j = min(int(bt // (4 / len(cs))), len(cs) - 1); r, iv, _ = chord(cs[j]); pcs = {(r + x) % 12 for x in iv}
-            strong = abs(bt - round(bt)) < 1e-6 and int(round(bt)) % 2 == 0
-            q = next((p - k for k in range(3, 10) if (p - k) % 12 in pcs), None) if (strong or d >= 1) else None
-            row.append((bt, q if q is not None else scale_third_below(p, scale), d))
-        out.append(row)
-    return out
 
 EMAJ = [4, 6, 8, 9, 11, 1, 3]
 COUNT = [['E'], ['E']]

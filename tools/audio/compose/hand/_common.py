@@ -31,3 +31,17 @@ def scale_third_below(p, scale):
     pc = p % 12
     if pc not in scale: return p - 3
     i = scale.index(pc); q = scale[(i - 2) % 7]; return p - ((pc - q) % 12)
+
+
+def harm_below(mel, prog, scale):
+    """下方和声：强拍与长音取旋律下方 3–9 个半音内最近的和弦音，其余用音阶三度。"""
+    out = []
+    for i, bar in enumerate(mel):
+        cs = prog[i % len(prog)]; row = []
+        for bt, p, d in bar:
+            j = min(int(bt // (4 / len(cs))), len(cs) - 1); r, iv, _ = chord(cs[j]); pcs = {(r + x) % 12 for x in iv}
+            strong = abs(bt - round(bt)) < 1e-6 and int(round(bt)) % 2 == 0
+            q = next((p - k for k in range(3, 10) if (p - k) % 12 in pcs), None) if (strong or d >= 1) else None
+            row.append((bt, q if q is not None else scale_third_below(p, scale), d))
+        out.append(row)
+    return out

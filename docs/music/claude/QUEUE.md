@@ -12,7 +12,7 @@
 | 6 | BGM 静默（silence） | `tools/audio/compose/hand/silence.py` | ☑ 2026-11-30（已换进 `assets/bgm/`） |
 | 7 | 插曲 I-1 便利店的门铃 | `tools/audio/compose/hand/interlude-1.py` | ☑ |
 | 8 | 插曲 I-2 潮间带的老唱片 | `tools/audio/compose/hand/interlude-2.py` | ☑ |
-| 9 | 插曲 I-3 一个人的半首歌 | `tools/audio/compose/hand/interlude-3.py` | ☐ |
+| 9 | 插曲 I-3 一个人的半首歌 | `tools/audio/compose/hand/interlude-3.py` | ☑ |
 | 10 | 插曲 I-4 蝉与冰棍 | `tools/audio/compose/hand/interlude-4.py` | ☐ |
 | 11 | 插曲 I-5 夜海 | `tools/audio/compose/hand/interlude-5.py` | ☐ |
 | 12 | 插曲 I-6 后台的练习 | `tools/audio/compose/hand/interlude-6.py` | ☐ |
