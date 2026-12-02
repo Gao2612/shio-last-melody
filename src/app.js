@@ -675,7 +675,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   const g = $('resGrade'), gShown = fail ? 'F' : grade; g.textContent = gShown; g.dataset.g = gShown;   // 失败显示灰蓝色的 F（先生 11-30），跳过不显示评级
   $('resNew').hidden = !newBest; $('resNew').textContent = newBest === 'first' ? '首次记录' : '新纪录';
   $('resAcc').textContent = '';   // P19-V2：命中率改成页面的主角（resAccBig），这里不再重复
-  const acc10 = Math.round((result.accuracy || 0) * 1000);   // 命中率（千分之一，显示一位小数）
+  const acc10 = Math.floor((result.accuracy || 0) * 1000 + 1e-6);   // 命中率（千分之一，显示一位小数）；向下取整，99.96% 不会显示成 100.0%（break-ui 2026-12-02）
   // 与之前的个人最佳比较（首次记录、失败、跳过时不显示）
   const pbEl = $('resBest'), showPb = !skipped && !fail && newBest !== undefined && prevBest != null;
   pbEl.hidden = !showPb;
@@ -693,7 +693,7 @@ function showResult({ free = false, fail = false, stageIndex, entry, result, new
   // 失败：命中率与 50% 通关线
   $('resNeed').hidden = !fail;
   if (fail){
-    $('resNeedFill').style.setProperty('--p', Math.min(1, result.accuracy || 0)); $('resNeedText').textContent = `命中 ${(result.accuracy * 100).toFixed(1)}%，通关需要 50%`;
+    $('resNeedFill').style.setProperty('--p', Math.min(1, result.accuracy || 0)); $('resNeedText').textContent = `命中 ${(Math.floor((result.accuracy || 0) * 1000 + 1e-6) / 10).toFixed(1)}%，通关需要 50%`;   // 向下取整：49.96% 不显示成 50.0%
     $('resNeedGap').textContent = t('还差 {p}%', { p:Math.max(0.1, 50 - (result.accuracy || 0) * 100).toFixed(1) });   // 失败页：一眼看出离通关线差多少
     // 失败页说明原因并给一条对应的建议（只是提示，不改变任何设置）
     const lostShare = c.lost / total, bias = tm && Math.abs(tm.meanMs) >= 30 ? tm.meanMs : 0;
@@ -852,7 +852,7 @@ function renderChapter(pickIndex){
     b.onclick = () => { Au.sfx('page'); renderChapter(i); };
     tl.append(b);
   });
-  $('chBar').style.width = `${pct()}%`; $('chPct').textContent = `${run.currentStage} / ${stages.length}`;
+  $('chBar').style.setProperty('--p', pct() / 100); $('chPct').textContent = `${run.currentStage} / ${stages.length}`;
   const s = stages[chSel], k = known(chSel), done = chSel < run.currentStage, now = chSel === run.currentStage && !run.completed;
   if (k) fx.scene(s.scene);
   const d = $('chDetail');

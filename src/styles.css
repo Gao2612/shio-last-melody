@@ -192,7 +192,7 @@ kbd.pad-btn{border-radius:50%;padding:0;width:1.9em}
 .btn.danger:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn.danger:focus{--bloom:.6}
 /* 文字按钮：黑体，前面一条短线，悬停时伸长（与标题菜单相同），潮线在下方 */
 .btn.text{--fg:var(--c-fg-2);font-family:var(--f-ui);font-weight:400;letter-spacing:.16em;padding:.45em .1em .6em;gap:.65em}
-.btn.text::before{position:relative;inset:auto;z-index:0;flex:none;width:.7em;height:1px;background:currentColor;opacity:.55;transform:none;transition:width .35s var(--spring),opacity .2s}
+.btn.text::before{position:relative;inset:auto;z-index:0;flex:none;width:.7em;height:1px;background:currentColor;opacity:.55;transform:none;transition:width .24s var(--spring),opacity .2s}
 .btn.text::after{left:0;right:0;bottom:-.05em;height:.5em;-webkit-mask-size:1.5em .5em;mask-size:1.5em .5em}
 .btn.text:hover:not(:disabled),.stage:not([data-input="mouse"]) .btn.text:focus{--fg:var(--c-fg);--bloom:0}
 .btn.text:hover:not(:disabled)::before,.stage:not([data-input="mouse"]) .btn.text:focus::before{width:1.5em;opacity:1}
@@ -623,7 +623,7 @@ html:lang(en) .ending-wrap h1{letter-spacing:.1em;text-indent:.1em}   /* 拉丁�
 .local-tag{padding:.15em .8em;font-size:var(--fs-note);letter-spacing:.14em;border:1px solid var(--c-line);color:var(--c-fg-2)}
 .ch-total{display:flex;align-items:center;gap:.9em;font-size:var(--fs-small);color:var(--c-fg-2)}
 .bar{height:.3em;background:rgba(244,246,248,.16)}
-.bar i{display:block;height:100%;width:0;background:var(--c-sea);transition:width 1.1s var(--ease)}
+.bar i{display:block;height:100%;width:100%;transform:scaleX(var(--p,0));transform-origin:left;background:var(--c-sea);transition:transform 1.1s var(--ease)}
 .ch-total .bar{width:12em}
 .ch-total b{font-family:var(--f-num);font-weight:400;color:var(--c-fg)}
 .tl{position:relative;margin:1.5em 4.5em 0;height:17.5em}
@@ -714,9 +714,9 @@ select option{background:#151d29;color:var(--c-fg)}
 /* ---------- 弹层 ---------- */
 .modal-layer{position:absolute;inset:0;z-index:var(--z-modal);display:grid;place-items:center;background:rgba(6,9,14,.6);animation:fadein .2s ease-out}
 @keyframes fadeout{to{opacity:0}}@keyframes close{to{opacity:0;transform:scale(.97)}}@keyframes pz-close{to{opacity:0;transform:scaleY(.7)}}
-.modal-layer.closing{animation:fadeout .15s ease-in forwards;pointer-events:none}
-.modal-layer.closing .modal{animation:close .15s ease-in forwards}
-.modal-layer.closing .modal.pause-modal{animation:pz-close .15s ease-in forwards}
+.modal-layer.closing{animation:fadeout .15s var(--ease) forwards;pointer-events:none}
+.modal-layer.closing .modal{animation:close .15s var(--ease) forwards}
+.modal-layer.closing .modal.pause-modal{animation:pz-close .15s var(--ease) forwards}
 .modal{position:relative;isolation:isolate;color:var(--c-fg);--on:var(--c-fg);--on2:var(--c-fg-2);width:min(36em,80%);max-height:86%;overflow:auto;padding:2.2em 2.6em 1.8em;animation:open .2s var(--ease)}
 .modal::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:.5em;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--wash) 85%,rgb(16 19 30)),rgb(13 16 25) 70%);box-shadow:0 0 0 1px color-mix(in srgb,var(--tint) 16%,transparent),0 1.4em 3.6em rgba(0,0,0,.5)}
 .modal::after{content:none}
@@ -854,11 +854,11 @@ select option{background:#151d29;color:var(--c-fg)}
 .choices button:hover,.choices button:focus-visible{outline:none;background:radial-gradient(60% 140% at 30% 50%,color-mix(in srgb,var(--tint) 30%,transparent),transparent 70%),linear-gradient(90deg,transparent,color-mix(in srgb,var(--wash) 90%,transparent) 12%,rgb(9 11 19 / .8) 72%,transparent);transform:translateX(.4em)}
 .choices button:hover::after,.choices button:focus-visible::after{opacity:.9;animation:tide-flow 1.2s linear infinite}
 .choices button:hover::before,.choices button:focus-visible::before{background:var(--tint);color:var(--c-ink)}
-.choices.picked button{pointer-events:none;transition:opacity .2s ease-in,transform .25s var(--ease),background .15s}
+.choices.picked button{pointer-events:none;transition:opacity .2s var(--ease),transform .25s var(--ease),background .15s}
 .choices.picked button:not(.chosen){opacity:0;transform:translateX(-.8em)}
 .choices.picked .chosen{background:radial-gradient(70% 160% at 35% 50%,color-mix(in srgb,var(--tint) 48%,transparent),transparent 72%),linear-gradient(90deg,transparent,color-mix(in srgb,var(--wash) 92%,transparent) 12%,rgb(9 11 19 / .82) 72%,transparent);transform:translateX(.4em)}
 .choices.picked .chosen::after{opacity:1}
-.choices.picked::before{opacity:0;transition:opacity .28s ease-in}
+.choices.picked::before{opacity:0;transition:opacity .28s var(--ease)}
 .replays{display:flex;flex-wrap:wrap;gap:.4em 1.2em;margin-bottom:1em}
 .cg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}   /* 3 列：8 格（含闺蜜线结局 CG）在 1366×768 下也放得进一屏 */
 .cg-thumb{margin:0}
@@ -920,7 +920,7 @@ html:lang(ja) .res-voice b{letter-spacing:.3em}
 .side-nav [role=tab].on{color:var(--c-fg);background:linear-gradient(90deg,color-mix(in srgb,var(--tint,var(--c-sea)) 16%,transparent),transparent 85%)}
 .side-nav [role=tab]:active{transform:scale(.97)}
 .side-nav [role=tab]:focus-visible{outline:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint,var(--c-sea)) 70%,transparent)}
-.side-ind{position:absolute;left:0;top:calc(.5em + var(--at,0) * (var(--row) + .2em) + .6em);width:3px;height:calc(var(--row) - 1.2em);border-radius:2px;background:var(--tint,var(--c-sea));box-shadow:0 0 .6em var(--tint,var(--c-sea));transition:top .3s var(--spring)}
+.side-ind{position:absolute;left:0;top:1.1em;transform:translateY(calc(var(--at,0) * (var(--row) + .2em)));width:3px;height:calc(var(--row) - 1.2em);border-radius:2px;background:var(--tint,var(--c-sea));box-shadow:0 0 .6em var(--tint,var(--c-sea));transition:transform .3s var(--spring)}
 .stage.reduce-fx .side-ind,.stage.reduce-fx .side-nav [role=tab]{transition:none}
 
 /* ---- 设置：左侧侧边栏、中间设置项面板、右侧预览与按钮 ---- */
@@ -1625,3 +1625,8 @@ td.num{font-weight:400}
 .hc-thumb.locked:hover{transform:none}
 .hc-thumb.locked::after{display:none}
 .hc-thumb.locked .hc-cap b{color:var(--c-fg-3)}
+
+/* break-ui（2026-12-02）：四位数判定数不换行；结算判定数与其他数字同一款等宽字体 */
+.il-judges{flex-wrap:wrap;column-gap:1.1em;row-gap:.2em}
+.il-judges li{white-space:nowrap}
+.res-judges .jrow b{font-family:var(--f-score);font-weight:500;font-variant-numeric:tabular-nums}
