@@ -886,8 +886,11 @@ function renderRank(){
   document.querySelectorAll('#rankKind button').forEach(b => { const on = b.dataset.v === rankState.kind; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('#rankMode button').forEach(b => b.classList.toggle('on', b.dataset.v === rankState.mode));
   const rows = S.rankRows(rank, rankState.kind, rankState.stage, rankState.mode), wrap = $('rankTable'), kind = rankState.kind;
-  if (!rows.length){ wrap.innerHTML = `<div class="empty">${kind === 'score' ? '这一首还没有演奏得分。跳过演奏的加速不会留下得分。' : '还没有记录。完成一首歌或一个周目后，这里会出现你的成绩。'}</div>`; return; }
   const head = kind === 'total' ? '<th>#</th><th>周目</th><th>总有效用时</th><th>方式</th><th>结局</th><th>日期</th>' : kind === 'stage' ? '<th>#</th><th>周目</th><th>有效用时</th><th>方式</th><th>得分</th><th>日期</th>' : '<th>#</th><th>周目</th><th>得分</th><th>难度</th><th>方式</th><th>日期</th>';
+  // 空状态（2026-12-03 夜间）：保留表头 + 四行淡淡的占位条，先让人看到这里将来会列出什么，再在下面说怎样才会有记录
+  if (!rows.length){ const W = [[30, 62, 48, 40, 52, 44], [30, 54, 56, 40, 46, 44], [30, 60, 44, 40, 50, 44], [30, 50, 52, 40, 42, 44]];
+    wrap.innerHTML = `<table class="ghost" aria-hidden="true"><thead><tr>${head}</tr></thead><tbody>${W.map((r, k) => `<tr style="--o:${(1 - k * .22).toFixed(2)}">${r.map(w => `<td><i style="width:${w}%"></i></td>`).join('')}</tr>`).join('')}</tbody></table>`
+      + `<div class="empty">${kind === 'score' ? '这一首还没有演奏得分。跳过演奏的加速不会留下得分。' : '还没有记录。完成一首歌或一个周目后，这里会出现你的成绩。'}</div>`; return; }
   wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${rows.slice(0, 50).map((r, k) => {
     const way = r.isAccel ? '<span class="badge rose">加速</span>' : '<span class="badge">完整演奏</span>', id = esc(String(r.runId).slice(-6)), date = new Date(r.at).toLocaleDateString();
     const scoreCell = r.isPlayed && Number.isFinite(r.score) ? score7(r.score) : '—';

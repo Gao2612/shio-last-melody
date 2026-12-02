@@ -526,3 +526,11 @@
 - 参考：[Rhythm games result screens comparison](https://tina-otoge.github.io/result-screens/) 里的 Arcaea、Phigros、Cytus II、Lanota 等——封面大而贴边、评级做成徽章、判定按格子对齐、层级清楚。
 - 实现（`src/app.js` `ilCard()` 与 `showInterludeResult`、`src/styles.css` 末尾）：封面贴卡片左边整高，评级菱形压在封面右下角（失败为灰蓝 F）；右边「插曲 · 章节」、曲名、Plex 大分数、首次记录 / 个人最佳、命中率与最大连击、判定四等分格。卡片大圆角、柔和投影，不描边只留上沿细高光，去掉颗粒纹理；底色是封面虚化压暗（没有封面图时退回深色，低演出模式不做虚化）；底栏是更深的色带，说明在左、按钮在右且不折行。弹层标题保留给读屏，视觉上隐藏（曲名在卡内显示）。
 - 验证：125 个测试；插曲结果 1920×1080 中文、1366×768 英文、1280×800 日文（四位数判定）无报错、无溢出。截图 `2026-12-02/p26_done.jpg`。
+
+### 2026-12-03 凌晨（新加坡时间）· 夜间任务：界面全量
+
+- 画面：全部组（story,story2,card,res,end,pages,btn 一次；sel,play,il 单独一次；1920×1080 中文、1366×768 英文）。控制台无错误；英文缺失只有剧本正文与选曲简介。
+- 参考：[Rhythm Quest devlog 73](https://ddrkirbyisq.medium.com/rhythm-quest-devlog-73-multiple-difficulties-song-select-menu-0d40f661531e)（在选关页直接改难度，不用回主菜单——本作已有）；[osu! 界面说明](https://osu.ppy.sh/wiki/en/Client/Interface)（列表用颜色标出游玩状态——本作的「已演奏 / 加速 / 现在」标签已覆盖）；[itch.io：视觉小说 UI 与可访问性](https://itch.io/blog/895918/visual-novel-ui-and-accessibility)、[Flies Flies Flies：Dialog History](https://nqn.itch.io/flies-flies-flies/devlog/545895/dialog-history)（文本记录按句记录、界面不抢戏——本作已按句）；空状态的通行做法：保留结构、给出「怎样才会有内容」的说明。
+- 发现：排行榜没有记录时，整块面板只有一行小字，看不出这里将来会列什么。
+- 改动：排行榜空状态保留表头，加四行渐淡的占位条，说明文字放在下面（`src/app.js` 排行榜渲染、`src/styles.css` 末尾）。对比 `2026-12-03/rank_empty_before_after.jpg`（上改前、中改后、下 1366 英文）。126 个测试通过。
+- 新方案：P27 其余弹层统一成插曲结果卡的边框（会去掉 L3 的颗粒，先问先生）。

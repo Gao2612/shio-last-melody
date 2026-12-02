@@ -1650,3 +1650,9 @@ td.num{font-weight:400}
 .modal.interlude-modal .modal-actions .btn{flex:none;white-space:nowrap}
 .il-note{flex:1 1 auto;min-width:0;line-height:1.5}
 .il-info{padding-left:3.1em}
+
+/* 排行榜空状态（2026-12-03 夜间）：表头 + 渐淡的占位条，说明文字在下面 */
+.rank-table-wrap>table.ghost{pointer-events:none}
+.rank-table-wrap>table.ghost tbody tr{opacity:var(--o,1)}
+.rank-table-wrap>table.ghost td i{display:block;height:.55em;border-radius:.3em;background:rgba(255,240,220,.07)}
+.rank-table-wrap>table.ghost~.empty{min-height:auto;padding:2.2em 2em 1em}
