@@ -1007,7 +1007,7 @@ function openHc(i, from){ if (!HC.length) return; hcFrom = from || document.acti
 function showHc(i){
   hcAt = (i + HC.length) % HC.length; const c = HC[hcAt], img = $('hcImg');
   img.src = `assets/cards/${c.id}.webp`; $('hcTitle').textContent = t(c.title);
-  $('hcCard').style.setProperty('--hc-img', `url('assets/cards/th/${c.id}.jpg')`);   // 侧边很窄，用缩略图就够
+  $('hcCard').style.setProperty('--hc-img', `url('${new URL(`assets/cards/th/${c.id}.jpg`, document.baseURI).href}')`);   // 侧边很窄，用缩略图就够；变量里的 url() 按样式表位置解析，所以写成绝对地址（soak 测试 2026-12-02 发现之前 404）
   const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(c.no).padStart(2, '0')} / ${HC_TOTAL}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
   hcBase = Math.round(hcBase / 360) * 360; $('hcCard').classList.remove('in'); void $('hcCard').offsetWidth; $('hcCard').classList.add('in');
 }
