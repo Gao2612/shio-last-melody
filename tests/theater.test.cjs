@@ -13,3 +13,8 @@ test('unlock conditions are a stage index or an ending', () => {
     assert.ok((Number.isInteger(u.stage) && u.stage >= 0 && u.stage <= 4) || ['happy', 'bad'].includes(u.ending), e.id);
   }
 });
+test('every episode title has English and Japanese translations', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/i18n/strings.py'), 'utf8');
+  for (const e of window.ShioTheater) assert.ok(src.includes(`('${e.title}', `), `小剧场「${e.title}」没有翻译`);
+  assert.ok(src.includes("('其他', "), '退路分组「其他」没有翻译');
+});

@@ -980,7 +980,10 @@ $('archiveBody').addEventListener('keydown', e => { const c = e.target.closest &
 // ---------- 档案「卡册」（2026-12-01 先生）：30 张场景 + 29 张汐的服装 CG 做成的闪卡，参考 RuiC-card-skill / holo-card-studio 的交互原则。
 // 平时是珠光卡，倾斜时才出现全息光泽（和选曲页的全息卡同一规则）；鼠标跟随 ±24°，拖动 ±40°，阻尼追随；停手后轻摆；可翻面。低演出模式：不轻摆、光泽减弱。
 // 小剧场支线（2026-12-02 先生）：卡按 src/theater-data.js 分成 14 话，剧情走到对应位置（跨周目的 progress.maxStage，或抵达过的结局）才解锁；编号按话的顺序固定，没解锁的卡也占着编号
-const TH = (window.ShioTheater || []).map((ep, n) => ({ ...ep, n:n + 1, cards:ep.cards.map(id => (window.ShioCards || []).find(c => c.id === id)).filter(c => c && A.has(`assets/cards/${c.id}.webp`)) }));   // 只列图片真的在的卡
+// 退路：没有写进任何一话的卡（以后新加的卡、或 theater-data.js 没读到）放进最后一组「其他」，直接可见，不会凭空消失
+const TH_EPS = (() => { const eps = [...(window.ShioTheater || [])], has = new Set(eps.flatMap(e => e.cards)), rest = (window.ShioCards || []).filter(c => !has.has(c.id)).map(c => c.id);
+  if (rest.length) eps.push({ id:'th-rest', title:'其他', unlock:{ stage:0 }, cards:rest }); return eps; })();
+const TH = TH_EPS.map((ep, n) => ({ ...ep, n:n + 1, cards:ep.cards.map(id => (window.ShioCards || []).find(c => c.id === id)).filter(c => c && A.has(`assets/cards/${c.id}.webp`)) }));   // 只列图片真的在的卡
 TH.flatMap(ep => ep.cards).forEach((c, i) => { c.no = i + 1; });
 const HC_TOTAL = TH.reduce((a, ep) => a + ep.cards.length, 0);
 const thOpen = ep => ep.unlock.ending ? !!seen[ep.unlock.ending] : progress.maxStage >= ep.unlock.stage;

@@ -243,6 +243,7 @@ S = [
 ('第 {n} 话', 'Episode {n}', '第 {n} 話'),
 ('「{ch}」开始后', 'Once "{ch}" begins', '「{ch}」が始まったら'),
 ('抵达某个结局之后', 'After reaching a certain ending', 'ある結末にたどり着いたあと'),
+('其他', 'Other', 'その他'),
 ('雾笛与潮池', 'Foghorns and Tide Pools', '霧笛と潮だまり'),
 ('店长的分类法', "The Manager's Filing System", '店長の分類法'),
 ('旧相册·春', 'Old Album: Spring', '古いアルバム・春'),

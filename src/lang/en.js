@@ -69,6 +69,7 @@
 "全部删除": "Delete everything",
 "关闭": "Close",
 "关闭发光、粒子、星空、雨和烟花等动画，适合性能较低的设备或对闪烁敏感的玩家": "Turns off glow, particles, stars, rain and fireworks. For low-end devices or players sensitive to flashing",
+"其他": "Other",
 "再来一局": "One More Round",
 "再来一次": "Again",
 "再来一次嘛。我可以等。": "Try it again. I can wait.",
