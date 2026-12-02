@@ -592,8 +592,18 @@ function showInterludeResult(result){
   // 和正式结算一样：刷新纪录时给金色标签，否则写出个人最佳，让「再来一次」有个目标
   const mark = nb ? `<em class="chip new">${nb === 'first' ? '首次记录' : '新纪录'}</em>` : prev != null ? `<small class="il-best">个人最佳 <b>${score7(prev)}</b></small>` : '';
   modal({ title:d.title, cls:'interlude-modal', closeable:false,
-    body:`<p class="il-score"><b>${score7(result.score)}</b><span>${gradeOf(result.score)}</span>${mark}</p><p class="fineprint">插曲不影响周目与结局。</p>`,
+    body:ilCard(d, result, mark),
     actions:[{ text:'再来一次', kind:'ghost', action:() => { closeModal(); startPlay(play); } }, { text:'继续故事', kind:'primary', action:finishInterlude }] });
+}
+// P24 I1 封面卡（先生 2026-12-02 选定）：左边本章封面，右边「插曲 · 章节」、大分数、菱形评级、判定一行
+function ilCard(d, result, mark){
+  const c = result.counts || { pure:0, far:0, good:0, lost:0 }, g = result.clear ? gradeOf(result.score) : 'F';
+  const J = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]];
+  return `<div class="il-card"><div class="il-cover" aria-hidden="true">${A.jacketMarkup(stages[play.index], play.index, false)}</div>
+    <div class="il-info"><small class="il-kicker">${esc(t('插曲'))} · ${esc(t(d.chapter))}</small>
+      <p class="il-score"><b data-no-i18n>${score7(result.score)}</b><span class="il-grade g-${g}" data-no-i18n>${g}</span>${mark}</p>
+      <ul class="il-judges" data-no-i18n>${J.map(([k, n, v]) => `<li class="j-${k}"><b>${v}</b> ${n}</li>`).join('')}</ul>
+      <p class="fineprint">插曲不影响周目与结局。</p></div></div>`;
 }
 function finishInterlude(){
   closeModal(); engine.stop(); const done = interludeDone; interludeDone = null;

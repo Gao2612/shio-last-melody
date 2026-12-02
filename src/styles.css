@@ -1573,3 +1573,26 @@ td.num{font-weight:400}
 
 /* 2026-12-01 夜间：演奏 HUD 剩余时间与上方分数同一款等宽数字（Plex Condensed 400），每秒跳动时宽度不变 */
 .ph-right small{font-family:var(--f-score);font-style:normal;font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
+/* P24 I1 插曲封面卡（2026-12-02） */
+.interlude-modal{max-width:46em}
+.il-card{display:grid;grid-template-columns:11em 1fr;gap:1.6em;align-items:center}
+.il-cover{width:11em;aspect-ratio:1;border-radius:.6em;overflow:hidden;box-shadow:0 .4em 1.4em rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,220,.12)}
+.il-cover .jk,.il-cover>*{display:block;width:100%;height:100%}
+.il-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.il-kicker{display:block;font-size:var(--fs-small);letter-spacing:.2em;color:var(--c-fg-2);margin-bottom:.2em}
+.il-info .il-score{margin:.1em 0 .5em;gap:.6em;align-items:center}
+.il-score .il-grade{display:grid;place-items:center;width:1.5em;height:1.5em;font-family:var(--f-score);font-style:normal;font-weight:500;font-size:1.05em;color:var(--c-gold);position:relative}
+.il-grade::before{content:"";position:absolute;inset:.12em;border:1px solid currentColor;transform:rotate(45deg);opacity:.6}
+.il-grade.g-A{color:var(--c-sea)}.il-grade.g-B,.il-grade.g-C{color:var(--c-fg-2)}.il-grade.g-F{color:#9aa8b6}
+.il-judges{display:flex;gap:1.4em;list-style:none;margin:0 0 .7em;padding:0;font-size:var(--fs-small);color:var(--c-fg-2)}
+.il-judges b{font-family:var(--f-score);font-weight:500;font-variant-numeric:tabular-nums;color:var(--c-fg);margin-right:.15em}
+.stage.reduce-fx .il-cover{box-shadow:none}
+
+/* 2026-12-02 先生：连击数与分数、剩余时间同一款等宽数字；判定字样同一字族 */
+.ph-combo b{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.ph-combo span{font-family:var(--f-score);font-style:normal;font-weight:500;font-size:1.1em;letter-spacing:.24em}
+.il-info .il-score{flex-wrap:wrap;row-gap:.2em}
+.il-score .il-grade{flex:none}
+.il-info .il-best{flex-basis:100%;margin-left:0;order:3;font-size:var(--fs-small);color:var(--c-fg-2)}
+.il-info .il-best b{font-size:1.15em;color:var(--c-fg);margin-left:.4em}
