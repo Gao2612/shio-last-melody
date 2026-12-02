@@ -1,6 +1,7 @@
 # 卡册小剧场（支线）设计
 
 > 先生 2026-12-02：卡册根据剧情来，算一个小剧场的支线，需要重画立绘和支线剧情。
+> 写作：小剧场正文交给 Gemini（先生 2026-12-02），说明见 `docs/THEATER_BRIEF_GEMINI.md`。
 > 状态：解锁框架已上线（`src/theater-data.js`、档案「卡册」按话分组）；第 1–3 话正文草稿在 `story-drafts/theater/`，**等先生看语气再写其余 11 话**；小剧场立绘需求见 `docs/art-briefs/THEATER_SPRITES.md`。
 
 ## 定位
