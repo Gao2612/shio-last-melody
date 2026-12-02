@@ -948,13 +948,14 @@ function renderArchive(){
   const sec = {
     replay:['回想', '', `<div class="replays">${replays || '<p class="empty">还没有可以回放的剧情。</p>'}</div>`],
     cg:['CG', `${cgSeenN} / ${CG_ALL.length}`, `<div class="cg-grid">${cgs}</div>`],
-    cards:['卡册', `${HC.length}`, `<div class="hc-grid">${HC.map((c, i) => `<button type="button" class="hc-thumb" data-hc="${i}" style="background-image:url('assets/cards/th/${c.id}.jpg')" aria-label="${esc(t(c.title))}"><span class="hc-cap"><b>${esc(t(c.title))}</b><span class="num">No.${String(i + 1).padStart(2, '0')}</span></span></button>`).join('')}</div>`],
+    cards:['卡册', '', ''],
     achv:['成就', `${achv.length} / ${ACH.LIST.length}`, `<div class="achv-meter" aria-hidden="true"><i style="width:${achPct}%"></i></div><ul class="achv">${achRows}</ul>`],
     ends:['抵达过的结局', `${ends.length} / 2`, ends.length ? `<ul class="ends">${ends.join('')}</ul>` : '<p class="empty">还没有抵达任何结局。</p>'],
     songs:['曲目记录', '', songs ? `<table><thead><tr><th>曲目</th>${D.DIFFICULTIES.map(d => `<th>${d.label}</th>`).join('')}</tr></thead><tbody>${songs}</tbody></table>` : '<p class="empty">还没有演奏记录。</p>'],
     music:['音乐', `${MUSIC.filter(m => heard.has(m.key)).length} / ${MUSIC.length}`, musicRows()],
     facts:['足迹', '', `<ul class="facts"><li><span>完成的周目</span><b>${seen.happy + seen.bad}</b></li><li><span>读过的台词</span><b>${read.size}</b></li><li><span>本周目有效用时</span><b>${fmt(run.totalEffectiveMs)}</b></li></ul>`]
   };
+  { const g = hcGrid(); sec.cards[1] = `${HC.length} / ${HC_TOTAL}`; sec.cards[2] = `<div class="hc-eps">${g}</div>`; }
   const keys = Object.keys(sec); if (!keys.includes(arcTab)) arcTab = 'replay'; arcShown = arcTab;
   $('archiveBody').innerHTML = `<nav class="side-nav" role="tablist" aria-label="档案分类" style="--at:${keys.indexOf(arcTab)}">${keys.map(k => `<button type="button" role="tab" id="arc-tab-${k}" aria-controls="arc-sec-${k}" data-arc="${k}" class="${k === arcTab ? 'on' : ''}${k === 'music' && roomNow ? ' playing' : ''}" aria-selected="${k === arcTab}" tabindex="${k === arcTab ? 0 : -1}"><span>${sec[k][0]}</span>${sec[k][1] ? `<small data-no-i18n>${sec[k][1]}</small>` : ''}</button>`).join('')}<i class="side-ind" aria-hidden="true"></i></nav>`
     + `<div class="arc-panel glass">${keys.map(k => `<section class="arc-sec${k === 'music' ? ' music-room' : ''}${k === arcTab ? ' on' : ''}" id="arc-sec-${k}" aria-labelledby="arc-tab-${k}" data-arc="${k}" role="tabpanel"><h3>${sec[k][0]}${sec[k][1] ? ` <small data-no-i18n>${sec[k][1]}</small>` : ''}</h3>${sec[k][2]}</section>`).join('')}</div>`;
@@ -978,7 +979,19 @@ $('archiveBody').addEventListener('click', e => {
 $('archiveBody').addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-cg]'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openCg(c.dataset.cg, c); } });
 // ---------- 档案「卡册」（2026-12-01 先生）：30 张场景 + 29 张汐的服装 CG 做成的闪卡，参考 RuiC-card-skill / holo-card-studio 的交互原则。
 // 平时是珠光卡，倾斜时才出现全息光泽（和选曲页的全息卡同一规则）；鼠标跟随 ±24°，拖动 ±40°，阻尼追随；停手后轻摆；可翻面。低演出模式：不轻摆、光泽减弱。
-const HC = (window.ShioCards || []).filter(c => A.has(`assets/cards/${c.id}.webp`));   // 只列图片真的在的卡（素材缺失时不出现空卡）
+// 小剧场支线（2026-12-02 先生）：卡按 src/theater-data.js 分成 14 话，剧情走到对应位置（跨周目的 progress.maxStage，或抵达过的结局）才解锁；编号按话的顺序固定，没解锁的卡也占着编号
+const TH = (window.ShioTheater || []).map((ep, n) => ({ ...ep, n:n + 1, cards:ep.cards.map(id => (window.ShioCards || []).find(c => c.id === id)).filter(c => c && A.has(`assets/cards/${c.id}.webp`)) }));   // 只列图片真的在的卡
+TH.flatMap(ep => ep.cards).forEach((c, i) => { c.no = i + 1; });
+const HC_TOTAL = TH.reduce((a, ep) => a + ep.cards.length, 0);
+const thOpen = ep => ep.unlock.ending ? !!seen[ep.unlock.ending] : progress.maxStage >= ep.unlock.stage;
+const thHint = ep => ep.unlock.ending ? t('抵达某个结局之后') : t('「{ch}」开始后', { ch:t(stages[ep.unlock.stage].chapter) });
+let HC = [];
+function hcGrid(){
+  HC = TH.filter(thOpen).flatMap(ep => ep.cards);
+  return TH.map(ep => { const open = thOpen(ep), head = `<h4 class="hc-ep${open ? '' : ' locked'}"><span class="num">${t('第 {n} 话', { n:ep.n })}</span><b>${open ? esc(t(ep.title)) : '？？？'}</b><small>${open ? `${ep.cards.length}` : esc(thHint(ep))}</small></h4>`;
+    return head + `<div class="hc-grid">${ep.cards.map(c => open ? `<button type="button" class="hc-thumb" data-hc="${HC.indexOf(c)}" style="background-image:url('assets/cards/th/${c.id}.jpg')" aria-label="${esc(t(c.title))}"><span class="hc-cap"><b>${esc(t(c.title))}</b><span class="num">No.${String(c.no).padStart(2, '0')}</span></span></button>`
+      : `<div class="hc-thumb locked" aria-hidden="true"><span class="hc-cap"><b>？？？</b><span class="num">No.${String(c.no).padStart(2, '0')}</span></span></div>`).join('')}</div>`; }).join('');
+}
 let hcAt = 0, hcFrom = null, hcRaf = 0, hcRX = 0, hcRY = 0, hcTX = 0, hcTY = 0, hcBase = 0, hcDrag = null, hcMove = 0, hcLast = 0;
 // 角度：hcBase 是当前停靠的面（0 正面 / 180 背面，可以累积转很多圈），hcTX / hcTY 是在这个面上的倾斜。
 // 鼠标悬停：±35° / ±25°；拖动：左右可以一直转（看得到卡的厚度和背面），上下 ±55°；松手后停到最近的一面。
@@ -987,7 +1000,7 @@ function showHc(i){
   hcAt = (i + HC.length) % HC.length; const c = HC[hcAt], img = $('hcImg');
   img.src = `assets/cards/${c.id}.webp`; $('hcTitle').textContent = t(c.title);
   $('hcCard').style.setProperty('--hc-img', `url('assets/cards/th/${c.id}.jpg')`);   // 侧边很窄，用缩略图就够
-  const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(hcAt + 1).padStart(2, '0')} / ${HC.length}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
+  const no = `${c.kind === 'scene' ? t('场景') : t('汐')} · No.${String(c.no).padStart(2, '0')} / ${HC_TOTAL}`; $('hcNo').textContent = no; $('hcBackNo').textContent = no;
   hcBase = Math.round(hcBase / 360) * 360; $('hcCard').classList.remove('in'); void $('hcCard').offsetWidth; $('hcCard').classList.add('in');
 }
 function closeHc(){ $('hcView').hidden = true; stageEl.classList.remove('hc-open'); cancelAnimationFrame(hcRaf); hcRaf = 0; Au.sfx('back'); try { hcFrom?.focus(); } catch {} }

@@ -1603,7 +1603,7 @@ td.num{font-weight:400}
   box-shadow:calc(var(--ex)*.07em) calc(var(--ey)*.07em) 0 #6d5b4c,calc(var(--ex)*.14em) calc(var(--ey)*.14em) 0 #574739,calc(var(--ex)*.21em) calc(var(--ey)*.21em) 0 #43372d,calc(var(--ex)*.28em) calc(var(--ey)*.28em) 0 #31281f,
     calc(var(--ex)*.4em) calc(var(--ey)*.4em + .4em) 1.2em rgba(0,0,0,.45);
   transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
-.hc-thumb:hover,.stage:not([data-input="mouse"]) .hc-thumb:focus-visible{transform:translateY(-.25em) rotateX(var(--rx)) rotateY(var(--ry));outline:none;
+.hc-thumb:not(.locked):hover,.stage:not([data-input="mouse"]) .hc-thumb:focus-visible{transform:translateY(-.25em) rotateX(var(--rx)) rotateY(var(--ry));outline:none;
   box-shadow:calc(var(--ex)*.07em) calc(var(--ey)*.07em) 0 #7a6656,calc(var(--ex)*.14em) calc(var(--ey)*.14em) 0 #625141,calc(var(--ex)*.21em) calc(var(--ey)*.21em) 0 #4b3e33,calc(var(--ex)*.28em) calc(var(--ey)*.28em) 0 #372d24,
     calc(var(--ex)*.6em) calc(var(--ey)*.6em + .6em) 1.6em rgba(0,0,0,.5),0 0 0 2px rgba(255,244,230,.9)}
 .hc-thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
@@ -1611,3 +1611,17 @@ td.num{font-weight:400}
 .hc-thumb:hover::after{opacity:1}
 .stage.reduce-fx .hc-thumb:hover{transform:translateY(-.25em)}
 .stage.reduce-fx .hc-thumb::after{display:none}
+
+/* 卡册按小剧场分话（2026-12-02）：每话一行标题（话数 · 标题 · 张数 / 解锁提示），没解锁的卡是不剧透的暗格 */
+.hc-eps{display:flex;flex-direction:column}
+.hc-ep{display:flex;align-items:baseline;gap:.7em;margin:1.1em .2em .55em;font-weight:400;font-size:1em}
+.hc-ep:first-child{margin-top:.2em}
+.hc-ep .num{font-family:var(--f-score);font-size:var(--fs-small);letter-spacing:.14em;color:var(--c-ui)}
+.hc-ep b{font-weight:500;letter-spacing:.08em;color:var(--c-fg)}
+.hc-ep small{margin-left:auto;font-size:var(--fs-small);color:var(--c-fg-3)}
+.hc-ep.locked b{color:var(--c-fg-3)}
+.hc-ep.locked .num{color:var(--c-fg-3)}
+.hc-thumb.locked{cursor:default;background:repeating-linear-gradient(135deg,rgba(255,240,220,.035) 0 .5em,transparent .5em 1em),#211b17;opacity:.75}
+.hc-thumb.locked:hover{transform:none}
+.hc-thumb.locked::after{display:none}
+.hc-thumb.locked .hc-cap b{color:var(--c-fg-3)}
