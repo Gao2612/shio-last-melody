@@ -1574,28 +1574,10 @@ td.num{font-weight:400}
 /* 2026-12-01 夜间：演奏 HUD 剩余时间与上方分数同一款等宽数字（Plex Condensed 400），每秒跳动时宽度不变 */
 .ph-right small{font-family:var(--f-score);font-style:normal;font-weight:400;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 
-/* P24 I1 插曲封面卡（2026-12-02） */
-.interlude-modal{max-width:46em}
-.il-card{display:grid;grid-template-columns:11em 1fr;gap:1.6em;align-items:center}
-.il-cover{width:11em;aspect-ratio:1;border-radius:.6em;overflow:hidden;box-shadow:0 .4em 1.4em rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,220,.12)}
-.il-cover .jk,.il-cover>*{display:block;width:100%;height:100%}
-.il-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.il-kicker{display:block;font-size:var(--fs-small);letter-spacing:.2em;color:var(--c-fg-2);margin-bottom:.2em}
-.il-info .il-score{margin:.1em 0 .5em;gap:.6em;align-items:center}
-.il-score .il-grade{display:grid;place-items:center;width:1.5em;height:1.5em;font-family:var(--f-score);font-style:normal;font-weight:500;font-size:1.05em;color:var(--c-gold);position:relative}
-.il-grade::before{content:"";position:absolute;inset:.12em;border:1px solid currentColor;transform:rotate(45deg);opacity:.6}
-.il-grade.g-A{color:var(--c-sea)}.il-grade.g-B,.il-grade.g-C{color:var(--c-fg-2)}.il-grade.g-F{color:#9aa8b6}
-.il-judges{display:flex;gap:1.4em;list-style:none;margin:0 0 .7em;padding:0;font-size:var(--fs-small);color:var(--c-fg-2)}
-.il-judges b{font-family:var(--f-score);font-weight:500;font-variant-numeric:tabular-nums;color:var(--c-fg);margin-right:.15em}
-.stage.reduce-fx .il-cover{box-shadow:none}
 
 /* 2026-12-02 先生：连击数与分数、剩余时间同一款等宽数字；判定字样同一字族 */
 .ph-combo b{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
 .ph-combo span{font-family:var(--f-score);font-style:normal;font-weight:500;font-size:1.1em;letter-spacing:.24em}
-.il-info .il-score{flex-wrap:wrap;row-gap:.2em}
-.il-score .il-grade{flex:none}
-.il-info .il-best{flex-basis:100%;margin-left:0;order:3;font-size:var(--fs-small);color:var(--c-fg-2)}
-.il-info .il-best b{font-size:1.15em;color:var(--c-fg);margin-left:.4em}
 
 /* 卡册缩略图：倾斜 + 厚度（2026-12-02）。厚度是沿倾斜方向叠出的 4 层暗边（box-shadow，开销小），静止时边在下沿 */
 .hc-grid{perspective:60em}
@@ -1627,6 +1609,44 @@ td.num{font-weight:400}
 .hc-thumb.locked .hc-cap b{color:var(--c-fg-3)}
 
 /* break-ui（2026-12-02）：四位数判定数不换行；结算判定数与其他数字同一款等宽字体 */
-.il-judges{flex-wrap:wrap;column-gap:1.1em;row-gap:.2em}
-.il-judges li{white-space:nowrap}
 .res-judges .jrow b{font-family:var(--f-score);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* P26 插曲结果卡（先生 2026-12-02 选 V1 封面卡 + A 封面氛围底）
+   卡片：大圆角、柔和投影、不描边（只有上沿一道细高光）、没有颗粒纹理；底色是这首插曲的封面虚化压暗，左边透出封面的暖色、往右渐暗；
+   封面贴左边整高，评级菱形压在封面右下角；判定四等分格；底栏是更深一层的色带，说明文字在左、按钮在右。 */
+.modal.interlude-modal{width:min(46em,88%);padding:0;overflow:hidden;border-radius:1.1em;box-shadow:0 2.2em 4.5em rgba(0,0,0,.6),0 .4em 1em rgba(0,0,0,.35)}
+.modal.interlude-modal::before{border-radius:inherit;box-shadow:none;transform:scale(1.25);filter:blur(2.2em) saturate(1.25);
+  background:linear-gradient(100deg,rgba(18,12,9,.45) 0 22%,rgba(18,12,9,.80) 48%,rgba(16,11,9,.90)),var(--il-cover,linear-gradient(#2a1f18,#2a1f18)) center/cover}
+.modal.interlude-modal::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,244,230,.16),inset 0 0 0 1px rgba(255,244,230,.05)}
+.modal.interlude-modal>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.modal.interlude-modal .modal-body{margin:0;padding:0}
+.modal.interlude-modal .modal-actions{margin:0;padding:1em 2em 1.2em;border-top:0;background:rgba(0,0,0,.22)}
+.il-note{margin:0 auto 0 0;font-size:.72em;color:var(--c-fg-3);letter-spacing:.04em}
+.il-card{display:grid;grid-template-columns:15em 1fr;align-items:stretch}
+.il-cover{position:relative;min-height:15em}
+.il-jk,.il-jk>*{display:block;width:100%;height:100%}
+.il-jk img,.il-jk svg{width:100%;height:100%;object-fit:cover;display:block}
+.il-grade{position:absolute;right:-1.5em;bottom:1.3em;z-index:2;width:3em;height:3em;display:grid;place-items:center;color:var(--c-gold)}
+.il-grade::before{content:"";position:absolute;inset:0;transform:rotate(45deg);background:rgba(24,18,14,.92);border:1px solid currentColor;box-shadow:0 .3em .9em rgba(0,0,0,.45)}
+.il-grade b{position:relative;font-family:var(--f-score);font-weight:500;font-size:1.5em}
+.il-grade.g-A{color:var(--c-sea)}.il-grade.g-B,.il-grade.g-C{color:var(--c-fg-2)}.il-grade.g-F{color:#9aa8b6}
+.il-info{display:flex;flex-direction:column;min-width:0;padding:1.7em 2em 1.4em 2.7em}
+.il-kicker{font-family:var(--f-score);font-size:.78em;font-weight:500;letter-spacing:.24em;color:var(--c-ui)}
+.il-title{margin:.25em 0 .5em;font-size:1.55em;font-weight:500;letter-spacing:.08em;line-height:1.25}
+.il-info .il-score{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .8em;margin:0}
+.il-info .il-score b{font-family:var(--f-score);font-style:normal;font-weight:500;font-size:3.1em;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--c-fg)}
+.il-info .il-score .chip.new{align-self:center;margin:0}
+.il-info .il-best{flex-basis:100%;margin:0;font-size:var(--fs-small);letter-spacing:.08em;color:var(--c-fg-2)}
+.il-info .il-best b{font-size:1.15em;margin-left:.4em}
+.il-meta{display:flex;align-items:baseline;gap:.5em;margin:.6em 0 1.1em;font-size:.85em;color:var(--c-fg-2)}
+.il-meta b{font-family:var(--f-score);font-weight:500;color:var(--c-fg);margin-right:1.2em;font-variant-numeric:tabular-nums}
+.il-judges{list-style:none;margin:auto 0 0;padding:.8em 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,240,220,.1);font-size:1em;color:inherit}
+.il-judges li{display:flex;flex-direction:column;gap:.2em;padding-left:.8em;border-left:1px solid rgba(255,240,220,.1);white-space:nowrap}
+.il-judges li:first-child{padding-left:0;border-left:0}
+.il-judges span{font-family:var(--f-score);font-size:.66em;font-weight:500;letter-spacing:.2em;color:var(--j)}
+.il-judges b{font-family:var(--f-score);font-weight:500;font-size:1.35em;font-variant-numeric:tabular-nums;color:var(--c-fg);margin:0}
+.stage.reduce-fx .modal.interlude-modal::before{filter:none;transform:none;background:linear-gradient(100deg,rgba(40,28,20,.96),rgba(18,12,9,.97))}
+.modal.interlude-modal .modal-actions{flex-wrap:nowrap}
+.modal.interlude-modal .modal-actions .btn{flex:none;white-space:nowrap}
+.il-note{flex:1 1 auto;min-width:0;line-height:1.5}
+.il-info{padding-left:3.1em}

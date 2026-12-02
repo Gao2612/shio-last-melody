@@ -594,16 +594,21 @@ function showInterludeResult(result){
   modal({ title:d.title, cls:'interlude-modal', closeable:false,
     body:ilCard(d, result, mark),
     actions:[{ text:'再来一次', kind:'ghost', action:() => { closeModal(); startPlay(play); } }, { text:'继续故事', kind:'primary', action:finishInterlude }] });
+  const m = document.querySelector('.modal'), img = m.querySelector('.il-jk img');
+  if (img) m.style.setProperty('--il-cover', `url('${new URL(img.getAttribute('src'), document.baseURI).href}')`); else m.style.removeProperty('--il-cover');
+  const note = document.createElement('p'); note.className = 'il-note'; note.textContent = t('插曲不影响周目与结局。'); $('modalActions').prepend(note);
 }
-// P24 I1 封面卡（先生 2026-12-02 选定）：左边本章封面，右边「插曲 · 章节」、大分数、菱形评级、判定一行
+// P26（先生 2026-12-02 选 V1 + A）：封面贴卡片左边、整高，评级菱形徽章压在封面右下角；右边「插曲 · 章节」、曲名、大分数、命中率与最大连击、判定四等分格；
+// 卡片底色是这张封面虚化压暗（没有封面图片时退回深色），说明文字放在底栏左边
 function ilCard(d, result, mark){
   const c = result.counts || { pure:0, far:0, good:0, lost:0 }, g = result.clear ? gradeOf(result.score) : 'F';
-  const J = [['pure', 'Pure', c.pure], ['far', 'Far', c.far], ['good', 'Good', c.good], ['lost', 'Lost', c.lost]];
-  return `<div class="il-card"><div class="il-cover" aria-hidden="true">${A.jacketMarkup(stages[play.index], play.index, false)}</div>
-    <div class="il-info"><small class="il-kicker">${esc(t('插曲'))} · ${esc(t(d.chapter))}</small>
-      <p class="il-score"><b data-no-i18n>${score7(result.score)}</b><span class="il-grade g-${g}" data-no-i18n>${g}</span>${mark}</p>
-      <ul class="il-judges" data-no-i18n>${J.map(([k, n, v]) => `<li class="j-${k}"><b>${v}</b> ${n}</li>`).join('')}</ul>
-      <p class="fineprint">插曲不影响周目与结局。</p></div></div>`;
+  const J = [['pure', 'PURE', c.pure], ['far', 'FAR', c.far], ['good', 'GOOD', c.good], ['lost', 'LOST', c.lost]];
+  const acc = Math.floor((result.accuracy || 0) * 1000 + 1e-6) / 10;
+  return `<div class="il-card"><div class="il-cover"><div class="il-jk" aria-hidden="true">${A.jacketMarkup(stages[play.index], play.index, false)}</div><span class="il-grade g-${g}" data-no-i18n aria-label="${esc(t('评级'))} ${g}"><b>${g}</b></span></div>
+    <div class="il-info"><small class="il-kicker">${esc(t('插曲'))} · ${esc(t(d.chapter))}</small><h3 class="il-title">${esc(t(d.title))}</h3>
+      <p class="il-score"><b data-no-i18n>${score7(result.score)}</b>${mark}</p>
+      <p class="il-meta"><span>${esc(t('命中率'))}</span><b data-no-i18n>${acc.toFixed(1)}%</b><span>${esc(t('最大连击'))}</span><b data-no-i18n>${result.maxCombo || 0}</b></p>
+      <ul class="il-judges" data-no-i18n>${J.map(([k, n, v]) => `<li class="j-${k}"><span>${n}</span><b>${v}</b></li>`).join('')}</ul></div></div>`;
 }
 function finishInterlude(){
   closeModal(); engine.stop(); const done = interludeDone; interludeDone = null;
