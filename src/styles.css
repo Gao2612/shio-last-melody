@@ -1596,3 +1596,18 @@ td.num{font-weight:400}
 .il-score .il-grade{flex:none}
 .il-info .il-best{flex-basis:100%;margin-left:0;order:3;font-size:var(--fs-small);color:var(--c-fg-2)}
 .il-info .il-best b{font-size:1.15em;color:var(--c-fg);margin-left:.4em}
+
+/* 卡册缩略图：倾斜 + 厚度（2026-12-02）。厚度是沿倾斜方向叠出的 4 层暗边（box-shadow，开销小），静止时边在下沿 */
+.hc-grid{perspective:60em}
+.hc-thumb{--rx:0deg;--ry:0deg;--ex:0;--ey:1;transform-style:preserve-3d;
+  box-shadow:calc(var(--ex)*.07em) calc(var(--ey)*.07em) 0 #6d5b4c,calc(var(--ex)*.14em) calc(var(--ey)*.14em) 0 #574739,calc(var(--ex)*.21em) calc(var(--ey)*.21em) 0 #43372d,calc(var(--ex)*.28em) calc(var(--ey)*.28em) 0 #31281f,
+    calc(var(--ex)*.4em) calc(var(--ey)*.4em + .4em) 1.2em rgba(0,0,0,.45);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.hc-thumb:hover,.stage:not([data-input="mouse"]) .hc-thumb:focus-visible{transform:translateY(-.25em) rotateX(var(--rx)) rotateY(var(--ry));outline:none;
+  box-shadow:calc(var(--ex)*.07em) calc(var(--ey)*.07em) 0 #7a6656,calc(var(--ex)*.14em) calc(var(--ey)*.14em) 0 #625141,calc(var(--ex)*.21em) calc(var(--ey)*.21em) 0 #4b3e33,calc(var(--ex)*.28em) calc(var(--ey)*.28em) 0 #372d24,
+    calc(var(--ex)*.6em) calc(var(--ey)*.6em + .6em) 1.6em rgba(0,0,0,.5),0 0 0 2px rgba(255,244,230,.9)}
+.hc-thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,246,232,.28),transparent 55%)}
+.hc-thumb:hover::after{opacity:1}
+.stage.reduce-fx .hc-thumb:hover{transform:translateY(-.25em)}
+.stage.reduce-fx .hc-thumb::after{display:none}

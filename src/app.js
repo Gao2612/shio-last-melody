@@ -1023,6 +1023,15 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Tab'){ const f = [...$('hcView').querySelectorAll('button:not([hidden])')], at = f.indexOf(document.activeElement); e.preventDefault(); f[(at + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
 }, true);
 $('archiveBody').addEventListener('click', e => { const b = e.target.closest('[data-hc]'); if (b) openHc(Number(b.dataset.hc), b); });
+// 卡册缩略图（先生 2026-12-02：缩略图也要倾斜与厚度）：悬停时朝指针倾斜 ±14° / ±10°，侧边厚度跟着倾斜方向露出；低演出模式不倾斜
+$('archiveBody').addEventListener('pointermove', e => {
+  const b = e.target.closest('.hc-thumb'); if (!b || stageEl.classList.contains('reduce-fx')) return;
+  const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  b.style.setProperty('--ry', (x * 28).toFixed(2) + 'deg'); b.style.setProperty('--rx', (-y * 20).toFixed(2) + 'deg');
+  b.style.setProperty('--ex', (-x * 2).toFixed(3)); b.style.setProperty('--ey', (1 - y * 1.6).toFixed(3));
+  b.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); b.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
+});
+$('archiveBody').addEventListener('pointerout', e => { const b = e.target.closest('.hc-thumb'); if (b && !b.contains(e.relatedTarget)) for (const k of ['--rx', '--ry', '--ex', '--ey', '--gx', '--gy']) b.style.removeProperty(k); });
 // ---------- 档案：CG 大图查看（计划 S12）：只列看过、且有图的 CG；← → 切换，Esc / B / 点空白处关闭，关闭后焦点回到原来的格子 ----------
 let cgList = [], cgAt = 0, cgFrom = null;
 function openCg(id, from){
