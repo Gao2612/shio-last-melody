@@ -10,12 +10,12 @@
 | assets/fonts/noto-sans-sc-*.woff2 | Google / Adobe（Noto Sans CJK），经 @fontsource 5.1.1 分片 | SIL Open Font License 1.1 | 2026-11-19 | assets/fonts/OFL-noto-sans-sc.txt |
 | assets/fonts/ibm-plex-sans-condensed-latin-{400,500}-normal.woff2 | IBM Corp.（IBM Plex Sans Condensed），经 @fontsource/ibm-plex-sans-condensed 5.3.0 | SIL Open Font License 1.1：可商用、可嵌入、可再发布；不得单独出售字体 | 2026-11-30 | assets/fonts/OFL-ibm-plex-sans-condensed.txt；只用于结算与演奏 HUD 的数字 |
 
-| assets/characters/shio/shio_casual_headphones_listening.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
-| assets/characters/shio/shio_casual_headphones_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
-| assets/characters/shio/shio_casual_lean_pout.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_headphones_listening.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_casual_headphones_sadsmile.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_casual_lean_pout.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_neutral.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_sad.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
-| assets/characters/shio/shio_casual_stand_tired.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_casual_stand_tired.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_shy.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_casual_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_spring_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
@@ -23,7 +23,7 @@
 | assets/characters/shio/shio_stage_stand_smile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_stage_stand_teary.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
 | assets/characters/shio/shio_summer_lean_laugh.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
-| assets/characters/shio/shio_summer_stand_sadsmile.png | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | PNG 立绘 |
+| assets/characters/shio/shio_summer_stand_sadsmile.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
 
 | assets/bg/bg_title.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
 | assets/bg/bg_station-dusk.webp | 本项目（使用 OpenAI ImageGen 生成） | 项目内使用，经项目方确认 | 2026-11-20 | 场景背景 |
@@ -139,7 +139,7 @@ THE SOFTWARE.
 | assets/characters/shio/shio_casual_hold_shy.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_hold_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_hold_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_casual_hold_teary.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_casual_hold_teary.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_hold_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_lean_determined.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_lean_laugh.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
@@ -157,13 +157,13 @@ THE SOFTWARE.
 | assets/characters/shio/shio_casual_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_casual_stand_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_laugh.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_hospital_headphones_listening.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_hospital_headphones_listening.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_pout.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_sadsmile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_shy.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_hospital_headphones_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_hospital_headphones_surprised.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_headphones_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_hold_determined.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
@@ -171,8 +171,8 @@ THE SOFTWARE.
 | assets/characters/shio/shio_hospital_hold_sad.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_hold_sadsmile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_hold_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_hospital_hold_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_hospital_hold_teary.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_hospital_hold_surprised.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
+| assets/characters/shio/shio_hospital_hold_teary.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_hold_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_hold_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_hospital_stand_laugh.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
@@ -203,11 +203,11 @@ THE SOFTWARE.
 | assets/characters/shio/shio_summer_lean_determined.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_pout.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_summer_lean_sadsmile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_summer_lean_sadsmile.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_shy.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_smile.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
-| assets/characters/shio/shio_summer_lean_teary.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
+| assets/characters/shio/shio_summer_lean_teary.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_lean_thinking.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_stand_laugh.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
 | assets/characters/shio/shio_summer_stand_listening.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 剧本立绘差分 |
@@ -224,7 +224,7 @@ THE SOFTWARE.
 | assets/characters/shio/shio_hospital_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
 | assets/characters/shio/shio_hospital_stand_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
 | assets/characters/shio/shio_stage_stand_surprised.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
-| assets/characters/shio/shio_stage_stand_tired.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 演出服补图 / 病号服长袖修订 |
+| assets/characters/shio/shio_stage_stand_tired.png | 本项目（使用 Google Gemini 生成，按原立绘修正表情 / 姿势 / 袖长） | 项目内使用，经项目方确认 | 2026-12-03 | 演出服补图 / 病号服长袖修订 |
 | assets/characters/chen/chen_shop_stand_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 店主造型修订 |
 | assets/characters/lin/lin_coat_stand_neutral.png | 本项目（OpenAI ImageGen） | 项目内使用，经项目方确认 | 2026-11-27 | 女医生低发髻版 |
 
