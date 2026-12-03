@@ -76,7 +76,7 @@ require('../src/script.js'); require('../src/read-legacy.js');
 test('读档迁移：0.8.4 的已读序号按冻结的迁移表换成稳定编号，与当前剧本的位置无关', () => {
   for (const k of Object.keys(mem)) delete mem[k];
   const L = globalThis.ShioReadLegacy.stages, at = (stage, pred) => L[stage].findIndex(pred);
-  const p = at('prologue', Boolean), c = globalThis.ShioScript.stages.daily.findIndex(e => e.t === 'choice'), e = at('ending-bad', Boolean), n = at('rain', v => v === 0);
+  const cur = new Map(globalThis.ShioScript.stages.prologue.map(x => [x.id, x])), p = at('prologue', v => v && cur.has(v)), dailyNow = new Map(globalThis.ShioScript.stages.daily.map(x => [x.id, x])), c = at('daily', v => v && dailyNow.get(v)?.t === 'choice'), e = at('ending-bad', Boolean), n = at('rain', v => v === 0);
   const old = [`prologue:${p}`, `daily:${c}:1`, `ending-bad:${e}`, `rain:${n}`, 'rain:999999', 'something-else'];
   mem['shio.read.v1'] = JSON.stringify(old);
   mem['shio.read.v2'] = JSON.stringify(['4-4#0123abcd']);
@@ -84,8 +84,8 @@ test('读档迁移：0.8.4 的已读序号按冻结的迁移表换成稳定编�
   assert.deepEqual([...read], [L.prologue[p], `${L.daily[c]}:1`, L['ending-bad'][e], 'something-else', '4-4#0123abcd'],
     '台词 / 选项换成编号；指向非文本事件或越界的旧序号丢弃；不认识的原样保留；新记录并在后面');
   // 换算出来的编号就是那一句（加入编号时剧本还是 0.8.4 的样子：同一位置上的那一句）
-  assert.equal(globalThis.ShioScript.stages.prologue.find(x => x.id === L.prologue[p]).t, 'narr');
-  assert.equal(globalThis.ShioScript.stages.daily[c].id, L.daily[c]);
+  assert.ok(['narr', 'say'].includes(globalThis.ShioScript.stages.prologue.find(x => x.id === L.prologue[p]).t));   // 挑一句剧本改写后仍原样保留的（如 ★ 台词）
+  assert.equal(dailyNow.get(L.daily[c]).t, 'choice');
   // 只看迁移表，不看当前剧本：剧本之后插入 / 删除台词，旧存档照样换算到同一句
   const saved = globalThis.ShioScript; globalThis.ShioScript = { stages:{ prologue:[{ t:'narr', text:'插入的一句', id:'0-1#ffffffff' }, ...saved.stages.prologue] } };
   try { assert.deepEqual([...S.load().read], [...read]); } finally { globalThis.ShioScript = saved; }
