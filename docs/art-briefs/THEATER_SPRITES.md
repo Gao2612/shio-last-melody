@@ -2,6 +2,8 @@
 
 先生 2026-12-02：卡册做成小剧场支线，需要重画立绘。小剧场的设计与分话见 `docs/THEATER.md`。
 
+> 状态（2026-12-03）：Gemini 已交 40 张并入库（`assets/characters/shio/shio_<服装>_stand_<表情>.png/.webp`）——coat、rain、sport、studio、rider、backstage 各 6 张，yukata 4 张（neutral smile laugh surprised）。还缺 yukata 的 pout、shy 与 spring2 全套 6 张（Gemini 当日生图额度用完，重置后补）。抠绿幕后按 `shio_casual_stand_neutral` 的头顶与脚底对齐，同套表情按 neutral 统一颜色。眨眼帧未做；尚未接进小剧场播放。
+
 ## 统一规格（与现有立绘一致）
 
 - 和 `assets/characters/shio/` 现有立绘同一画风、同一人物比例：汐，20 岁左右，银白长发、耳机（服装不适合时耳机挂在脖子上）。

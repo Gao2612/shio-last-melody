@@ -357,6 +357,46 @@ THE SOFTWARE.
 | assets/characters/shio/shio_summer_stand_smile_blink-closed.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | assets/characters/shio/shio_summer_stand_smile_blink-half.png | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | assets/characters/shio/shio_summer_stand_smile_blink-half.webp | 本项目（OpenAI 内置 ImageGen 生成 / 编辑，项目内参考图） | 项目内使用；来源按项目既有素材记录 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
+| assets/characters/shio/shio_backstage_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_backstage_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_backstage_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_backstage_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_backstage_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_backstage_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_coat_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rain_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_rider_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_sport_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_pout.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_shy.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_studio_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_yukata_stand_laugh.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_yukata_stand_neutral.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_yukata_stand_smile.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
+| assets/characters/shio/shio_yukata_stand_surprised.png | 本项目（使用 Google Gemini 生成，卡册小剧场服装立绘） | 项目内使用，经项目方确认 | 2026-12-03 | PNG 立绘 |
 | assets/logo/shio-logo-stacked.svg | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | assets/logo/shio-logo-vector.png | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
 | assets/logo/shio-logo-vector.svg | 本项目矢量排版；Noto Serif SC 字形 | 项目内使用；字形来自 Noto Serif SC，遵循 OFL 1.1 | 2026-11-29 | 制作提示、原图与导出说明见 docs/art/SUPPLEMENT_2026-11-29.md |
