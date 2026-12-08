@@ -30,3 +30,16 @@ test('汐的每张站姿立绘 PNG 都和 casual_stand_neutral 同一画布尺�
   const off = fs.readdirSync(path.join(ROOT, dir)).filter(f => /^shio_[a-z0-9]+_stand_[a-z]+\.png$/.test(f)).map(f => [f, size(`${dir}/${f}`)]).filter(([, s]) => s[0] !== ref[0] || s[1] !== ref[1]);
   assert.deepStrictEqual(off.map(([f, s]) => `${f} ${s.join('×')}`), [], `应为 ${ref.join('×')}`);
 });
+
+// 手写插曲的段落起始小节（docs/music/claude/README.md 每首的「bars:[…]」）必须和 src/data.js 一致——换进游戏时谱面按这些小节分段
+test('手写插曲的段落起始小节与 src/data.js 的 bars 一致', () => {
+  require('../src/rules.js'); require('../src/data.js');
+  const D = globalThis.ShioData || globalThis.window?.ShioData, md = fs.readFileSync(path.join(ROOT, 'docs/music/claude/README.md'), 'utf8');
+  let n = 0;
+  for (const line of md.split('\n')){
+    const m = line.match(/^- `interlude-(\d)_hand\.ogg`.*?bars:\[([\d,\s]+)\]/); if (!m) continue;
+    const d = D.interludes[`I-${m[1]}`]; assert.ok(d, `I-${m[1]} 不在 data.js`); n++;
+    assert.deepStrictEqual(m[2].split(',').map(Number), d.bars, `I-${m[1]} 的段落起始小节和 data.js 不一致`);
+  }
+  assert.ok(n >= 6, `README 里只找到 ${n} 首手写插曲的段落说明`);
+});

@@ -1656,3 +1656,6 @@ td.num{font-weight:400}
 .rank-table-wrap>table.ghost tbody tr{opacity:var(--o,1)}
 .rank-table-wrap>table.ghost td i{display:block;height:.55em;border-radius:.3em;background:rgba(255,240,220,.07)}
 .rank-table-wrap>table.ghost~.empty{min-height:auto;padding:2.2em 2em 1em}
+
+/* 2026-12-09 夜间：设置页与暂停菜单的滑条读数，和分数、时间、连击同一款等宽数字（拖动时数字宽度不变、不抖） */
+.settings output,.pz-offset output,.pz-vol output{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums}

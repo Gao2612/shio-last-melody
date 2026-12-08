@@ -534,3 +534,11 @@
 - 发现：排行榜没有记录时，整块面板只有一行小字，看不出这里将来会列什么。
 - 改动：排行榜空状态保留表头，加四行渐淡的占位条，说明文字放在下面（`src/app.js` 排行榜渲染、`src/styles.css` 末尾）。对比 `2026-12-03/rank_empty_before_after.jpg`（上改前、中改后、下 1366 英文）。126 个测试通过。
 - 新方案：P27 其余弹层统一成插曲结果卡的边框（会去掉 L3 的颗粒，先问先生）。
+
+### 2026-12-09 凌晨（新加坡时间）· 夜间任务：界面全量（补上 12-04～12-08 积压的定时任务，合并成一次）
+
+- 画面：全部组（story,story2,card,res,end,pages,btn 一次；sel,play,il 单独一次；1920×1080 中文、1366×768 英文）。控制台无错误；英文缺失只有剧本正文与选曲简介。12-03 之后仓库里只有手写插曲的新增，界面代码没有变化。
+- 参考：[PC Gamer：常被忽略的无障碍功能](https://www.pcgamer.com/5-often-overlooked-videogame-accessibility-features/)（设置旁边要能看到改动效果，不用在菜单和游戏之间来回切——本作 P2 预览栏已做到）；[Game Developer：设置项清单](https://gamedeveloper.com/design/create-better-game-settings-options-handy-checklist-)（暂停菜单里能随时调音量等——本作已有）；[Xbox 无障碍指南 114：UI context](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114)。
+- 发现：设置页与暂停菜单的滑条读数（2.1s、0 ms、100% 等）还是衬线体，和 12-01 定下的「数值读数用同一款等宽数字」不一致，拖动时数字宽度会变。
+- 改动：这些读数改成 `--f-score`（Plex Condensed 500，等宽）。对比 `2026-12-09/slider_readouts_before_after.jpg`（上：设置页 1366 英文，左改前右改后；下：暂停菜单 1920，上改前下改后）。
+- 新方案：无（P27 仍待先生决定）。
