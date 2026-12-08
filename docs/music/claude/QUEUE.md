@@ -15,7 +15,7 @@
 | 9 | 插曲 I-3 一个人的半首歌 | `tools/audio/compose/hand/interlude-3.py` | ☑ |
 | 10 | 插曲 I-4 蝉与冰棍 | `tools/audio/compose/hand/interlude-4.py` | ☑ |
 | 11 | 插曲 I-5 夜海 | `tools/audio/compose/hand/interlude-5.py` | ☑ |
-| 12 | 插曲 I-6 后台的练习 | `tools/audio/compose/hand/interlude-6.py` | ☐ |
+| 12 | 插曲 I-6 后台的练习 | `tools/audio/compose/hand/interlude-6.py` | ☑ |
 
 先生 2026-11-29：daily v2、rain、dusk 三首手写版已替换 `assets/bgm/` 里的第一版器乐。之后的手写曲照旧先放试听台，**等先生确认后再换进 `assets/`**（插曲换的时候要同步更新 `src/data.js` 的 `bars`）。
 
