@@ -34,3 +34,12 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r <music-skill>/skills
 [HamSanders/soundbox](https://github.com/HamSanders/soundbox)（现名 Mirli，MIT）：本地运行的开放权重模型，做音效、环境音、器乐、带人声的歌、语音与声音克隆，可以通过 MCP 让 Claude Code 驱动。模型基本需要显卡（这台云端机器没有），所以先备用：
 - 商用授权看具体模型：ACE-Step 1.5（带人声的歌）MIT 可商用；Stable Audio 3.0（音效、器乐）年收入 100 万美元以下可用；MiniMax Music 3 有条件。
 - 适合先生在有 NVIDIA 显卡的电脑上做音效、环境音；生成的素材按模型登记来源。汐的配音要不要用 AI 生成 / 克隆，由先生决定。
+
+## 全部改用 music-skill 渲染（先生 2026-12-09：「music-skill 的很不错，所有的都用它做吧」）
+
+- `port.py`：通用移植脚本，用法见文件开头。13 首（6 首 BGM + 日常 v2 + 6 首插曲）都用它渲染，I-3 沿用试验版（`interlude-3_compose.py`）。
+- 音色：钢琴 VCSL Steinway B；立式钢琴 VCSL Yamaha；马林巴、颤音琴、竖琴、管钟 VCSL；弦乐组、小提琴、长笛、双簧管、钟琴 VSCO 2 CE；大提琴 VSCO 弦乐组；尼龙吉他 Iowa；低音提琴 Sneakybass。采样库里没有的（电钢琴、钢片琴、八音盒、口哨、合成器铺底、合唱、闷音吉他、鼓组、刷子鼓）和超出采样音域的声部，用默认音色库 MuseScore MS Basic（MIT）的同一个 GM 音色。每首实际用了什么，见各工程里的 `instruments.json`。
+- 采样库：本次用 lite 版（采样以 Ogg Vorbis 存在音色文件里），共下载约 2 GB；全部 CC0，Iowa 的录音「可用于任何项目、无限制」，渲染出的音乐不需要署名。
+- BGM 用 music-skill 的游戏循环（余音折回开头，首尾无缝）；插曲渲染后叠回原稿脚本生成的唱片底噪（I-2）、蝉鸣（I-4）、海浪（I-5），并剪到和原稿一样长（结尾 1.5 秒淡出），因为游戏按音频长度生成插曲谱面。
+- 检查：BGM -20.5 LUFS（silence -26.5），插曲 -14.2～-14.6 LUFS，峰值都 ≤ -1 dBTP，BGM 中间没有空白。
+- 输出：`docs/music/claude/*_hand_ms.ogg`（日常为 `bgm_daily_v2_ms.ogg`）。**还没有换进 `assets/`**：换的时候 BGM 直接替换，插曲同时确认 `src/data.js` 的 `bars`（测试会检查）。

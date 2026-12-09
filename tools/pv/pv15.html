@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>汐声 PV 15s</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+/* 15 秒短 PV（先生 2026-12-09）。画面由 render(t) 按时间算出，录制时逐帧设置 t（tools/pv/record.cjs），所以机器再慢成片也不卡。
+   节奏卡在 I-6「后台的练习」第 17 小节起的乐队段：112 BPM，一小节 ≈ 2.143 秒，两拍 ≈ 1.071 秒。 */
+:root{--amber:#e0a35c;--gold:#ffdf9e;--fg:#f4f6f8;--ink:#0c0a09}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ink)}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--ink);font-family:'Noto Serif SC',serif;color:var(--fg)}
+.layer{position:absolute;inset:0;opacity:0}
+.layer img.bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:50% 50%}
+.vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(8,6,5,.75))}
+.title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:70%;max-height:46%}
+.chap{position:absolute;left:150px;bottom:120px;font-size:34px;letter-spacing:.5em;color:var(--gold);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.line{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:56px;letter-spacing:.18em;text-shadow:0 3px 24px rgba(0,0,0,.7)}
+svg.wave{position:absolute;left:0;width:1920px;height:120px}
+svg.wave path{fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round}
+.sprite{position:absolute;bottom:-40px;height:1120px;left:58%}
+.logo{position:absolute;left:50%;top:44%;width:980px;transform:translate(-50%,-50%)}
+.tag{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:34px;letter-spacing:.6em;color:var(--gold);white-space:nowrap}
+.flash{position:absolute;inset:0;background:#fff3dc;opacity:0;mix-blend-mode:screen}
+.bars{position:absolute;left:0;right:0;height:0;background:#000;z-index:9}
+.bars.t{top:0}.bars.b{bottom:0}
+</style></head><body>
+<div class="stage" id="st">
+  <!-- 1 开场：潮线 + 第一句 -->
+  <div class="layer" id="L0">
+    <svg class="wave" style="top:560px" viewBox="0 0 1920 120"><path id="w0" d="M0 60 C 160 20, 320 100, 480 60 S 800 20, 960 60 S 1280 100, 1440 60 S 1760 20, 1920 60"/></svg>
+    <div class="line" id="t0" style="top:430px">你也听到了吗？</div>
+  </div>
+  <!-- 2 五章章节卡 -->
+  <div class="layer" id="C0"><img class="bg" src="../../assets/chapter/card_prologue.webp"><div class="vig"></div><img class="title" src="../../assets/chapter/title_prologue.png"><div class="chap">序章</div></div>
+  <div class="layer" id="C1"><img class="bg" src="../../assets/chapter/card_daily.webp"><div class="vig"></div><img class="title" src="../../assets/chapter/title_daily.png"><div class="chap">第一章</div></div>
+  <div class="layer" id="C2"><img class="bg" src="../../assets/chapter/card_rain.webp"><div class="vig"></div><img class="title" src="../../assets/chapter/title_rain.png"><div class="chap">第二章</div></div>
+  <div class="layer" id="C3"><img class="bg" src="../../assets/chapter/card_summer.webp"><div class="vig"></div><img class="title" src="../../assets/chapter/title_summer.png"><div class="chap">第三章</div></div>
+  <div class="layer" id="C4"><img class="bg" src="../../assets/chapter/card_finale.webp"><div class="vig"></div><img class="title" src="../../assets/chapter/title_finale.png"><div class="chap">终章</div></div>
+  <!-- 3 演奏画面 -->
+  <div class="layer" id="G"><img class="bg" id="gimg" src="play.png" style="inset:0;width:100%;height:100%"></div>
+  <!-- 4 车站的汐 -->
+  <div class="layer" id="S"><img class="bg" src="../../assets/bg/bg_station-dusk.webp"><div class="vig"></div>
+    <img class="sprite" id="spr" src="../../assets/characters/shio/shio_casual_stand_smile.webp">
+    <div class="line" id="t1" style="top:820px;left:34%;font-size:48px">……那，要不要把它听到最后？</div></div>
+  <!-- 5 Logo -->
+  <div class="layer" id="E">
+    <svg class="wave" style="top:800px" viewBox="0 0 1920 120"><path id="w1" d="M0 60 C 160 20, 320 100, 480 60 S 800 20, 960 60 S 1280 100, 1440 60 S 1760 20, 1920 60"/></svg>
+    <img class="logo" id="logo" src="../../assets/logo/shio-logo.png">
+    <div class="tag" id="tag">一百二十天 · 五首歌</div>
+  </div>
+  <div class="flash" id="fl"></div>
+  <div class="bars t" id="bt"></div><div class="bars b" id="bb"></div>
+</div>
+<script>
+const BAR = 60 / 112 * 4, BEAT = BAR / 4, $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => 1 - Math.pow(1 - clamp(x), 3), inout = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const fade = (t, a, b, inn = .25, out = .25) => Math.min(clamp((t - a) / inn), clamp((b - t) / out));
+const WL = (() => { const p = $('w0'); return p.getTotalLength(); })();
+for (const id of ['w0', 'w1']){ $(id).style.strokeDasharray = WL; }
+window.render = t => {
+  // 1 开场 0 – 1 小节
+  const t0 = BAR * 1;
+  $('L0').style.opacity = fade(t, 0, t0 + .15, .01, .35);
+  $('w0').style.strokeDashoffset = WL * (1 - ease(t / (BAR * .8)));
+  $('t0').style.opacity = clamp((t - .7) / .5) * clamp((t0 + .1 - t) / .3);
+  $('t0').style.transform = `translateX(-50%) translateY(${(1 - ease((t - .7) / .8)) * 18}px)`;
+  // 2 五章：每章两拍，第 1 小节起
+  for (let i = 0; i < 5; i++){
+    const a = t0 + i * BEAT * 2 - .06, b = a + BEAT * 2 + .12, el = $('C' + i), k = clamp((t - a) / (b - a));
+    el.style.opacity = t >= a && t < b + .12 ? Math.min(clamp((t - a) / .08), clamp((b + .12 - t) / .12)) : 0;
+    el.querySelector('img.bg').style.transform = `scale(${1.04 + .06 * k}) translateX(${(i % 2 ? -1 : 1) * 18 * k}px)`;
+    const ti = el.querySelector('.title'); ti.style.opacity = clamp((t - a - .12) / .25); ti.style.transform = `translate(-50%,-50%) scale(${1.06 - .06 * ease((t - a) / .6)})`;
+    el.querySelector('.chap').style.opacity = clamp((t - a - .25) / .3);
+  }
+  // 3 演奏：第 4 小节第 1 拍（「两个音」落下的地方）起一小节
+  const g0 = t0 + BAR * 3, g1 = g0 + BAR;
+  $('G').style.opacity = t >= g0 - .02 && t < g1 + .3 ? Math.min(1, clamp((g1 + .3 - t) / .3)) : 0;
+  $('gimg').style.transform = `scale(${1.08 - .06 * ease((t - g0) / BAR)})`;
+  $('fl').style.opacity = t >= g0 ? .85 * Math.exp(-(t - g0) * 7) : 0;
+  // 4 车站的汐
+  const s0 = g1, s1 = s0 + BAR;
+  $('S').style.opacity = fade(t, s0, s1 + .3, .3, .35);
+  $('S').querySelector('img.bg').style.transform = `scale(${1.03 + .04 * clamp((t - s0) / BAR)})`;
+  $('spr').style.transform = `translateY(${(1 - ease((t - s0) / .9)) * 30}px)`; $('spr').style.opacity = clamp((t - s0) / .5);
+  $('t1').style.opacity = clamp((t - s0 - .5) / .5);
+  // 5 Logo：到 15 秒
+  const e0 = s1;
+  $('E').style.opacity = clamp((t - e0) / .4) * clamp((15 - t) / .5);
+  $('w1').style.strokeDashoffset = WL * (1 - inout((t - e0) / 1.4));
+  $('logo').style.opacity = clamp((t - e0 - .2) / .6); $('logo').style.transform = `translate(-50%,-50%) scale(${1.04 - .04 * ease((t - e0) / 1.6)})`;
+  $('tag').style.opacity = clamp((t - e0 - .7) / .5);
+  // 电影黑边：开场合上，结尾再合上
+  const bar = 70 * (1 - ease(t / .8)) + 70 * ease((t - 14.4) / .6);
+  $('bt').style.height = $('bb').style.height = Math.max(0, bar) + 'px';
+};
+render(0);
+</script>
+</body></html>
