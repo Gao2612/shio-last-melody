@@ -97,6 +97,7 @@ function show(name){
   if (screen === 'result' && name !== 'result') Au.voice(null);   // 离开结算时停下汐的那句话
   if (screen === 'archive' && name !== 'archive'){ Au.room(null); roomNow = null; }   // 离开档案时停下音乐栏正在放的插曲
   screen = name; stageEl.dataset.screen = name; presence(name);
+  stageEl.scrollTop = 0; stageEl.scrollLeft = 0;   // 2026-12-10：小屏幕上结算页的焦点曾把舞台滚下去 123px，进剧情后画面整体上移、顶栏出屏、底部露出一条底色（.stage 也改成 overflow:clip）
   if (name !== 'story'){ fx.npc(null); stageEl.classList.remove('recording', 'daycap'); }   // 人影与录音只属于剧情画面（插曲结束回到剧情时由剧情引擎恢复）
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
   if (name !== 'ending') stageEl.classList.remove('ending-happy', 'ending-bad');

@@ -1659,3 +1659,6 @@ td.num{font-weight:400}
 
 /* 2026-12-09 夜间：设置页与暂停菜单的滑条读数，和分数、时间、连击同一款等宽数字（拖动时数字宽度不变、不抖） */
 .settings output,.pz-offset output,.pz-vol output{font-family:var(--f-score);font-style:normal;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+
+/* 2026-12-10：舞台不能被滚动。overflow:hidden 时焦点移动（focus / scrollIntoView）仍会把它滚下去：1366×768 下结算页之后进剧情，画面整体上移 123px，顶栏出屏、底部露出一条底色。clip 让它不再是滚动容器；各页面内部的滚动区域不受影响 */
+.stage{overflow:clip}

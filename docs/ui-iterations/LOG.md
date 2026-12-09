@@ -542,3 +542,11 @@
 - 发现：设置页与暂停菜单的滑条读数（2.1s、0 ms、100% 等）还是衬线体，和 12-01 定下的「数值读数用同一款等宽数字」不一致，拖动时数字宽度会变。
 - 改动：这些读数改成 `--f-score`（Plex Condensed 500，等宽）。对比 `2026-12-09/slider_readouts_before_after.jpg`（上：设置页 1366 英文，左改前右改后；下：暂停菜单 1920，上改前下改后）。
 - 新方案：无（P27 仍待先生决定）。
+
+### 2026-12-10 凌晨（新加坡时间）· 夜间任务：界面全量（手写队列已全部完成，只做界面）
+
+- 画面：全部组（1920×1080 中文、1366×768 英文；sel,play,il 单独一次）。控制台无错误；英文缺失只有剧本正文。
+- 参考：剧情选项的做法（[Noir in Hong Kong 开发日志：UI 与可玩性](https://antisit-games.itch.io/noir-in-hong-kong-beta-build/devlog/995464/how-i-tackle-ui-and-playability)、[Let's Talk About Visual Novel UIs](https://old.vngameden.com/lets-talk-about-visual-novel-uis/6080/)、[Visual Novel User Interfaces – My Thoughts](https://thirdbakestudios.neocities.org/visualnovelUIstuff)）：选项是「由你决定」落地的地方，要简单、和作品气质一致、选完能顺畅回到剧情。对照本作的选项时发现下面的 bug。
+- **发现（实际 bug）**：1366×768 下从结算页进入剧情后，整个舞台被滚动了 123px——剧情画面整体上移，顶栏（章节、日期、按钮）出了屏幕，汐的头顶被切掉，底部露出一条底色；结局页同样上移。原因：`.stage` 是 `overflow:hidden`，用户滚不动，但结算页在小屏幕上焦点移动时（focus / scrollIntoView）浏览器仍能把它滚下去，切换画面时滚动位置又没有复位。玩家在小屏幕上「结算 → 继续故事」就会遇到。之前几次夜间截图的 1366 英文剧情图里其实都有这个问题（截图脚本先跑结算组），我当时只当成底部的暗角，没有发现。
+- 改动：`.stage` 改为 `overflow:clip`（不再是滚动容器）；`show()` 切换画面时把舞台的滚动位置清零；加测试防回归。全部画面组 1920 / 1366 回归截图无报错，结算页在 1366 下仍完整显示。对比 `2026-12-10/stage_scroll_before_after.jpg`（左改前、右改后：剧情、选项、结局）。130 个测试通过。
+- 新方案：无（P27 仍待先生决定）。

@@ -43,3 +43,10 @@ test('手写插曲的段落起始小节与 src/data.js 的 bars 一致', () => {
   }
   assert.ok(n >= 6, `README 里只找到 ${n} 首手写插曲的段落说明`);
 });
+
+// 2026-12-10：舞台不能被焦点滚动（1366×768 下结算之后进剧情，画面曾整体上移 123px、顶栏出屏）
+test('舞台是 overflow:clip，切换画面时滚动位置清零', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'src/styles.css'), 'utf8'), js = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8');
+  assert.match(css, /\.stage\{overflow:clip\}/);
+  assert.match(js, /function show\(name\)\{[\s\S]{0,600}stageEl\.scrollTop = 0/);
+});
