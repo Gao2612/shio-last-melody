@@ -44,6 +44,25 @@ test('手写插曲的段落起始小节与 src/data.js 的 bars 一致', () => {
   assert.ok(n >= 6, `README 里只找到 ${n} 首手写插曲的段落说明`);
 });
 
+// 2026-12-10：music-skill 版（*_ms.ogg）只换渲染、不改结构——时长必须和手写原稿一致（插曲的谱面长度、BGM 的循环点都按原稿算），
+// 换进 assets/ 时不用再改 data.js。时长从 Ogg Vorbis 的最后一页读（granule ÷ 采样率），不依赖其他库。
+const oggSeconds = rel => {
+  const b = fs.readFileSync(path.join(ROOT, rel)), id = b.indexOf('\x01vorbis'), last = b.lastIndexOf('OggS');
+  assert.ok(id >= 0 && last >= 0, `${rel} 不是 Ogg Vorbis`);
+  return Number(b.readBigInt64LE(last + 6)) / b.readUInt32LE(id + 12);
+};
+test('music-skill 版与手写原稿一一对应、时长一致', () => {
+  const dir = 'docs/music/claude', files = fs.readdirSync(path.join(ROOT, dir));
+  const src = files.filter(f => /_hand\.ogg$/.test(f) || f === 'bgm_daily_v2.ogg');
+  assert.ok(src.length >= 13, `只找到 ${src.length} 首手写曲`);
+  for (const f of src){
+    const ms = f.replace(/\.ogg$/, '_ms.ogg');
+    assert.ok(files.includes(ms), `${f} 缺少 music-skill 版 ${ms}`);
+    const a = oggSeconds(`${dir}/${f}`), b = oggSeconds(`${dir}/${ms}`);
+    assert.ok(Math.abs(a - b) < 0.05, `${ms} 时长 ${b.toFixed(3)} s，原稿 ${a.toFixed(3)} s`);
+  }
+});
+
 // 2026-12-10：舞台不能被焦点滚动（1366×768 下结算之后进剧情，画面曾整体上移 123px、顶栏出屏）
 test('舞台是 overflow:clip，切换画面时滚动位置清零', () => {
   const css = fs.readFileSync(path.join(ROOT, 'src/styles.css'), 'utf8'), js = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8');
