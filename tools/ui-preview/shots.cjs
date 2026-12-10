@@ -189,6 +189,12 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     await shot('p3b_pause_offset');
     const off = await p.evaluate(() => [window.__shio.engine.settings.offsetMs, document.getElementById('pzOffset').textContent]);
     if (off[0] !== 10 || off[1] !== '+10 ms') errors.push(`暂停里的判定偏移没有生效：${JSON.stringify(off)}`);
+    // 2026-12-11：失去焦点自动暂停——点「继续」后的 3 秒倒数里窗口失焦，要回到暂停菜单，引擎保持暂停
+    await p.evaluate(() => document.querySelector('#modalActions .primary').click()); await sleep(700);
+    await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await sleep(400);
+    const ap = await p.evaluate(() => [!document.getElementById('modalLayer').hidden, !!window.__shio.engine.pauseSince, document.getElementById('phCount').textContent]);
+    if (!ap[0] || !ap[1] || ap[2]) errors.push(`倒数中失焦没有回到暂停菜单：${JSON.stringify(ap)}`);
+    await shot('p3c_blur_pause');
   }
   const missing = [...miss];
   console.log(JSON.stringify({ tag, lang:await p.evaluate(() => window.ShioI18n.lang), errors, missing }, null, 1));

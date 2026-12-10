@@ -550,3 +550,11 @@
 - **发现（实际 bug）**：1366×768 下从结算页进入剧情后，整个舞台被滚动了 123px——剧情画面整体上移，顶栏（章节、日期、按钮）出了屏幕，汐的头顶被切掉，底部露出一条底色；结局页同样上移。原因：`.stage` 是 `overflow:hidden`，用户滚不动，但结算页在小屏幕上焦点移动时（focus / scrollIntoView）浏览器仍能把它滚下去，切换画面时滚动位置又没有复位。玩家在小屏幕上「结算 → 继续故事」就会遇到。之前几次夜间截图的 1366 英文剧情图里其实都有这个问题（截图脚本先跑结算组），我当时只当成底部的暗角，没有发现。
 - 改动：`.stage` 改为 `overflow:clip`（不再是滚动容器）；`show()` 切换画面时把舞台的滚动位置清零；加测试防回归。全部画面组 1920 / 1366 回归截图无报错，结算页在 1366 下仍完整显示。对比 `2026-12-10/stage_scroll_before_after.jpg`（左改前、右改后：剧情、选项、结局）。130 个测试通过。
 - 新方案：无（P27 仍待先生决定）。
+
+### 2026-12-11 凌晨（新加坡时间）· 夜间任务：界面全量（手写队列已全部完成，只做界面）
+
+- 画面：全部组（story,story2,card,res,end,pages,btn 一次；sel,play,il 单独一次；1920×1080 中文、1366×768 英文）。控制台无错误；英文缺失只有剧本正文、选曲简介，以及截图脚本自己构造的成就名「全部完美」（测试数据，不是游戏文字）。
+- 参考：暂停的做法（[Sound Horizons devlog #11：Menus Part 2](https://itooh.itch.io/sound-horizons/devlog/749469/devlog-11-menus-part-2)——节奏游戏继续时要给玩家时间重新跟上节拍；[osu! 的 Pause overlay](https://github.com/ppy/osu/pull/301)；[How to design a pause menu that players appreciate](https://bugnet.io/blog/how-to-design-a-pause-menu-that-players-appreciate)——「继续」要最快、最显眼）；存档 / 读档页的上下文信息（[Tennis Ace：Save/Load UI](https://wotbasket.itch.io/tennis-ace/devlog/144256/more-ui-teasers-saveload-and-settings)）。本作的暂停已有 3 秒倒数、背景压暗、「继续」为主按钮。
+- **发现（实际问题）**：演奏中切出窗口（Alt-Tab、Steam 覆盖层 Shift+Tab）不会暂停——引擎只在最小化（页面隐藏）时暂停，窗口还看得见时音符照走、全部 Lost；另外点「继续」后的 3 秒倒数里最小化或切走，倒数照样走完、在玩家看不到时开始演奏。
+- 改动：`src/app.js` 窗口失去焦点或隐藏时自动打开暂停菜单（倒数中、弹层正在关闭时也算；自动演奏调试模式除外）。`tools/ui-preview/shots.cjs` 的 play 组加回归检查：点「继续」后在倒数里让窗口失焦，必须回到暂停菜单、引擎保持暂停——改前实测报错（倒数停在「2」继续走），改后通过。对比 `2026-12-11/blur_autopause_before_after.jpg`（左改前：失焦后倒数照走；右改后：回到暂停菜单）。131 个测试通过；sel,play,il 两种分辨率回归无报错。
+- 新方案：无（P27 仍待先生决定）。

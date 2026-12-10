@@ -636,6 +636,11 @@ function pauseMenu(){
   }; });
 }
 const fmtOffset = v => `${v > 0 ? '+' : ''}${v || 0} ms`;
+// 2026-12-11：窗口失去焦点（Alt-Tab、Steam 覆盖层 Shift+Tab、最小化）时自动打开暂停菜单。引擎自己只在最小化时暂停，
+// 切到别的窗口时音符照走；「继续」的 3 秒倒数里失焦也回到暂停菜单，不在玩家看不到时开始。自动演奏（调试）不受影响
+const autoPause = () => { if (screen === 'play' && engine.active && (!modalOpen() || $('modalLayer').classList.contains('closing')) && !DEV_AUTOPLAY) pauseMenu(); };
+window.addEventListener('blur', autoPause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 function resumePlay(){
   closeModal(); $('rhythmCanvas').focus();
   let n = 3; const c = $('phCount'), tick = () => { c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); };
