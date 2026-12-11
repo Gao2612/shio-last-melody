@@ -12,12 +12,12 @@
 
 | # | 要决定的 | 在哪看 | 现状 |
 |---|---|---|---|
-| 1 | **PV 第 2 版**：人物动起来了（呼吸、头发随风、转头看镜头、眨眼、换表情、唱歌点头），这个方向行不行？ | 下方截图，视频 [`docs/pv/shio_pv15_v2.mp4`](docs/pv/shio_pv15_v2.mp4)，说明 [`docs/pv/README.md`](docs/pv/README.md) | 用的是立绘网格变形（不是 Live2D），做不了走路、转身、手臂动作。要那样的镜头，需要 Live2D 分层素材，或者用图生视频工具生成片段再剪进来 |
-| 2 | **P27 弹层统一**：选 A（P26 边框 + 去颗粒、底色更实）还是 B（P26 边框 + 保留颗粒）？ | 下方效果图，说明 [`PROPOSALS.md` P27](docs/ui-iterations/PROPOSALS.md) | 效果图已出（1920 中文 / 1366 英文），选定后并进游戏 |
+| 1 | **PV 路线**：第 2 版先生已否（仍是图片拼接）。真正的人物动画走哪条路：图生视频工具（需要先生的账号 / API 密钥）、Live2D 分层，还是请动画师？ | 下方截图，视频 [`docs/pv/shio_pv15_v2.mp4`](docs/pv/shio_pv15_v2.mp4)，说明 [`docs/pv/README.md`](docs/pv/README.md) | 用的是立绘网格变形（不是 Live2D），做不了走路、转身、手臂动作。要那样的镜头，需要 Live2D 分层素材，或者用图生视频工具生成片段再剪进来 |
+| 2 | **P27 弹层（第 2 轮）**：D1 潮线带 / D2 水波 / D3 谱纸，选哪个？（第 1 轮 A / B 已否） | 下方效果图，说明 [`PROPOSALS.md` P27](docs/ui-iterations/PROPOSALS.md) | 先看了尼尔、GRIS、原神的弹层再出的；效果图已出（1920 中文 / 1366 英文），选定后并进游戏 |
 
-| P27 效果图（左现状 · 中 A · 右 B） |
+| P27 第 2 轮效果图（现状 · D1 潮线带 · D2 水波 · D3 谱纸） |
 |---|
-| ![P27 效果图](docs/ui-iterations/2026-12-11/p27_modal_frames.jpg) |
+| ![P27 第 2 轮效果图](docs/ui-iterations/2026-12-11/p27r2_modal_directions.jpg) |
 
 ### 等交付（不需要决定，到了我就接）
 

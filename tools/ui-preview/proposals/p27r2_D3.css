@@ -1,0 +1,20 @@
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::before{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;box-shadow:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::after{display:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-actions{border-top:0}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary,.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.danger{background:none!important;box-shadow:none!important;border-radius:0;padding:.4em .2em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn kbd{display:inline-block;margin-right:.7em;padding:.05em .5em;font:500 .72em/1.5 var(--f-score,sans-serif);letter-spacing:.04em;border:1px solid currentColor;border-radius:.25em;opacity:.75;vertical-align:.12em}
+/* D3 谱纸（借鉴《原神》的两色面板：深色标题条 + 纸面 + 世界观纹样）：标题在深色条上，正文写在暖白谱纸上（淡淡的五线谱），右下角压一张唱片的纹样（「潮间带」唱片店），墨色字；主按钮是墨色实底 + 键位 */
+.modal-layer:has(.modal:not(.pause-modal):not(.interlude-modal)){background:rgba(12,9,8,.5)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal){padding:0;width:min(38em,80%);overflow:hidden;border-radius:.3em;box-shadow:0 1.6em 3.2em rgba(0,0,0,.5);color:#3a2f27;--on:#3a2f27;--on2:#6b5a4b}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::before{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 120 120'%3E%3Cg fill='none' stroke='%238a6a4a' stroke-opacity='.18'%3E%3Ccircle r='58'/%3E%3Ccircle r='50'/%3E%3Ccircle r='42'/%3E%3Ccircle r='34'/%3E%3Ccircle r='14' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") right -3.2em bottom -3.2em/15em 15em no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='120'%3E%3Cg stroke='%238a6a4a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M0 40.5h10M0 48.5h10M0 56.5h10M0 64.5h10M0 72.5h10'/%3E%3C/g%3E%3C/svg%3E") 0 3.6em/10px 120px repeat,linear-gradient(180deg,#f3ebdd,#e9dfcd)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2{margin:0;padding:.75em 1.6em .7em;font-size:1.12em;letter-spacing:.3em;font-weight:600;color:#f3e6d2;background:linear-gradient(90deg,#2a211c,#3a2c24);position:relative}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::after{display:block;content:"";position:absolute;right:1.4em;top:50%;width:4.6em;height:.9em;transform:translateY(-50%);background:linear-gradient(90deg,transparent,#e0a35c);-webkit-mask:var(--wave) 0 50%/1.15em .9em repeat-x;mask:var(--wave) 0 50%/1.15em .9em repeat-x;opacity:.8;margin:0}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body{padding:1.3em 1.9em .4em;color:#3a2f27}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body *{color:inherit}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body small,.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body .muted{color:#6b5a4b}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-actions{margin:0;padding:1em 1.9em 1.3em;gap:1.6em;justify-content:flex-end}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn{color:#5a4a3d!important}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary{background:#2f241e!important;color:#f6e7cf!important;padding:.55em 1.4em!important;border-radius:.2em!important;box-shadow:inset 0 -2px 0 #e0a35c!important}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary::after,.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary::before{display:none!important}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.text::before{color:#a8865f}
+.modal-layer .log-modal.modal:not(.pause-modal):not(.interlude-modal){width:min(56em,86%)}

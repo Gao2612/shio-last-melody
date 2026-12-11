@@ -1,0 +1,19 @@
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::before{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;box-shadow:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::after{display:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-actions{border-top:0}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary,.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.danger{background:none!important;box-shadow:none!important;border-radius:0;padding:.4em .2em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn kbd{display:inline-block;margin-right:.7em;padding:.05em .5em;font:500 .72em/1.5 var(--f-score,sans-serif);letter-spacing:.04em;border:1px solid currentColor;border-radius:.25em;opacity:.75;vertical-align:.12em}
+/* D1 潮线带（借鉴《尼尔：自动人形》的横贯带）：没有框；一条横贯画面的带，上下沿是潮线，两端淡出；标题「— 标题 —」居中 */
+.modal-layer:has(.modal:not(.pause-modal):not(.interlude-modal)){background:rgba(12,9,8,.5)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal){width:100%;max-width:none;padding:2.6em 0 2.2em;text-align:center;overflow:visible}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::before{inset:0;background:repeating-linear-gradient(180deg,rgba(255,236,210,.035) 0 1px,transparent 1px 5px),linear-gradient(90deg,rgba(20,15,12,0),rgba(20,15,12,.88) 22%,rgba(20,15,12,.88) 78%,rgba(20,15,12,0))}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8 C 50 1, 100 15, 150 8 S 250 1, 300 8 S 400 15, 450 8 S 550 1, 600 8 S 700 15, 750 8 S 850 1, 900 8 S 1000 15, 1050 8 S 1150 1, 1200 8' fill='none' stroke='%23e0a35c' stroke-opacity='.95' stroke-width='1.8'/%3E%3C/svg%3E") 0 0/100% 16px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8 C 50 1, 100 15, 150 8 S 250 1, 300 8 S 400 15, 450 8 S 550 1, 600 8 S 700 15, 750 8 S 850 1, 900 8 S 1000 15, 1050 8 S 1150 1, 1200 8' fill='none' stroke='%23e0a35c' stroke-opacity='.95' stroke-width='1.8'/%3E%3C/svg%3E") 0 100%/100% 16px no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2{font-size:1.18em;letter-spacing:.42em;font-weight:500;color:#f3e6d2;margin-bottom:1.1em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::before{content:"— ";opacity:.6}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::after{display:inline;content:' —';background:none;-webkit-mask:none;mask:none;width:auto;height:auto;margin:0;opacity:.6}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body{max-width:34em;margin:0 auto;color:#d9cdbd}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-actions{justify-content:center;gap:3.2em;margin-top:1.4em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary{color:#ffdca6}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary::after{content:"";display:block;opacity:1!important;height:.42em;margin-top:.15em;background:#e0a35c;-webkit-mask:var(--wave) 0 50%/1.1em .42em repeat-x;mask:var(--wave) 0 50%/1.1em .42em repeat-x;position:static;transform:none}
+.log-modal.modal{max-height:78%}
+.modal-layer .log-modal.modal .modal-body{max-width:46em;text-align:left}
