@@ -1,0 +1,7 @@
+/* P27 效果图：普通弹层换成插曲结果卡（P26）的边框 */
+.modal:not(.pause-modal):not(.interlude-modal){border-radius:1.1em;padding:2.2em 2.6em 0}
+.modal:not(.pause-modal):not(.interlude-modal)::before{border-radius:1.1em;box-shadow:0 2.2em 4.5em rgba(0,0,0,.6),0 .4em 1em rgba(0,0,0,.35)}
+.modal:not(.pause-modal):not(.interlude-modal)::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,244,230,.16),inset 0 0 0 1px rgba(255,244,230,.05)}
+.modal:not(.pause-modal):not(.interlude-modal) .modal-actions{position:sticky;bottom:0;margin:1.6em -2.6em 0;padding:1em 2.6em 1.2em;border-top:0;background:rgba(0,0,0,.24);border-radius:0 0 1.1em 1.1em}
+.toast{border-radius:.9em}
+/* B：保留细颗粒（底色不变） */

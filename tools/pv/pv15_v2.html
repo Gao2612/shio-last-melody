@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>汐声 PV 15s v2</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+/* 15 秒短 PV 第 2 版（先生 2026-12-11：要有人物的动画，不要图片拼接）。
+   人物用游戏里的立绘网格变形（src/motion.js 的 deform，不是 Live2D）：呼吸、头发与衣摆随风、转头、视线、眨眼帧、换表情、唱歌时点头，
+   幅度比游戏里大，按镜头编排。画面由 render(t) 按时间算出，tools/pv/record.cjs 逐帧录制。
+   节奏卡在 I-6「后台的练习」第 17 小节起：112 BPM，一小节 ≈ 2.143 秒。 */
+:root{--amber:#e0a35c;--gold:#ffdf9e;--fg:#f4f6f8;--ink:#0c0a09}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ink)}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--ink);font-family:'Noto Serif SC',serif;color:var(--fg)}
+.bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;opacity:0;transform-origin:50% 50%}
+#gl,#fx,#fxb{position:absolute;inset:0;width:1920px;height:1080px}
+.vig{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 45%,transparent 50%,rgba(8,6,5,.7));pointer-events:none}
+.tint{position:absolute;inset:0;opacity:0;pointer-events:none}
+.line{position:absolute;white-space:nowrap;font-size:52px;letter-spacing:.16em;text-shadow:0 3px 24px rgba(0,0,0,.8);opacity:0}
+.logo{position:absolute;left:50%;top:44%;width:980px;transform:translate(-50%,-50%);opacity:0}
+.tag{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:34px;letter-spacing:.6em;color:var(--gold);white-space:nowrap;opacity:0}
+svg.wave{position:absolute;left:0;top:800px;width:1920px;height:120px;opacity:0}
+svg.wave path{fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round}
+.flash{position:absolute;inset:0;background:#fff3dc;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.end{position:absolute;inset:0;background:var(--ink);opacity:0}
+</style></head><body>
+<div class="stage">
+  <img class="bg" id="b0" src="../../assets/bg/bg_seaside-day.webp">
+  <img class="bg" id="b1" src="../../assets/bg/bg_record-shop.webp">
+  <img class="bg" id="b2" src="../../assets/bg/bg_hospital-rain.webp">
+  <img class="bg" id="b3" src="../../assets/bg/bg_summer-night.webp">
+  <img class="bg" id="b4" src="../../assets/bg/bg_stage-finale.webp">
+  <div class="tint" id="cold" style="background:linear-gradient(180deg,rgba(40,60,90,.35),rgba(10,20,40,.45))"></div>
+  <canvas id="fxb" width="1920" height="1080"></canvas>
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div class="tint" id="warm" style="background:radial-gradient(60% 70% at 70% 20%,rgba(255,170,90,.35),transparent 70%);mix-blend-mode:screen"></div>
+  <div class="vig"></div>
+  <div class="line" id="t0" style="left:150px;top:820px">你也听到了吗？</div>
+  <div class="line" id="t1" style="left:150px;top:840px;font-size:46px">……那，要不要把它听到最后？</div>
+  <div class="end" id="end"></div>
+  <svg class="wave" id="wv" viewBox="0 0 1920 120"><path id="w1" d="M0 60 C 160 20, 320 100, 480 60 S 800 20, 960 60 S 1280 100, 1440 60 S 1760 20, 1920 60"/></svg>
+  <img class="logo" id="logo" src="../../assets/logo/shio-logo.png">
+  <div class="tag" id="tag">一百二十天 · 五首歌</div>
+  <div class="flash" id="fl"></div>
+</div>
+<script src="../../src/motion.js"></script>
+<script>
+const BAR = 60 / 112 * 4, BEAT = BAR / 4, $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => 1 - Math.pow(1 - clamp(x), 3), inout = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const fade = (t, a, b, inn = .25, out = .25) => Math.min(clamp((t - a) / inn), clamp((b - t) / out));
+const lerp = (a, b, k) => a + (b - a) * k;
+const M = window.ShioMotion;
+// 动作幅度：比游戏里大（PV 里人物要明显在动），风更大
+const P = JSON.parse(JSON.stringify(M.params));
+P.breath.amp = .0042; P.breath.widen = .008; P.head.tilt = 3; P.head.period = 5.2; P.head.gazeX = .012; P.head.gazeY = .006;
+P.sway.amp = .016; P.sway.period = 3.1; P.body.amp = .004; P.body.period = 6; P.talk.amp = .004; P.talk.rate = 12;
+
+// —— 镜头表：时间（秒）、背景、立绘（可换表情）、位置、视线、眨眼、说话 ——
+const SP = n => `../../assets/characters/shio/shio_${n}.webp`;
+const S = [
+  { a:0, b:BAR * 1.5, bg:'b0', x:1260, hy:110, h:2050, from:{ dx:110, dy:40 }, exprs:[['casual_stand_neutral', 0], ['casual_stand_smile', 1.9]],
+    gaze:[[0, -.9, .2], [.7, -.9, .2], [1.8, .1, -.05], [3.2, .2, 0]], blinks:[2.45], push:.05, wind:1.4 },
+  { a:BAR * 1.5, b:BAR * 2.5, bg:'b1', x:660, hy:90, h:2200, exprs:[['casual_hold_thinking', 0], ['casual_hold_smile', BEAT * 2]],
+    gaze:[[0, .6, .3], [.9, .6, .3], [1.4, -.2, 0]], blinks:[.5], talk:[[1.2, 2.0]], push:.04, wind:.6, turn:1 },
+  { a:BAR * 2.5, b:BAR * 3.5, bg:'b2', x:1200, hy:150, h:2000, exprs:[['hospital_hold_neutral', 0]],
+    gaze:[[0, -.6, .7], [1.2, -.4, .8], [2.1, 0, .2]], blinks:[1.0, 1.7], push:.06, wind:.35, rain:true, cold:true, slow:.55 },
+  { a:BAR * 3.5, b:BAR * 4.5, bg:'b3', x:760, hy:120, h:2100, exprs:[['summer_stand_smile', 0]],
+    gaze:[[0, .5, -.9], [1.0, .5, -.9], [1.7, 0, 0]], blinks:[1.25], push:.05, wind:1.1, fireworks:true },
+  { a:BAR * 4.5, b:BAR * 5.5, bg:'b4', x:1200, hy:150, h:1900, exprs:[['stage_stand_neutral', 0], ['stage_stand_smile', BEAT * 2]],
+    gaze:[[0, 0, .3], [.5, 0, 0]], blinks:[.35, 1.6], talk:[[BEAT * 2, BAR]], push:.07, wind:.8, spot:true, bounce:true },
+  // 两个特写，各一拍半
+  { a:BAR * 5.5, b:BAR * 5.5 + BEAT * 1.5, bg:'b4', close:{ x:980, h:3400, hy:-40 }, exprs:[['stage_stand_determined', 0]], gaze:[[0, -.3, 0], [.6, .2, 0]], wind:1, spot:true },
+  { a:BAR * 5.5 + BEAT * 1.5, b:BAR * 6, bg:'b0', close:{ x:940, h:3400, hy:-30 }, exprs:[['casual_stand_laugh', 0]], gaze:[[0, .3, 0], [.5, 0, 0]], wind:1.6 }
+];
+
+// —— WebGL：一张 32×56 的网格，顶点按 deform 每帧计算；表情交叉淡化时同一网格画两次 ——
+const cv = $('gl'), gl = cv.getContext('webgl', { premultipliedAlpha:true, alpha:true, preserveDrawingBuffer:true, antialias:true });
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 pos;attribute vec2 uv;varying vec2 v;void main(){v=uv;gl_Position=vec4(pos,0.,1.);}'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D tex;uniform float a;uniform vec3 tint;void main(){vec4 c=texture2D(tex,v);gl_FragColor=vec4(c.rgb*tint,c.a)*a;}'));
+gl.linkProgram(prog); gl.useProgram(prog);
+const GX = 40, GY = 72, uv = new Float32Array(GX * GY * 2), idx = [];
+for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++){ uv[(j * GX + i) * 2] = i / (GX - 1); uv[(j * GX + i) * 2 + 1] = j / (GY - 1); }
+for (let j = 0; j < GY - 1; j++) for (let i = 0; i < GX - 1; i++){ const k = j * GX + i; idx.push(k, k + 1, k + GX, k + 1, k + GX + 1, k + GX); }
+const pos = new Float32Array(GX * GY * 2), bPos = gl.createBuffer(), bUv = gl.createBuffer(), bIdx = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, bUv); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+const aUv = gl.getAttribLocation(prog, 'uv'); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+const aPos = gl.getAttribLocation(prog, 'pos'), uA = gl.getUniformLocation(prog, 'a'), uT = gl.getUniformLocation(prog, 'tint');
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+// 人物外形（与 src/motion.js 的 analyze 相同的做法：从透明通道求头顶、脚底、脖子、中心线）
+function analyze(img){
+  const W = 300, H = Math.round(300 * img.naturalHeight / img.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(img, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, row = y => { let l = -1, r = -1; for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40){ if (l < 0) l = x; r = x; } return [l, r]; };
+  let top = 0, bottom = H - 1; while (top < H && row(top)[0] < 0) top++; while (bottom > top && row(bottom)[0] < 0) bottom--;
+  let minX = W, maxX = 0; for (let y = top; y <= bottom; y += 4){ const [l, r] = row(y); if (l >= 0){ minX = Math.min(minX, l); maxX = Math.max(maxX, r); } }
+  const ny = Math.round(top + P.head.neck * (bottom - top)), [nl, nr] = row(Math.min(H - 1, ny));
+  return { top:top / H, bottom:bottom / H, cx:(minX + maxX) / 2 / W, neckX:nl >= 0 ? (nl + nr) / 2 / W : .5, neckY:ny / H, ar:img.naturalHeight / img.naturalWidth };
+}
+const tex = {}, load = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('load ' + src)); im.src = src; });
+async function sprite(name){
+  if (tex[name]) return tex[name];
+  const im = await load(SP(name)), mk = img => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const e = { t:mk(im), form:analyze(im), ar:im.naturalHeight / im.naturalWidth, blink:null };
+  try { const [h, c] = await Promise.all(['half', 'closed'].map(k => load(SP(`${name}_blink-${k}`)))); e.blink = [null, mk(h), mk(c)]; } catch {}
+  return (tex[name] = e);
+}
+// 眨眼：在给定时刻眨一次（半闭 → 闭 → 半闭）
+const blinkAt = (lt, list = []) => { for (const b of list){ const d = lt - b; if (d >= 0 && d < .05) return 1; if (d >= .05 && d < .12) return 2; if (d >= .12 && d < .17) return 1; } return 0; };
+// 关键帧插值（视线）
+const keys = (lt, ks) => { if (!ks) return [0, 0]; let p = ks[0]; for (const k of ks){ if (k[0] > lt){ const q = clamp((lt - p[0]) / Math.max(.001, k[0] - p[0])), e = inout(q); return [lerp(p[1], k[1], e), lerp(p[2], k[2], e)]; } p = k; } return [p[1], p[2]]; };
+
+function drawChar(e, place, s, alpha, tint){
+  const f = e.form, w = place.h / e.ar, h = place.h, x0 = place.x - w / 2, y0 = place.y - h;   // 底部中心对齐
+  const lean = place.lean || 0;
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++){
+    const k = (j * GX + i) * 2; let [u, v] = M.deform(uv[k], uv[k + 1], f, s, P);
+    let px = x0 + u * w, py = y0 + v * h;
+    if (lean){ const fx = place.x, fy = place.y, dx = px - fx, dy = py - fy, c = Math.cos(lean), sn = Math.sin(lean); px = fx + dx * c - dy * sn; py = fy + dx * sn + dy * c; }   // 以脚为支点的身体倾斜
+    pos[k] = px / 960 - 1; pos[k + 1] = 1 - py / 540;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const bf = e.blink ? s.blink : 0; gl.bindTexture(gl.TEXTURE_2D, bf ? e.blink[bf] : e.t);
+  gl.uniform1f(uA, alpha); gl.uniform3fv(uT, tint); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+}
+
+// —— 2D 特效层：雨、烟花光点、舞台光束与上升的光尘（固定种子，逐帧可重复） ——
+const fx = $('fx').getContext('2d'), fxb = $('fxb').getContext('2d'), rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+function drawFx(t, sh, lt){
+  fx.clearRect(0, 0, 1920, 1080); fxb.clearRect(0, 0, 1920, 1080);
+  if (!sh) return;
+  if (sh.rain){
+    fx.strokeStyle = 'rgba(200,220,255,.32)'; fx.lineWidth = 2;
+    for (let i = 0; i < 220; i++){ const sp = 1400 + rnd(i) * 900, x = (rnd(i, 1) * 2200 + lt * 120) % 2100 - 90, y = (rnd(i, 2) * 1300 + lt * sp) % 1300 - 110, l = 30 + rnd(i, 3) * 40;
+      fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - l * .12, y + l); fx.stroke(); }
+  }
+  if (sh.fireworks){
+    for (let n = 0; n < 3; n++){
+      const t0 = n * BEAT * 1.33 + .1, d = lt - t0; if (d < 0 || d > 1.6) continue;
+      const cx = 1250 + n * 230 - 200, cy = 220 + n * 60, r = 60 + 360 * ease(d / 1.2), al = clamp(1 - d / 1.6), hue = [34, 320, 200][n];
+      for (let i = 0; i < 64; i++){ const a = i / 64 * TAU + n, rr = r * (.85 + .15 * rnd(i, n)), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr + d * d * 60;
+        fx.fillStyle = `hsla(${hue},90%,72%,${al})`; fx.beginPath(); fx.arc(x, y, 4.5 * al + 1.5, 0, TAU); fx.fill(); }
+    }
+  }
+  if (sh.spot){
+    const g = fx.createLinearGradient(960, 0, 960, 1080); g.addColorStop(0, 'rgba(255,236,200,.32)'); g.addColorStop(1, 'rgba(255,236,200,0)');
+    fxb.save(); fxb.globalCompositeOperation = 'screen'; fxb.fillStyle = g; fxb.beginPath(); fxb.moveTo(1120, -20); fxb.lineTo(1280, -20); fxb.lineTo(1580, 1080); fxb.lineTo(820, 1080); fxb.closePath(); fxb.fill(); fxb.restore();
+    fx.save();
+    for (let i = 0; i < 70; i++){ const x = 880 + rnd(i) * 640, y = 1080 - ((rnd(i, 1) * 1080 + lt * (40 + rnd(i, 2) * 70)) % 1080), a = .25 + .5 * rnd(i, 3);
+      fx.fillStyle = `rgba(255,228,170,${a})`; fx.beginPath(); fx.arc(x, y, 1.5 + rnd(i, 4) * 2.5, 0, TAU); fx.fill(); }
+    fx.restore();
+  }
+}
+
+window.ready = false;
+(async () => { for (const sh of S) for (const [n] of sh.exprs) await sprite(n); window.ready = true; })().catch(e => { console.error(e); window.ready = true; });
+
+const WL = $('w1').getTotalLength(); $('w1').style.strokeDasharray = WL;
+const E0 = BAR * 6;
+window.render = t => {
+  const cur = S.find(s => t >= s.a && t < s.b) || null;
+  // 背景：当前镜头的背景显示并慢慢推近
+  for (const id of ['b0', 'b1', 'b2', 'b3', 'b4']) $(id).style.opacity = 0;
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  $('cold').style.opacity = 0; $('warm').style.opacity = 0;
+  if (cur){
+    const lt = t - cur.a, len = cur.b - cur.a, k = lt / len, bg = $(cur.bg);
+    bg.style.opacity = 1;
+    const z = cur.close ? 1.18 : 1 + (cur.push || .04) * k;
+    bg.style.transform = `scale(${z}) translateX(${(cur.turn ? -1 : 1) * 14 * k}px)`;
+    if (cur.close) bg.style.filter = 'blur(6px) brightness(.8)'; else bg.style.filter = '';
+    $('cold').style.opacity = cur.cold ? 1 : 0;
+    // 人物
+    const slow = cur.slow || 1, st = t * slow + cur.a * 3;                  // 动作时间（每个镜头错开相位）
+    const [gx, gy] = keys(lt, cur.gaze), talk = (cur.talk || []).some(([a, b]) => lt >= a && lt < b);
+    const s = { t:st, gx, gy, talk, blink:blinkAt(lt, cur.blinks) };
+    const Pw = P.sway.amp; P.sway.amp = Pw * (cur.wind || 1);
+    let place;
+    const e0 = tex[cur.exprs[0][0]];
+    const f0 = e0 ? e0.form : { top:.03 }, fr = cur.close ? { dx:0, dy:24 } : (cur.from || { dx:0, dy:30 }), en = ease(lt / .9);
+    const H = (cur.close ? cur.close.h : cur.h) * (1 + .03 * k), HY = cur.close ? cur.close.hy : cur.hy;   // 头顶落在屏幕的 HY；慢慢推近
+    const bounce = cur.bounce ? -Math.max(0, Math.sin((lt / BEAT) * Math.PI)) * 10 : 0;
+    // 人物比背景移动得多一点（视差），镜头有纵深
+    const px = (cur.close ? cur.close.x : cur.x) + fr.dx * (1 - en) + (cur.turn ? 1 : -1) * 26 * k;
+    place = { x:px, y:HY + H * (1 - f0.top) + fr.dy * (1 - en) + bounce, h:H, lean:Math.sin(st * TAU / 5.5) * .006 * (cur.wind || 1) };
+    const alpha = Math.min(clamp(lt / .35), clamp((len - lt) / .2 + (cur === S[S.length - 1] ? 0 : 1)));
+    let tint = [1, 1, 1];
+    if (cur.cold) tint = [.82, .9, 1.06];
+    if (cur.fireworks){ const fl = Math.max(0, ...[0, 1, 2].map(n => { const d = lt - (n * BEAT * 1.33 + .1); return d >= 0 ? Math.exp(-d * 3) : 0; })); tint = [1 + .35 * fl, 1 + .12 * fl, 1 + .05 * fl * (1 - fl)]; $('warm').style.opacity = .4 + .6 * fl; }
+    if (cur.spot) tint = [1.06, 1.02, .96];
+    // 表情：到时间就交叉淡化到下一张（0.18 秒）
+    let ia = 0; cur.exprs.forEach(([, at], i) => { if (lt >= at) ia = i; });
+    const ea = tex[cur.exprs[ia][0]];
+    if (ia > 0){ const kk = clamp((lt - cur.exprs[ia][1]) / .18), ep = tex[cur.exprs[ia - 1][0]]; if (kk < 1 && ep) drawChar(ep, place, s, alpha, tint); if (ea) drawChar(ea, place, s, alpha * kk, tint); }
+    else if (ea) drawChar(ea, place, s, alpha, tint);
+    P.sway.amp = Pw;
+    drawFx(t, cur, lt);
+  } else drawFx(t, null, 0);
+  // 文字
+  $('t0').style.opacity = clamp((t - 1.0) / .45) * clamp((S[0].b - .15 - t) / .3);
+  $('t0').style.transform = `translateY(${(1 - ease((t - 1.0) / .8)) * 16}px)`;
+  const s4 = S[4];
+  $('t1').style.opacity = clamp((t - s4.a - .5) / .45) * clamp((s4.b - .1 - t) / .25);
+  $('t1').style.transform = `translateY(${(1 - ease((t - s4.a - .5) / .8)) * 16}px)`;
+  // 每个镜头切换时一道很短的白光（踩小节线）
+  let fl = 0; for (const sh of S.slice(1)) { const d = t - sh.a; if (d >= 0 && d < .25) fl = Math.max(fl, .28 * Math.exp(-d * 12)); }
+  // Logo
+  $('end').style.opacity = clamp((t - E0) / .3);
+  $('wv').style.opacity = clamp((t - E0) / .3) * clamp((15 - t) / .5);
+  $('w1').style.strokeDashoffset = WL * (1 - inout((t - E0) / 1.4));
+  $('logo').style.opacity = clamp((t - E0 - .2) / .6) * clamp((15 - t) / .5); $('logo').style.transform = `translate(-50%,-50%) scale(${1.04 - .04 * ease((t - E0) / 1.6)})`;
+  $('tag').style.opacity = clamp((t - E0 - .9) / .6) * clamp((15 - t) / .5);
+  if (t >= E0){ const d = t - E0; fl = Math.max(fl, .35 * Math.exp(-d * 10)); }
+  $('fl').style.opacity = fl;
+};
+</script>
+</body></html>
