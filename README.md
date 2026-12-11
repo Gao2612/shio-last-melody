@@ -6,6 +6,45 @@
 
 当前版本 **0.8.4**（预览版），两条路线、两种结局都能完整走完。下载见 [Releases](https://github.com/Gao2612/shio-last-melody/releases)；运行、操作与开发说明在 [`docs/`](docs/)。
 
+## 最近新增与待确认（2026-12-11）
+
+### 待先生确认
+
+| # | 要决定的 | 在哪看 | 现状 |
+|---|---|---|---|
+| 1 | **音乐换哪一版进游戏**：13 首手写曲都有 music-skill 版（真实乐器采样、人味演奏、混音，音符与原稿完全相同）。要不要把它们换进 `assets/`？ | [试听台](https://claude.ai/artifact/2A7k6hfvCt6QERnJ4mvFxv)（只放手写版） | 游戏里 BGM 7 首是手写版（旧的软音源渲染），**6 首插曲还是第一版**。确认后我换文件，并按手写版的结构改 `src/data.js` 的插曲段落 |
+| 2 | **15 秒短 PV 样片**：标语、镜头顺序、演奏画面用静态截图还是录一段自动演奏 | 下方截图，视频 [`docs/pv/shio_pv15_v1.mp4`](docs/pv/shio_pv15_v1.mp4) | 第一版，配乐是 I-6 music-skill 版 |
+| 3 | **P27 弹层统一**：文本记录、菜单、新周目 / 加速确认等弹层，是否改成插曲结果卡的边框（大圆角、无颗粒）？会去掉 11-30 选定的细颗粒质感，也可以只改弹层、系统页保留颗粒 | [`PROPOSALS.md` P27](docs/ui-iterations/PROPOSALS.md) | 还没出效果图，需要的话先出图再选 |
+
+### 等交付（不需要决定，到了我就接）
+
+- **小剧场正文**：14 话，由 Gemini 写（需求书 [`docs/THEATER_BRIEF_GEMINI.md`](docs/THEATER_BRIEF_GEMINI.md)）。交来后我转格式、做播放。
+- **小剧场立绘**：yukata 的 pout / shy 两张、spring2 全套（[`docs/art-briefs/THEATER_SPRITES.md`](docs/art-briefs/THEATER_SPRITES.md)）。
+- 可选：在有显卡的 Windows 机器上跑一次长时间内存测试 `node tools/perf/soak.cjs 30 30`（云端软件渲染下内存从 0.95 GB 涨到约 1.9 GB，JS 没有泄漏）。
+
+### 12-01 以来新增
+
+- **插曲结果卡重做**（P26）：封面贴边、评级徽章、封面虚化做底色。
+- **卡册小剧场支线**：卡册按 14 话分组，随剧情进度解锁；40 张服装立绘已入库。正文和播放等交稿。
+- **手写曲全部完成**：BGM 7 首 + 插曲 6 首逐音手写。另有 music-skill 渲染的 13 首（见上表第 1 条）。
+- **15 秒 PV 样片**和逐帧录制工具（`tools/pv/`）。
+- **修复**
+  - 1366×768 下结算后进剧情，画面整体上移、顶栏出屏。
+  - 闪卡侧边图一直 404。
+  - 演奏中 Alt-Tab / Steam 覆盖层不暂停，「继续」的倒数里切走也照样开始——现在都会回到暂停菜单。
+- **检查与工具**
+  - 新测试：素材来源登记、立绘同一画布、插曲段落小节、music-skill 版时长。
+  - 长时间内存测试 `tools/perf/soak.cjs`。
+  - 新导入 6 个 skill：动效审查、最坏数据测试、游戏 QA 等。
+
+| PV 样片（点图看视频） | 插曲结果卡 |
+|---|---|
+| [![PV 样片](docs/pv/shio_pv15_v1_poster.jpg)](docs/pv/shio_pv15_v1.mp4) | ![插曲结果卡](docs/ui-iterations/2026-12-02/p26_done.jpg) |
+| **卡册小剧场** | **结算后进剧情（左改前 / 右改后）** |
+| ![卡册小剧场](docs/ui-iterations/2026-12-02/card_album_theater.jpg) | ![舞台滚动修复](docs/ui-iterations/2026-12-10/stage_scroll_before_after.jpg) |
+
+![切走窗口自动暂停：左改前，倒数照走；右改后，回到暂停菜单](docs/ui-iterations/2026-12-11/blur_autopause_before_after.jpg)
+
 ## 画面
 
 ![标题画面](docs/screenshots/readme/1_title.jpg)
@@ -36,7 +75,7 @@
 
 | 类别 | 缺的东西 | 现在用的 |
 |---|---|---|
-| 音乐 | 主线 5 首（汐演唱）。BGM 7 首、插曲 6 首都有可用版本：daily、rain、dusk 已换成手写版；night、morning 的手写版在[试听台](https://claude.ai/artifact/2A7k6hfvCt6QERnJ4mvFxv)等确认；spring、silence 与 6 首插曲还是第一版，在逐首手写（`docs/music/claude/QUEUE.md`）。需求书 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md)，规格 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md) | 第一版器乐 / 程序合成 |
+| 音乐 | 主线 5 首（汐演唱）。BGM 7 首已是手写版；6 首插曲游戏里还是第一版，手写版与 music-skill 版都已完成、在[试听台](https://claude.ai/artifact/2A7k6hfvCt6QERnJ4mvFxv)等确认（见上方「待先生确认」）。需求书 [`docs/music/MUSIC_BRIEF.md`](docs/music/MUSIC_BRIEF.md)，规格 [`docs/audio/AUDIO_SPEC.md`](docs/audio/AUDIO_SPEC.md) | 手写 BGM；第一版插曲 |
 | 音效 | 更自然的海浪、雨声；汐录音里的 8 段环境声（11 个音效已用程序合成一版，`tools/audio/make_sfx.py`） | 合成音效；录音环境声只显示文字 |
 | 谱面 | 主线 5 首 × 3 难度的正式谱面；插曲谱面 | 占位谱面 / 自动生成 |
 | 剧本 | 定稿；英文、日文翻译（约 5.5 万字中文） | 中文审阅稿，英日界面下剧情显示中文 |
