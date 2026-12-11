@@ -198,7 +198,7 @@ const toMouse = e => { if (e.type === 'pointermove' && !e.movementX && !e.moveme
 window.addEventListener('pointerdown', toMouse, true); window.addEventListener('pointermove', toMouse, true);
 if (window.ShioInput) window.ShioInput.onActivity = () => setInput('pad');
 /** 按键提示跟随输入设备：键盘显示 ↑ ↓ Enter Esc，手柄显示十字键与 A / B（演奏画面的提示由引擎读取同一个开关） */
-const GLYPHS = { key:{ up:'↑', down:'↓', left:'←', right:'→', ok:'Enter', back:'Esc' }, pad:{ up:'▲', down:'▼', left:'◀', right:'▶', ok:'A', back:'B' } };
+const GLYPHS = { key:{ up:'↑', down:'↓', left:'←', right:'→', ok:'Enter', back:'Esc', tabPrev:'PgUp', tabNext:'PgDn' }, pad:{ up:'▲', down:'▼', left:'◀', right:'▶', ok:'A', back:'B', tabPrev:'LB', tabNext:'RB' } };
 function setInput(m){
   if (stageEl.dataset.input === m) return;
   const wasPad = stageEl.dataset.input === 'pad'; stageEl.dataset.input = m;
@@ -238,7 +238,7 @@ function modal({ title = '', body = '', actions = [], wide = false, closeable = 
   setTimeout(() => (zone.querySelector('.primary') || zone.querySelector('button:not(.danger)') || zone.querySelector('button'))?.focus(), 30);   // 有危险按钮时默认焦点在安全的那个
 }
 /** 弹层按键提示（P27 D1）：确认键跟着焦点走，只有关闭作用的按钮标返回键；文字随键盘 / 手柄切换（renderHints） */
-function keyMark(k, m = document.createElement('kbd')){ const pad = stageEl.dataset.input === 'pad'; m.className = 'mk'; m.dataset.k = k; m.setAttribute('aria-hidden', 'true'); m.textContent = GLYPHS[pad ? 'pad' : 'key'][k]; m.classList.toggle('pad-btn', pad); return m; }
+function keyMark(k, m = document.createElement('kbd')){ const pad = stageEl.dataset.input === 'pad'; m.className = 'mk'; m.dataset.k = k; m.setAttribute('aria-hidden', 'true'); m.textContent = GLYPHS[pad ? 'pad' : 'key'][k]; m.classList.toggle('pad-btn', pad && (k === 'ok' || k === 'back')); return m; }
 const okMark = keyMark('ok');
 $('modalActions').addEventListener('focusin', e => { const b = e.target.closest('.btn'); if (b) b.prepend(keyMark('ok', okMark)); });
 let modalCloseTimer = 0;
@@ -978,6 +978,7 @@ function renderArchive(){
   const keys = Object.keys(sec); if (!keys.includes(arcTab)) arcTab = 'replay'; arcShown = arcTab;
   $('archiveBody').innerHTML = `<nav class="side-nav" role="tablist" aria-label="档案分类" style="--at:${keys.indexOf(arcTab)}">${keys.map(k => `<button type="button" role="tab" id="arc-tab-${k}" aria-controls="arc-sec-${k}" data-arc="${k}" class="${k === arcTab ? 'on' : ''}${k === 'music' && roomNow ? ' playing' : ''}" aria-selected="${k === arcTab}" tabindex="${k === arcTab ? 0 : -1}"><span>${sec[k][0]}</span>${sec[k][1] ? `<small data-no-i18n>${sec[k][1]}</small>` : ''}</button>`).join('')}<i class="side-ind" aria-hidden="true"></i></nav>`
     + `<div class="arc-panel glass">${keys.map(k => `<section class="arc-sec${k === 'music' ? ' music-room' : ''}${k === arcTab ? ' on' : ''}" id="arc-sec-${k}" aria-labelledby="arc-tab-${k}" data-arc="${k}" role="tabpanel"><h3>${sec[k][0]}${sec[k][1] ? ` <small data-no-i18n>${sec[k][1]}</small>` : ''}</h3>${sec[k][2]}</section>`).join('')}</div>`;
+  navKeys($('archiveBody').querySelector('.side-nav'));
 }
 let arcTab = 'replay';
 function setArcTab(k, focus){
@@ -1135,6 +1136,17 @@ document.addEventListener('keydown', e => {
   const nx = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(at + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length]; nx.click(); nx.focus(); Au.sfx('move');
 }, true);
 document.querySelectorAll('.set-tabs [data-tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+/** 设置、档案：PgUp / PgDn（手柄 LB / RB）在任何位置切换分类，不用先回到侧边栏（参考 Xbox 无障碍指南：肩键在各处一致地切换分页）。侧边栏底部标出这两个键 */
+function navKeys(nav){ if (!nav || nav.querySelector('.nav-keys')) return; const d = document.createElement('div'); d.className = 'nav-keys'; d.setAttribute('aria-hidden', 'true'); d.append(keyMark('tabPrev'), keyMark('tabNext')); nav.append(d); }
+navKeys(document.querySelector('.set-tabs'));
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'PageUp' && e.key !== 'PageDown') || modalOpen() || !['settings', 'archive'].includes(screen)) return;
+  const a = document.activeElement; if (keyWait || a?.tagName === 'TEXTAREA' || a?.tagName === 'SELECT' || (a?.tagName === 'INPUT' && !['range', 'checkbox'].includes(a.type))) return;   // 正在输入文字时不抢键；滑条、开关上照常切换
+  const nav = document.querySelector(screen === 'settings' ? '.set-tabs' : '#archiveBody .side-nav'); if (!nav) return;
+  e.preventDefault(); e.stopPropagation();
+  const tabs = [...nav.querySelectorAll('[role=tab]')], at = tabs.findIndex(b => b.classList.contains('on'));
+  const nx = tabs[(at + (e.key === 'PageDown' ? 1 : tabs.length - 1)) % tabs.length]; nx.click(); nx.focus(); Au.sfx('page');
+}, true);
 // ---------- 改键 ----------
 const KEY_ACTIONS = [['lane0', '轨道 1'], ['lane1', '轨道 2'], ['lane2', '轨道 3'], ['lane3', '轨道 4'], ['sky', '天空音符'], ['arc', '音弧（按住）'], ['arcLeft', '音弧光标 ←'], ['arcRight', '音弧光标 →']];
 const RESERVED_KEYS = ['escape', 'p', 'enter', 'tab', 'f11', 'f12', 'meta', 'contextmenu'];

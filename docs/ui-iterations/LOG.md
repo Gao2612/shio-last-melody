@@ -565,3 +565,12 @@
 - 按键提示：确认键（Enter / 手柄 A）跟着焦点走；只有关闭作用的按钮标 Esc / B。挂在按钮左侧，焦点移动不挪位。
 - 第一次实装时潮线遮罩的合成写错，整条带被本章色填满；改成 SVG 内渐变后正常。
 - 画面：story、pages 两组，1920×1080 中文、1366×768 英文，控制台无错误；对比 `2026-12-11/p27_D1_ingame.jpg`。131 个测试通过。
+
+### 2026-12-12 凌晨（新加坡时间）· 夜间任务：界面全量
+
+- 音乐：`docs/music/claude/QUEUE.md` 13 首都已打 ☑，跳过第一部分。
+- 画面：全部组，1920×1080 中文与 1366×768 英文各一遍（sel,play,il 单独运行），控制台无错误；英文缺失只有剧本正文和截图脚本自己造的测试文字（「全部完美」「已读快进：只会跳过读过的文本」）。今天白天的 P27 D1 弹层与加速确认玫红修复都在截图里核对过。
+- 参考：[Xbox 无障碍指南 112](https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/112)、[Android 游戏手柄推荐做法](https://developer.android.com/games/sdk/game-controller/recommended-practices)（菜单、设置列表用离散的十字键导航；肩键在各处一致地切换分页，如 Forza Horizon 4 的 LB / RB）；[Game Developer：设置项清单](https://gamedeveloper.com/design/create-better-game-settings-options-handy-checklist-)（把菜单操作写在画面上）；[音游结算画面对比](https://tina-otoge.github.io/result-screens)（全连 / 满分的庆祝在最后一个音就开始——本作结算已有）；[abratabia：对话框 UI](https://www.abratabia.com/game-ui-design/dialogue-ui.php)（继续提示、文字与底色的对比要在任何背景下成立——本作已有）。
+- 发现：设置（4 类）与档案（7 类）只能回到左侧栏再用 ↑ ↓ 切换分类；手柄用户在右侧内容里时要先退回侧栏，肩键闲着没用。
+- 改动：PgUp / PgDn（手柄 LB / RB）在设置、档案的任何位置切换分类（正在输入文字、正在改键时除外）；侧边栏底部标出这两个键，跟随键盘 / 手柄切换（`src/app.js`、`src/input.js`、`src/styles.css` 末尾）。预览脚本 `pages` 组加检查：焦点在滑条上按 PgDn / PgUp，分类要跟着变。对比 `2026-12-12/side_nav_pgup_pgdn.jpg`（左上改前、右上改后；下面是档案 1920 中文、1366 英文）。131 个测试通过。
+- 新方案：无。

@@ -1693,3 +1693,6 @@ td.num{font-weight:400}
 .modal.accel-modal:not(.pause-modal){--tint:var(--c-rose)}
 /* D1 是居中排版：加速提示的玫红竖线贴着文字，不再停在正文栏最左边 */
 .modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body .warn{display:table;margin-inline:auto;text-align:left}
+/* 2026-12-12 夜间：侧边栏底部标出切换分类的键（键盘 PgUp / PgDn，手柄 LB / RB），在任何位置都能直接切换 */
+.side-nav .nav-keys{display:flex;gap:.5em;margin:.9em 0 0 1.3em;color:var(--c-fg-3);font-size:.9em;pointer-events:none}
+.side-nav .nav-keys kbd{font-family:var(--f-score);font-weight:500;letter-spacing:.04em;opacity:.8}

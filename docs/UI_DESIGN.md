@@ -109,6 +109,8 @@
 - 键盘：选项 ↑ ↓ / 1–9 / Enter，结算按钮在演出结束后获得焦点；手柄沿用焦点导航。
 - 低演出模式关闭所有出现动画、水波与脉冲。
 - 手柄：接上后按键提示换成手柄按键，焦点光条可见。
+- 设置、档案：PgUp / PgDn（手柄 LB / RB）在任何位置切换分类（正在输入文字时除外），侧边栏底部标出这两个键。
+- 弹层（P27 D1）：确认键标在获得焦点的按钮左侧，只有关闭作用的按钮标返回键；加速确认弹层的本章色是玫红。
 - 色觉：在红色盲、绿色盲、蓝色盲模拟下（`Emulation.setEmulatedVisionDeficiency`），判定、FAST / LATE、加速节点都能分辨（文字或形状，不只靠颜色）。
 - 用 `.claude/skills/` 的 `ui-motion`（`references/anti-cheap.md`）、`game-detail-bar`（第 9 节与完成清单）、`frontend-design` 再过一遍。
 

@@ -2,7 +2,7 @@
  * 《汐声》GamepadInput · V0.3
  * 标准布局（Xbox / PlayStation / Switch Pro 经浏览器 Gamepad API 映射后的 "standard" 布局）。
  *
- *   界面：十字键 / 左摇杆 = 方向键　A(✕) = 确认　B(○) = 返回　Start = 返回 / 暂停
+ *   界面：十字键 / 左摇杆 = 方向键　A(✕) = 确认　B(○) = 返回　Start = 返回 / 暂停　LB / RB = 切换分类（设置、档案）
  *         —— 转换成键盘事件派发给界面，所以所有画面自动支持手柄，不需要每个画面单独写。
  *   演奏：轨道 1–4 = 十字键← / 十字键↓ / A(✕) / B(○)，或 LT / LB / RB / RT
  *         天空音符 = X(□) / Y(△) / 十字键↑　音弧 = 推动任一摇杆（左右位置即音弧光标）　Start = 暂停
@@ -50,6 +50,7 @@ const api = {
       this.held = { lanes:[false, false, false, false], sky:false, arc:false, stickX:0 };
       if (edge(B.A)) this.key('Enter');
       if (edge(B.B) || edge(B.START)) this.key('Escape');
+      if (edge(B.LB)) this.key('PageUp'); if (edge(B.RB)) this.key('PageDown');   // 设置、档案：切换分类
       // 方向：十字键或左摇杆，按住时自动连发
       const dir = now.has(B.UP) || ly < -.6 ? 'ArrowUp' : now.has(B.DOWN) || ly > .6 ? 'ArrowDown' : now.has(B.LEFT) || lx < -.6 ? 'ArrowLeft' : now.has(B.RIGHT) || lx > .6 ? 'ArrowRight' : null;
       const t = performance.now(), r = this._repeat;

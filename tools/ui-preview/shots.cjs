@@ -120,11 +120,18 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const menu = t => p.evaluate(t => [...document.querySelectorAll('#titleMenu button')].find(b => b.querySelector('b').textContent === t).click(), t);
     await menu('Settings'); await sleep(900); await shot('g1_settings');
     for (const t of ['sound', 'display']){ await p.evaluate(t => document.querySelector(`.set-tabs [data-tab="${t}"]`).click(), t); await sleep(500); await shot(`g1_settings_${t}`); }
+    {   // PgDn / PgUp（手柄 LB / RB）在内容区里也能切换分类：焦点放到滑条上再按
+      await p.evaluate(() => { document.querySelector('.set-tabs [data-tab="game"]').click(); document.querySelector('.set-panel.on input[type=range]')?.focus(); });
+      await p.keyboard.press('PageDown'); await sleep(300); const a = await p.evaluate(() => document.querySelector('.set-tabs .on')?.dataset.tab);
+      await p.keyboard.press('PageUp'); await sleep(300); const b = await p.evaluate(() => document.querySelector('.set-tabs .on')?.dataset.tab);
+      if (a === 'game' || b !== 'game') errors.push(`设置页 PgDn / PgUp 没有切换分类：${a} ${b}`);
+    }
     await p.evaluate(() => document.querySelector('.set-tabs [data-tab="game"]').click()); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Chapter'); await sleep(900); await shot('g2_chapter'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Ranking'); await sleep(900); await shot('g4_ranking'); await p.keyboard.press('Escape'); await sleep(600);
     await menu('Archive'); await sleep(900); await shot('g5_archive');
     for (const t of ['cg', 'achv', 'music']){ await p.evaluate(t => document.querySelector(`.side-nav [data-arc="${t}"]`).click(), t); await sleep(500); await shot(`g5_archive_${t}`); }
+    { await p.keyboard.press('PageDown'); await sleep(300); const a = await p.evaluate(() => document.querySelector('#archiveBody .side-nav .on')?.dataset.arc); if (a === 'music') errors.push('档案页 PgDn 没有切换分类'); await p.keyboard.press('PageUp'); await sleep(300); }
     await p.evaluate(() => document.querySelector('.side-nav [data-arc="cg"]').click()); await sleep(300);
     if (await p.evaluate(() => { const c = document.querySelector('[data-cg]'); if (c) c.click(); return !!c; })){ await sleep(700); await shot('g5b_cg_viewer'); await p.keyboard.press('Escape'); await sleep(400); }
     await p.evaluate(() => document.querySelector('.side-nav [data-arc="replay"]').click()); await p.keyboard.press('Escape'); await sleep(600);
