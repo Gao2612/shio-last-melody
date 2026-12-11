@@ -105,6 +105,10 @@ const want = k => ONLY.includes('all') || ONLY.includes(k);
     const sp = await p.evaluate(() => { const r = document.getElementById('selPlay').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await p.mouse.move(sp[0], sp[1]); await sleep(400); await crop('sel_hover', '.sel-actions', 40, 30);
     await p.evaluate(() => document.getElementById('selAccel').click()); await sleep(700); await crop('modal_accel', '.modal', 30, 30);
+    {   // 规则：加速只用玫红——加速确认弹层的本章色必须是 --c-rose（12-11 发现被弹层统一色盖掉过）
+      const tint = await p.evaluate(() => { const m = document.querySelector('.modal'), probe = c => { const d = document.createElement('i'); d.style.color = c; m.append(d); const v = getComputedStyle(d).color; d.remove(); return v; }; return [probe('var(--tint)'), probe('var(--c-rose)')]; });
+      if (tint[0] !== tint[1]) errors.push(`加速确认弹层不是玫红：${JSON.stringify(tint)}`);
+    }
     await p.keyboard.press('Escape'); await sleep(400);
     await p.evaluate(() => document.getElementById('selPlay').click()); await sleep(3500); await p.keyboard.press('Escape'); await sleep(800); await crop('pause', '.pause-modal .modal-actions', 40, 30);
     const gb = await p.evaluate(() => { const r = document.querySelector('.pause-modal .modal-actions .btn').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });

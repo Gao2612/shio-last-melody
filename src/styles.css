@@ -1689,3 +1689,7 @@ td.num{font-weight:400}
 .modal-layer .modal.log-modal:not(.pause-modal):not(.interlude-modal) .modal-body{width:100%;max-width:46em;text-align:left}
 .modal-layer .modal.wide:not(.pause-modal):not(.interlude-modal) .modal-body{max-width:52em}
 .modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary:hover,.stage:not([data-input="mouse"]) .modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary:focus-visible{background:none;box-shadow:none}
+/* 加速确认的本章色是玫红（规则：加速只用玫红）。第 1175 行把所有弹层的 --tint 统一成 --c-ui，同样的权重写在后面，盖掉了第 724 行；这里再写一次 */
+.modal.accel-modal:not(.pause-modal){--tint:var(--c-rose)}
+/* D1 是居中排版：加速提示的玫红竖线贴着文字，不再停在正文栏最左边 */
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body .warn{display:table;margin-inline:auto;text-align:left}
