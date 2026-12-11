@@ -229,13 +229,18 @@ function modal({ title = '', body = '', actions = [], wide = false, closeable = 
   $('modalTitle').textContent = title;
   const b = $('modalBody'); b.replaceChildren(); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body);
   const zone = $('modalActions'); zone.replaceChildren();
-  actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn); });
+  actions.forEach(a => { const btn = document.createElement('button'); btn.className = `btn ${a.kind || 'text'}`; btn.textContent = a.text; btn.onclick = () => a.action?.(); zone.append(btn);
+    if (a.action === closeModal && closeable) btn.prepend(keyMark('back')); });   // 只是关闭的按钮 = Esc
   document.querySelector('.modal').className = `modal${wide ? ' wide' : ''}${cls ? ` ${cls}` : ''}`;
   clearTimeout(modalCloseTimer); $('modalLayer').classList.remove('closing');
   b.querySelectorAll('input[type=range]').forEach(rangeFill);
   modalCloseable = closeable; if ($('modalLayer').hidden) modalReturnFocus = document.activeElement; $('modalLayer').hidden = false;
   setTimeout(() => (zone.querySelector('.primary') || zone.querySelector('button:not(.danger)') || zone.querySelector('button'))?.focus(), 30);   // 有危险按钮时默认焦点在安全的那个
 }
+/** 弹层按键提示（P27 D1）：确认键跟着焦点走，只有关闭作用的按钮标返回键；文字随键盘 / 手柄切换（renderHints） */
+function keyMark(k, m = document.createElement('kbd')){ const pad = stageEl.dataset.input === 'pad'; m.className = 'mk'; m.dataset.k = k; m.setAttribute('aria-hidden', 'true'); m.textContent = GLYPHS[pad ? 'pad' : 'key'][k]; m.classList.toggle('pad-btn', pad); return m; }
+const okMark = keyMark('ok');
+$('modalActions').addEventListener('focusin', e => { const b = e.target.closest('.btn'); if (b) b.prepend(keyMark('ok', okMark)); });
 let modalCloseTimer = 0;
 /** 关闭弹层：缩小淡出 0.15 秒（比打开的 0.2 秒快），低演出模式直接关闭 */
 function closeModal(){

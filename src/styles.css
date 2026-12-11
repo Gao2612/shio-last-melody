@@ -1662,3 +1662,30 @@ td.num{font-weight:400}
 
 /* 2026-12-10：舞台不能被滚动。overflow:hidden 时焦点移动（focus / scrollIntoView）仍会把它滚下去：1366×768 下结算页之后进剧情，画面整体上移 123px，顶栏出屏、底部露出一条底色。clip 让它不再是滚动容器；各页面内部的滚动区域不受影响 */
 .stage{overflow:clip}
+
+/* 2026-12-11 P27 D1「潮线带」（先生选定；参考《尼尔》横贯带的做法）：普通弹层不再是圆角卡片，
+   改成横贯画面、两端淡出的带；上下沿是本章色的潮线；标题「— 标题 —」居中；按钮是文字，主按钮下一段波纹。
+   按键提示（Enter / Esc，手柄 A / B）挂在按钮左侧、绝对定位，焦点移动时不挪动按钮。暂停菜单、插曲结果卡不在此列。 */
+.modal-layer:has(.modal:not(.pause-modal):not(.interlude-modal)){background:rgba(8,8,10,.5)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal){--tide:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8 C 50 1, 100 15, 150 8 S 250 1, 300 8 S 400 15, 450 8 S 550 1, 600 8 S 700 15, 750 8 S 850 1, 900 8 S 1000 15, 1050 8 S 1150 1, 1200 8' fill='none' stroke='url(%23g)' stroke-width='1.8'/%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.25'/%3E%3Cstop offset='.75'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/svg%3E");
+  width:100%;max-width:none;padding:2.6em 0 2.2em;text-align:center;overflow:visible}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::before{inset:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  background:repeating-linear-gradient(180deg,rgba(255,236,210,.035) 0 1px,transparent 1px 5px),linear-gradient(90deg,rgba(20,15,12,0),rgba(20,15,12,.9) 22%,rgba(20,15,12,.9) 78%,rgba(20,15,12,0))}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal)::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px;z-index:-1;pointer-events:none;background:var(--tint);opacity:.9;
+  -webkit-mask:var(--tide) 0 0/100% 16px no-repeat,var(--tide) 0 100%/100% 16px no-repeat;mask:var(--tide) 0 0/100% 16px no-repeat,var(--tide) 0 100%/100% 16px no-repeat}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2{font-size:1.18em;letter-spacing:.42em;margin-right:-.42em;font-weight:500;color:var(--c-fg);margin-bottom:1.1em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::before{content:"— ";opacity:.6}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) h2::after{content:" —";display:inline;width:auto;height:auto;margin:0;background:none;-webkit-mask:none;mask:none;opacity:.6}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-body{max-width:34em;margin:0 auto;padding:0 1.5em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .modal-actions{justify-content:center;gap:1.2em 6em;margin-top:1.4em;padding-top:0;border-top:0}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn{position:relative}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary,.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.danger{background:none;box-shadow:none;border-radius:0;padding:.4em .2em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary{color:var(--c-gold)}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary::after{content:"";position:absolute;left:.2em;right:.2em;bottom:0;height:.42em;opacity:1!important;transform:none;background:var(--tint);-webkit-mask:var(--wave) 0 50%/1.1em .42em repeat-x;mask:var(--wave) 0 50%/1.1em .42em repeat-x}
+.btn>kbd.mk{display:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn>kbd.mk{display:inline-grid;position:absolute;right:100%;top:50%;margin-right:.8em;transform:translateY(-50%);font-family:var(--f-score);font-weight:500;letter-spacing:.04em;opacity:.7;pointer-events:none}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn>kbd.mk[data-k=ok]+kbd.mk{display:none}
+.modal-layer .modal.log-modal:not(.pause-modal):not(.interlude-modal){height:78%}
+.modal-layer .modal.log-modal:not(.pause-modal):not(.interlude-modal) .modal-body{width:100%;max-width:46em;text-align:left}
+.modal-layer .modal.wide:not(.pause-modal):not(.interlude-modal) .modal-body{max-width:52em}
+.modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary:hover,.stage:not([data-input="mouse"]) .modal-layer .modal:not(.pause-modal):not(.interlude-modal) .btn.primary:focus-visible{background:none;box-shadow:none}
