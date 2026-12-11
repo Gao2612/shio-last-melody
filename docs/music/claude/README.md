@@ -55,3 +55,5 @@
 ## music-skill 渲染版（2026-12-09，先生：所有的都用 music-skill 做）
 
 上面每一首手写曲都有一个 `*_hand_ms.ogg`（日常为 `bgm_daily_v2_ms.ogg`）：音符、和声、结构与手写原稿完全相同，只把渲染换成 music-skill——真实乐器采样（VCSL、VSCO 2 CE、Iowa 等，CC0）、人味演奏（时间与力度的细微偏差、和弦稍微滚开）、分组混音与母带。做法、音色对照与授权见 `tools/audio/compose/musicskill/README.md`。试听台已全部换成这一版。
+
+**2026-12-11：游戏里用的就是这 13 个 `*_ms.ogg`**（先生确认；BGM 7 首、插曲 6 首都已换进 `assets/`）。

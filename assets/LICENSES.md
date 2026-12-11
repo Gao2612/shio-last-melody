@@ -62,7 +62,23 @@
 |---|---|---|---|---|
 | Salamander Grand Piano V3 | Alexander Holm | CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） | 序章、插曲三的试听稿（钢琴） | 必须署名：「Salamander Grand Piano by Alexander Holm, CC BY 3.0」 |
 | VSCO 2 Community Edition | Versilian Studios | CC0 | 序章试听稿（小提琴） | 不需要 |
-| FluidR3_GM 音色库 | Frank Wen 等 | MIT | BGM daily、rain、dusk（Claude 手写编曲）与试听稿 | 保留下方版权声明 |
+| FluidR3_GM 音色库 | Frank Wen 等 | MIT | 试听稿与手写曲的早期渲染（`docs/music/claude/*_hand.ogg`） | 保留下方版权声明 |
+| VCSL（Versilian Community Sample Library） | Versilian Studios | CC0 | BGM 7 首、插曲 6 首（music-skill 渲染：钢琴、立式钢琴、马林巴、颤音琴、竖琴、管钟） | 不需要 |
+| VSCO 2 CE 音色（music-skill 打包版，含弦乐组） | Versilian Studios | CC0 | 同上（弦乐、小提琴、大提琴、长笛、双簧管、钟琴） | 不需要 |
+| University of Iowa Musical Instrument Samples（尼龙吉他） | University of Iowa Electronic Music Studios | 可用于任何项目、无限制 | 同上（吉他） | 不需要 |
+| Sneakybass | Karoryfer Samples（演奏 Drogomir Smolken） | CC0 | 同上（低音提琴） | 不需要 |
+| MS Basic（MuseScore_General 精简版） | S. Christian Collins 等，基于 FluidR3 | MIT | 同上，采样库里没有的音色（电钢琴、钢片琴、八音盒、口哨、铺底、合唱、闷音吉他、鼓组） | 保留下方致谢与版权声明 |
+
+MS Basic 的致谢与版权声明（MIT，要求在衍生作品中保留）：
+
+```
+FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
+Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17
+Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19
+Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002
+Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016
+MuseScore_General.sf2 is shared under the MIT license (same terms as FluidR3 below).
+```
 
 FluidR3_GM 的版权声明（MIT）：
 
@@ -314,19 +330,19 @@ THE SOFTWARE.
 
 | 文件 | 作者 / 来源 | 授权 | 日期 | 说明 |
 |---|---|---|---|---|
-| assets/bgm/morning.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/morning.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-30 | 先生 11-30 确认替换第一版器乐 |
-| assets/bgm/daily.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/bgm_daily_v2.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
-| assets/bgm/rain.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/rain.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
-| assets/bgm/dusk.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/dusk.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-29 | 先生 11-29 确认替换第一版器乐 |
-| assets/bgm/night.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/night.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-11-30 | 先生 11-30 确认替换第一版器乐 |
-| assets/bgm/spring.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/spring.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-12-02 | 先生 12-02 确认替换第一版器乐 |
-| assets/bgm/silence.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/silence.py`，FluidSynth 渲染）；音色 FluidR3_GM（Frank Wen） | 乐曲：本项目；音色库 MIT | 2026-12-02 | 先生 12-02 确认替换第一版器乐 |
-| assets/music/interlude-1.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/music/interlude-2.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/music/interlude-3.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/music/interlude-4.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/music/interlude-5.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
-| assets/music/interlude-6.ogg | Alexander Holm（Salamander Grand Piano V3）；Versilian Studios（VSCO 2 CE）；本项目（合成环境声、打击） | 钢琴 CC BY 3.0；VSCO CC0；合成音随项目授权 | 2026-11-28 | 采样改编、混音；钢琴署名见片尾 |
+| assets/bgm/morning.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/morning.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/daily.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/bgm_daily_v2.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/rain.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/rain.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/dusk.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/dusk.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/night.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/night.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/spring.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/spring.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/bgm/silence.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/silence.py`，music-skill 渲染：`tools/audio/compose/musicskill/port.py`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版（音符与手写稿相同） |
+| assets/music/interlude-1.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-1.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
+| assets/music/interlude-2.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-2.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
+| assets/music/interlude-3.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-3.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
+| assets/music/interlude-4.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-4.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
+| assets/music/interlude-5.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-5.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
+| assets/music/interlude-6.ogg | 本项目（Claude 手写编曲，`tools/audio/compose/hand/interlude-6.py`，music-skill 渲染：`tools/audio/compose/musicskill/`）；采样 VCSL、VSCO 2 CE、Iowa、Sneakybass，补充音色 MuseScore MS Basic；环境声（唱片底噪、蝉鸣、海浪）由脚本生成 | 乐曲：本项目；采样 CC0（Iowa 无限制）；MS Basic MIT | 2026-12-11 | 先生 12-11 确认换成 music-skill 版手写插曲（替换第一版） |
 
 | docs/art/shio_model_sheet_candidate_v2.png | 本项目（OpenAI ImageGen） | 项目内使用；历史候选 | 2026-11-28 | 早期候选，原生 1672×941，已由 `shio_model_sheet.png` 取代，留作对照 |
 | docs/art/shio_model_sheet.png | 本项目（生成工具待先生补充） | 项目内使用 | 2026-11-28 | 汐正式设定稿，3840×2160：三视图、8 个表情、5 套服装、配色 |

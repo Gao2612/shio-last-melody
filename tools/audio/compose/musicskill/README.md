@@ -42,4 +42,4 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r <music-skill>/skills
 - 采样库：本次用 lite 版（采样以 Ogg Vorbis 存在音色文件里），共下载约 2 GB；全部 CC0，Iowa 的录音「可用于任何项目、无限制」，渲染出的音乐不需要署名。
 - BGM 用 music-skill 的游戏循环（余音折回开头，首尾无缝）；插曲渲染后叠回原稿脚本生成的唱片底噪（I-2）、蝉鸣（I-4）、海浪（I-5），并剪到和原稿一样长（结尾 1.5 秒淡出），因为游戏按音频长度生成插曲谱面。
 - 检查：BGM -20.5 LUFS（silence -26.5），插曲 -14.2～-14.6 LUFS，峰值都 ≤ -1 dBTP，BGM 中间没有空白。
-- 输出：`docs/music/claude/*_hand_ms.ogg`（日常为 `bgm_daily_v2_ms.ogg`）。**还没有换进 `assets/`**：换的时候 BGM 直接替换，插曲同时确认 `src/data.js` 的 `bars`（测试会检查）。
+- 输出：`docs/music/claude/*_hand_ms.ogg`（日常为 `bgm_daily_v2_ms.ogg`）。**2026-12-11 先生确认，13 首已全部换进游戏**（`assets/bgm/*.ogg` 7 首、`assets/music/interlude-*.ogg` 6 首），来源登记在 `assets/LICENSES.md`；插曲的段落起始小节 `src/data.js` 原本就按手写版写好（测试检查）。
