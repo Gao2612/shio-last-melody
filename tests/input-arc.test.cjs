@@ -111,6 +111,18 @@ test('手柄：界面中转换为方向键 / Enter / Escape，按住方向自动
   assert.deepEqual(keys().slice(-2), ['Enter', 'Escape']);
 });
 
+test('手柄：界面中 LB / RB = PgUp / PgDn（设置、档案切换分类）；演奏中 LB / RB 仍是轨道，不派发翻页键', () => {
+  const pad = { connected:true, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0, 0, 0, 0] };
+  const env = { pads:[pad], now:0 }, { w } = sandbox(env), I = w.ShioInput; let playing = false, presses = [];
+  I.isPlaying = () => playing; I.onPress = (k, l) => presses.push([k, l]);
+  const keys = () => env.events.filter(e => e.type === 'keydown').map(e => e.key);
+  pad.buttons[4].pressed = true; I.poll(); I.poll(); pad.buttons[4].pressed = false; I.poll();   // LB 按住不连发
+  pad.buttons[5].pressed = true; I.poll(); pad.buttons[5].pressed = false; I.poll();
+  assert.deepEqual(keys(), ['PageUp', 'PageDown']);
+  playing = true; pad.buttons[4].pressed = true; I.poll();
+  assert.deepEqual(keys(), ['PageUp', 'PageDown']); assert.deepEqual(presses, [['ground', 1]]);
+});
+
 function near(a, b){ assert.ok(Math.abs(a - b) < 1e-6, `${a} ≉ ${b}`); }
 
 test('V0.5 改键：自定义按键用于判定、长按与音弧；非法配置回退到默认', () => {
